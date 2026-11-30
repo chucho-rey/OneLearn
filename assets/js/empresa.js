@@ -353,7 +353,9 @@ function agregarDepto(d){
     return x;
   },{tipo:'depto',accion:'agregar'});
 }
-/* Renombrar un departamento cambia su nombre en las bases que lo usan (la columna Departamento de Empleados) */
+/* Renombrar un departamento cambia su nombre en las bases que lo usan (la columna Departamento de Empleados). El
+   servidor lo hace para todos al recibir la empresa (quien lo renombra quizá no puede editar esas bases); aquí se
+   adelanta en el dispositivo de quien administra la empresa, que las tiene todas */
 var trabajo=Promise.resolve();
 function renombrarEnBases(antes,nombre){
   if(!AT.datos||!AT.datos.bases||!AT.datos.filas)return Promise.resolve(0);
@@ -387,7 +389,7 @@ function cambiarDepto(did,c){
     return x;
   },{tipo:'depto',accion:'cambiar',id:did});
   if(antes){
-    trabajo=trabajo.then(function(){return renombrarEnBases(antes,r.nombre)}).catch(function(){});
+    if(esAdmin())trabajo=trabajo.then(function(){return renombrarEnBases(antes,r.nombre)}).catch(function(){});
     avisar({tipo:'depto',accion:'renombrar',id:did,antes:antes,nombre:r.nombre});
   }
   return r;

@@ -744,7 +744,8 @@ dialog.pe-dlg{width:min(28rem,calc(100vw - 2rem))}
 .sx-ind.sx-mal{border-color:var(--bad);color:var(--bad-ink)}
 .sx-ind.sx-mal i{background:var(--bad)}
 .sx-ind:hover{background:var(--hover)}
-@media (max-width:420px){.sx-ind span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}.sx-ind{padding:0 0.625rem}}
+/* En el celular, solo el punto; y si todo está al día, nada (la barra ya es angosta) */
+@media (max-width:420px){.sx-ind span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}.sx-ind{padding:0 0.625rem}.sx-ind.sx-ok{display:none}}
 .sx-carga{position:fixed;inset:0;z-index:80;display:grid;place-content:center;gap:0.75rem;padding:1.5rem;background:var(--bg);text-align:center}
 .sx-carga p{margin:0 auto;max-width:28rem}
 .td-sx dl{display:grid;grid-template-columns:auto 1fr;gap:0.25rem 0.75rem;margin:0.5rem 0;font-size:0.9375rem}

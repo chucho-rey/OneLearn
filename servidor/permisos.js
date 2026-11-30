@@ -99,6 +99,8 @@ function contexto(emp,datos,p){
     const b=bases[id].d;if(!esObj(b))return;
     if(COMPARTIDAS.indexOf(b.rol)>=0){c.basesVer.add(id);c.basesEditar.add(id);return}
     const hogar=typeof b.doc==='string'?b.doc:'';
+    /* Una base sin página propia es de quien administra la empresa (y de quien la vea en una página o un tablero) */
+    if(!hogar&&c.admin){c.basesVer.add(id);c.basesEditar.add(id);return}
     if(c.docsVer.has('documentos|'+hogar)||c.docsVer.has('papelera|'+hogar)||refVer.has(id))c.basesVer.add(id);
     if(c.docsEditar.has('documentos|'+hogar)||c.docsEditar.has('papelera|'+hogar)||refEditar.has(id))c.basesEditar.add(id);
   });
@@ -159,6 +161,7 @@ function puedeEscribir(c,a,id,ant,nuevo,emp){
     /* Una base nueva: si puede editar su página (o es del inventario, de toda la empresa) */
     if(COMPARTIDAS.indexOf(nuevo.rol)>=0)return true;
     const hogar=esObj(nuevo)&&typeof nuevo.doc==='string'?nuevo.doc:'';
+    if(!hogar)return c.admin;
     return c.docsEditar.has('documentos|'+hogar)||c.docsEditar.has('papelera|'+hogar);
   }
   if(a==='filas'||a==='historial'){
@@ -167,8 +170,11 @@ function puedeEscribir(c,a,id,ant,nuevo,emp){
     return c.basesEditar.has(b);
   }
   if(a==='plantillas'){
+    /* Cada plantilla es de quien la hizo (el servidor le pone autor al recibirla); las de antes, sin autor, de quien
+       administra la empresa. El autor no se cambia */
+    if(esObj(nuevo)&&nuevo.autor&&nuevo.autor!==(esObj(ant)&&ant.autor||p.id))return false;
     if(ant)return ant.autor?ant.autor===p.id:c.admin;
-    return nuevo==null||(esObj(nuevo)&&nuevo.autor===p.id);
+    return nuevo==null||esObj(nuevo);
   }
   return false;
 }

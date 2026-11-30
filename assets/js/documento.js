@@ -673,6 +673,8 @@ AT.datos.on(function(c,deOtra){
      pudo cambiarlo */
   if(doc&&((c.almacen==='documentos'&&c.id===ID&&c.acceso)||c.almacen==='*')){revisarPermiso();if(c.almacen!=='*')return}
   if(!deOtra||!doc||c.almacen!=='documentos'||c.id!==ID)return;
+  /* Del servidor no se sabe qué cambió: también pueden ser los permisos */
+  if(c.remoto&&!c.borrado)revisarPermiso();
   if(c.borrado){AT.aviso(c.remoto?'Esta página se eliminó en otro dispositivo.':'Este documento se eliminó en otra pestaña.');return}
   /* Solo para leer (o bloqueada): se actualiza sola */
   if(bloqueado||(modo==='leer'&&!pendiente&&!timer)){releer(true);return}

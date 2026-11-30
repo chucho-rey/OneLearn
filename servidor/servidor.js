@@ -87,6 +87,31 @@ function guardarYa(){
 function leerLS(id){const r=datos.ls[id];if(!r||r.d==null)return null;try{const o=JSON.parse(String(r.d));return o&&typeof o==='object'?o:null}catch(e){return null}}
 function empresa(){return leerLS('empresa')}
 function poner(a,id,d,por){datos[a][id]={d:d,t:new Date().toISOString(),seq:++estado.seq,por:por||'servidor'};guardarPronto(a)}
+/* Un departamento que cambia de nombre: las filas que lo usan (columnas con origen «departamentos», como la de
+   Empleados) se cambian aquí, porque quien lo renombra quizá no puede editar esas bases. Devuelve cuántas cambió */
+function renombrarDeptos(antes,despues){
+  if(!antes||!despues)return 0;
+  const nuevos={};
+  (antes.departamentos||[]).forEach(function(d){
+    const x=(despues.departamentos||[]).filter(function(y){return y&&y.id===d.id&&!y.borrado})[0];
+    if(d&&x&&d.nombre&&x.nombre&&x.nombre!==d.nombre)nuevos[d.nombre]=x.nombre;
+  });
+  if(!Object.keys(nuevos).length)return 0;
+  const cols={};
+  Object.keys(datos.bases).forEach(function(id){
+    const b=datos.bases[id].d;if(!b||!Array.isArray(b.columnas))return;
+    const c=b.columnas.filter(function(x){return x&&x.origen==='departamentos'}).map(function(x){return x.id});
+    if(c.length)cols[id]=c;
+  });
+  let n=0;
+  Object.keys(datos.filas).forEach(function(id){
+    const f=datos.filas[id].d;if(!f||!f.v||!cols[f.base])return;
+    const v=Object.assign({},f.v);let cambio=false;
+    cols[f.base].forEach(function(c){if(typeof v[c]==='string'&&Object.prototype.hasOwnProperty.call(nuevos,v[c])){v[c]=nuevos[v[c]];cambio=true}});
+    if(cambio){poner('filas',id,Object.assign({},f,{v:v}),'servidor');n++}
+  });
+  return n;
+}
 
 /* ---------- Respaldos ---------- */
 function respaldar(){
@@ -325,12 +350,16 @@ async function api(req,res,url){
       }
       /* Gana el cambio más reciente: uno más viejo que lo que hay se rechaza y se devuelve lo que hay */
       if(ant&&ant.t>t){rechazados.push({a:c.a,id:c.id,d:veAnt?antD:null,t:ant.t,seq:ant.seq});return}
-      if(c.a==='plantillas'&&nuevo&&typeof nuevo==='object'&&!nuevo.autor)nuevo=Object.assign({},nuevo,{autor:ses.pid});
+      /* Una plantilla nueva es de quien la sube; una que ya existía conserva su autor (o sigue sin él) */
+      if(c.a==='plantillas'&&nuevo&&typeof nuevo==='object'&&!nuevo.autor){const au=antD&&antD.autor||(antD?'':ses.pid);if(au)nuevo=Object.assign({},nuevo,{autor:au})}
       if(ant&&JSON.stringify(antD)===JSON.stringify(nuevo))return;
       datos[c.a][c.id]={d:nuevo,t:t,seq:++estado.seq,por:disp};
       guardarPronto(c.a);n++;
       /* Lo que cambia los permisos se vuelve a calcular para lo que sigue en este lote */
-      if(c.a==='ls'&&c.id==='empresa'){emp=empresa();ctx=null;quitarCuentasSinPersona(emp)}
+      if(c.a==='ls'&&c.id==='empresa'){
+        let antes=null;try{antes=antD!=null?JSON.parse(String(antD)):null}catch(e){}
+        emp=empresa();ctx=null;quitarCuentasSinPersona(emp);n+=renombrarDeptos(antes,emp);
+      }
       else if(c.a==='documentos'||c.a==='papelera'||c.a==='bases')ctx=null;
     });
     if(n)emitir('cambios',{seq:estado.seq,por:disp});
@@ -361,9 +390,11 @@ async function api(req,res,url){
   }
   return responder(res,404,{error:'No existe.'});
 }
-/* Quien ya no está en la empresa ya no entra: se cierran sus sesiones (su cuenta se queda, sin poder entrar) */
+/* Quien ya no está en la empresa pierde su cuenta (y su usuario queda libre) y sus sesiones */
 function quitarCuentasSinPersona(emp){
-  Object.keys(cuentas.personas).forEach(function(pid){if(!permisos.persona(emp,pid))cerrarSesiones(pid)});
+  let n=0;
+  Object.keys(cuentas.personas).forEach(function(pid){if(!permisos.persona(emp,pid)){cerrarSesiones(pid);delete cuentas.personas[pid];n++}});
+  if(n)guardarPronto('cuentas');
   clientes.forEach(function(cl){if(!permisos.persona(emp,cl.pid)){try{cl.res.end()}catch(e){}clientes.delete(cl)}});
 }
 
