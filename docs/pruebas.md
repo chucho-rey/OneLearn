@@ -83,4 +83,4 @@ globalmente). Para correr la suite completa sin que tus cambios a medias la afec
 | `48-inicio-sencillo.js` | El Inicio sencillo en la computadora: el saludo, «Crear nuevo», «Usar una plantilla» (con cuántas hay según los módulos) y «Tus páginas»; los tableros no se ven ni se arman; crear en blanco (en la General y en Privado), abrir Crear y volver con Esc, teclado; «Tableros y accesos rápidos» (abrir, recordar, ocultar); el celular sin cambios; claro, oscuro, alto contraste, ×1.5 OpenDyslexic y 900 px |
 | `lib.js` | Servidor, navegador, auditoría de contraste y utilidades compartidas |
 
-Al 27 de noviembre de 2026: 37 archivos y 2,217 comprobaciones, todas pasando.
+Al 30 de noviembre de 2026: 38 archivos y 2,274 comprobaciones, todas pasando.
