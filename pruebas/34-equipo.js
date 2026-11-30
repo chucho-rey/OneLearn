@@ -13,9 +13,11 @@ function enDias(n){var d=new Date();d.setDate(d.getDate()+n);return iso(d)}
 function haceAnios(a,dias){var d=new Date();d.setFullYear(d.getFullYear()-a);d.setDate(d.getDate()+(dias||0));return iso(d)}
 function guardado(p){return p.waitForFunction(function(){var e=document.querySelector('.doc-estado');return e&&e.getAttribute('data-k')==='ok'},null,{timeout:8000})}
 
+/* En la computadora, los tableros salen con «Tableros y accesos rápidos» (Inicio sencillo): aquí ya está abierto */
+const TAB={'aprende-tecnologia:inicio-tableros':'si'};
 prueba('Recursos humanos: tu equipo',async function({browser,base,r}){
   /* ---------- «Crea tu empresa» con «Tengo empleados» ---------- */
-  const e=await pagina(browser,{ancho:1280,alto:900,reducir:true,perfil:false});
+  const e=await pagina(browser,{ancho:1280,alto:900,reducir:true,perfil:false,local:TAB});
   await e.goto(base+'entrar.html?perfil=negocio');await listo(e,400);
   await e.fill('#enNegocio','Fonda Lupita');await e.selectOption('#enGiro','comida');await e.fill('#enNombre','Lupita');
   r.cumple(await e.isVisible('#enRh'),'el paso de la empresa pregunta «Tengo empleados»');
@@ -36,7 +38,7 @@ prueba('Recursos humanos: tu equipo',async function({browser,base,r}){
   await cerrar(e);
 
   /* ---------- Mi equipo: agregar personas y anotar ---------- */
-  const p=await pagina(browser,{ancho:1280,alto:900,reducir:true,perfil:RH});
+  const p=await pagina(browser,{ancho:1280,alto:900,reducir:true,perfil:RH,local:TAB});
   await p.goto(base+'inicio.html');await listo(p,500);
   await Promise.all([p.waitForURL(/documento\.html/),p.evaluate(function(){AT.crear.nuevo('equipo')})]);await listo(p,900);
   await p.waitForSelector('.nb-leer [data-equipo], [data-equipo]',{timeout:10000});
@@ -154,7 +156,7 @@ prueba('Recursos humanos: tu equipo',async function({browser,base,r}){
   await cerrar(i);
 
   /* ---------- Sin el módulo ---------- */
-  const s=await pagina(browser,{ancho:1280,alto:900,reducir:true,perfil:{perfil:'negocio',modulos:['negocio'],nombre:'',negocio:{nombre:'Tienda',giro:'tienda',telefono:''},creado:'2026-01-01'}});
+  const s=await pagina(browser,{ancho:1280,alto:900,reducir:true,perfil:{perfil:'negocio',modulos:['negocio'],nombre:'',negocio:{nombre:'Tienda',giro:'tienda',telefono:''},creado:'2026-01-01'},local:TAB});
   await s.goto(base+'inicio.html');await listo(s,600);
   r.cumple(await s.isHidden('[data-m="m-miequipo"]'),'sin recursos humanos no hay «Tu equipo» en el Inicio');
   r.cumple(!(await s.$('[data-acciones] [data-accion="incidencia"]')),'ni sus acciones rápidas');

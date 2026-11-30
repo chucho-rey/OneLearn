@@ -413,6 +413,10 @@ var INICIO=['pendientes','corte','fiado','gastos','venta','precio','surtir','pro
 function plantillasInicio(){
   return INICIO.filter(function(k){return TIPOS[k]&&TIPOS[k].listo&&tiene(TIPOS[k].modulo)});
 }
+/* Cuántas plantillas ofrece la galería (sin las notas ni los paquetes): el Inicio lo dice en «Usar una plantilla» */
+function cuantas(){
+  return categorias().filter(function(c){return c!=='paquetes'}).reduce(function(n,c){return n+tiposDe(c,false).length},0);
+}
 /* Lo que «Crea tu empresa» sugiere al empezar: [{tipo, marcado}] según el giro */
 function sugeridas(perfil,giro,rh){
   var tienda=giro==='tienda',mercancia=['tienda','comida','catalogo','distribucion'].indexOf(giro)>=0;
@@ -563,7 +567,7 @@ function abrir(cat,op){
   cargarMias().then(function(){if(dlg.open&&mias.length){var f=document.activeElement&&document.activeElement.getAttribute('data-tipo');pintarGaleria();if(f){var o=$('[data-tipo="'+f+'"]',dlg);if(o)o.focus()}}});
 }
 function cerrar(){if(dlg&&dlg.open)dlg.close()}
-AT.crear={abrir:abrir,cerrar:cerrar,nuevo:nuevo,armar:armar,tipos:TIPOS,plantillasInicio:plantillasInicio,sugeridas:sugeridas,
+AT.crear={abrir:abrir,cerrar:cerrar,nuevo:nuevo,armar:armar,tipos:TIPOS,plantillasInicio:plantillasInicio,cuantas:cuantas,sugeridas:sugeridas,
   paquetes:PAQUETES,crearPaquete:crearPaquete,guardarPlantilla:guardarPlantilla,plantillaDe:plantillaDe,desdePlantilla:desdePlantilla,nuevoDesde:nuevoDesde};
 document.addEventListener('click',function(e){
   if(e.target.closest('#sideCrear,[data-crear]'))abrir();

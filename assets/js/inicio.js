@@ -9,6 +9,10 @@
      accesos rápidos, «Mi negocio» y, con recursos humanos, «Tu equipo») y «Lo tuyo» (favoritas y recientes y tus
      salas, hasta que lo armes). «Mi negocio» (d-minegocio) y «Tu equipo» (d-miequipo) son páginas de bloques que se
      crean solas la primera vez que su módulo las muestra; no salen entre tus páginas mientras estén en el tablero.
+   - En la computadora (900 px o más), el Inicio es sencillo: el saludo, dos recuadros («Crear nuevo», una página en
+     blanco, y «Usar una plantilla», la galería de Crear) y «Tus páginas». Los tableros, «Prepara tu negocio», las
+     páginas listas para usar e «Instala OneBook» salen con «Tableros y accesos rápidos» (body.ini-con-tableros; se
+     recuerda en este dispositivo en aprende-tecnologia:inicio-tableros). En el celular, el Inicio sigue igual.
    Usa AT.datos (datos.js). */
 (function(){
 'use strict';
@@ -90,6 +94,39 @@ function ubicarEquipo(){
   AT.datos.documentos.guardar(d,{conservarFecha:true}).then(function(){ubicando=false;recargar()},function(){ubicando=false});
 }
 
+/* ---------- En la computadora: el Inicio sencillo ---------- */
+/* Lo demás (tableros, «Prepara tu negocio», páginas listas e «Instala OneBook») sale a pedido y se recuerda aquí */
+var CLAVE_TAB='aprende-tecnologia:inicio-tableros',CEL=window.matchMedia('(max-width:899.98px)'),tabSi=false;
+try{tabSi=localStorage.getItem(CLAVE_TAB)==='si'}catch(e){}
+/* Los tableros se arman (y crean «Mi negocio») solo cuando se ven: en el celular o si los pediste */
+function tablerosVisibles(){return tabSi||CEL.matches}
+function pintarModo(){
+  document.body.classList.toggle('ini-con-tableros',tabSi);
+  $('#iniMasTabB').setAttribute('aria-expanded',tabSi?'true':'false');
+}
+$('#iniMasTabB').addEventListener('click',function(){
+  tabSi=!tabSi;
+  try{if(tabSi)localStorage.setItem(CLAVE_TAB,'si');else localStorage.removeItem(CLAVE_TAB)}catch(e){}
+  pintarModo();montarTableros();pintarDocs();
+});
+function alCambiarAncho(){montarTableros()}
+if(CEL.addEventListener)CEL.addEventListener('change',alCambiarAncho);else if(CEL.addListener)CEL.addListener(alCambiarAncho);
+/* «Crear nuevo»: una página en blanco, en la sala donde estás en el explorador (o en la General) */
+$('#iniNuevo').addEventListener('click',function(){
+  var b=this;if(b.getAttribute('aria-disabled')==='true')return;
+  b.setAttribute('aria-disabled','true');
+  AT.crear.nuevo('notas').catch(function(){b.removeAttribute('aria-disabled');AT.aviso('No se pudo crear la página. Inténtalo otra vez.')});
+});
+/* «Usar una plantilla» (abre Crear con data-crear): cuántas hay y unos ejemplos según los módulos de tu espacio */
+var EJEMPLOS=[['corte','corte de caja'],['inventario','inventario'],['nominas','nómina'],['venta','notas de venta'],['equipo','tu equipo']];
+function pintarDos(){
+  var t=$('#iniUsarD');if(!t||!AT.crear||!AT.crear.cuantas)return;
+  var n=AT.crear.cuantas(),tipos=AT.crear.tipos||{};
+  var ej=EJEMPLOS.filter(function(e){var x=tipos[e[0]];return x&&x.listo&&(!PER||PER.tiene(x.modulo))}).slice(0,3).map(function(e){return e[1]});
+  t.textContent=!n?'Páginas listas para usar: cámbialas a tu gusto con «/».':
+    (n===1?'Una plantilla lista para usar':n+' plantillas listas para usar')+(ej.length?': '+ej.join(', ')+' y más.':'.');
+}
+
 /* ---------- El tablero (E4) ---------- */
 /* Mientras nadie lo arma: los accesos rápidos, «Mi negocio» y, con recursos humanos, «Tu equipo» */
 function defectoEmpresa(){
@@ -101,7 +138,7 @@ function defectoEmpresa(){
 function defectoTuyo(){return [{id:'m-recientes',tipo:'recientes',tam:'m',cfg:{}},{id:'m-salas',tipo:'salas',tam:'s',cfg:{}}]}
 var montado=false;
 function montarTableros(){
-  if(montado||!AT.tablero||!AT.empresa||!AT.empresa.existe())return;
+  if(montado||!tablerosVisibles()||!AT.tablero||!AT.empresa||!AT.empresa.existe())return;
   montado=true;
   AT.tablero.acciones=acciones;
   AT.tablero.creadores={minegocio:miNegocioNuevo,miequipo:miEquipoNuevo};
@@ -136,7 +173,8 @@ $('#iniRespaldoNo').addEventListener('click',function(){
 /* Tus páginas: el explorador (explorador.js), sin «Mi negocio» ni «Tu equipo», que ya están arriba */
 function pintarDocs(){
   if(!AT.explorador)return;
-  AT.explorador.datos(docsCache,{vacio:'Todavía no tienes páginas. Crea la primera con «Nuevo» o con una de las que están aquí abajo. Se guardan en este dispositivo.'});
+  AT.explorador.datos(docsCache,{vacio:tabSi?'Todavía no tienes páginas. Crea la primera con «Crear nuevo» o con una de las que están aquí abajo. Se guardan en este dispositivo.':
+    'Todavía no tienes páginas. Crea la primera con «Crear nuevo» o «Usar una plantilla», aquí arriba. Se guardan en este dispositivo.'});
   if(AT.archivos)AT.archivos.datos(docsCache);
 }
 
@@ -274,6 +312,8 @@ $('#iniQuienB').addEventListener('click',function(){if(AT.persona)AT.persona.abr
 function pintar(){pintarEjemplo();pintarQuien();montarTableros();ubicarEquipo();pintarRespaldo();pintarDocs();pintarInstalar();pintarPrepara()}
 function recargar(){cargarDocs().then(pintar)}
 pintarSaludo();
+pintarModo();
+pintarDos();
 pintarPlantillas();
 pintar();
 recargar();

@@ -5,11 +5,13 @@
 'use strict';
 const {prueba,pagina,cerrar,listo,revisar}=require('./lib');
 const NEGOCIO={perfil:'negocio',modulos:['negocio'],nombre:'Ana',negocio:{nombre:'Abarrotes Ana',giro:'tienda',telefono:''},creado:'2026-01-01'};
+/* En la computadora, el tablero sale con «Tableros y accesos rápidos» (Inicio sencillo): aquí ya está abierto */
+const TAB={'aprende-tecnologia:inicio-tableros':'si'};
 function iso(d){return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2)}
 function enDias(n){var d=new Date();d.setDate(d.getDate()+n);return iso(d)}
 
 prueba('Mi negocio en el Inicio',async function({browser,base,r}){
-  const p=await pagina(browser,{ancho:1280,alto:900,reducir:true,perfil:NEGOCIO});
+  const p=await pagina(browser,{ancho:1280,alto:900,reducir:true,perfil:NEGOCIO,local:TAB});
   await p.goto(base+'inicio.html');await listo(p,600);
   await p.waitForSelector('[data-m="m-minegocio"] .ind .ind-t',{timeout:10000});
   r.cumple(await p.isVisible('[data-m="m-minegocio"] h3:has-text("Mi negocio")'),'el Inicio de un negocio muestra «Mi negocio»');
@@ -59,7 +61,7 @@ prueba('Mi negocio en el Inicio',async function({browser,base,r}){
   await cerrar(p);
 
   /* Sin el módulo de negocio no aparece */
-  const q=await pagina(browser,{ancho:1280,alto:900,reducir:true,perfil:{perfil:'negocio',modulos:[],nombre:'',negocio:{nombre:'',giro:'otro',telefono:''},creado:'2026-01-01'}});
+  const q=await pagina(browser,{ancho:1280,alto:900,reducir:true,perfil:{perfil:'negocio',modulos:[],nombre:'',negocio:{nombre:'',giro:'otro',telefono:''},creado:'2026-01-01'},local:TAB});
   await q.goto(base+'inicio.html');await listo(q,600);
   r.cumple(await q.isHidden('[data-m="m-minegocio"]')&&!(await q.evaluate(function(){return AT.datos.documentos.leer('d-minegocio')})),'sin el módulo de negocio no hay «Mi negocio»');
   r.cumple(q.errores.length===0,'ese Inicio, sin errores',q.errores);

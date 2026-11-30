@@ -72,7 +72,12 @@ _(nada por ahora)_ Formato: `- AAAA-MM-DD · qué pasa, dónde y cómo reproduci
 
 ## Hecho recientemente
 
-- 2026-11-27 · Servidor de la oficina y sincronización entre dispositivos (rama `ia/claude/servidor-local`) — Claude.
+- 2026-11-30 · Inicio sencillo en la computadora: «Crear nuevo», «Usar una plantilla» y «Tus páginas»; los tableros,
+  «Prepara tu negocio» y las páginas listas, con «Tableros y accesos rápidos» (rama `ia/claude/inicio-simple`) — Claude.
+  La empresa de ejemplo también abre sencilla en la computadora. Suite: 38 archivos y 2,274 comprobaciones. Pendiente:
+  que el usuario diga si el botón de los tableros se queda o se quita.
+- 2026-11-30 · Notion sincronizado hasta el Inicio sencillo (Roadmap y «Características de la web») — Claude.
+- 2026-11-27 · Servidor de la oficina y sincronización entre dispositivos (`a4c9a48`, rama `ia/claude/servidor-local`) — Claude.
   Pendiente: T-08 (prueba real); «Tu empresa» se guarda completa (gana la última edición).
 - 2026-11-26 · F8 · Pedidos al Cedis, etapa A sin servidor (`a69d14d`) — Claude. Pendiente: T-05.
 - 2026-11-26 · Vista de archivos en el celular (`6f66a7a`) — Claude.

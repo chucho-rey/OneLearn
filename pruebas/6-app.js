@@ -79,8 +79,8 @@ prueba('Hito 6 · App instalable y sin conexión',async function({browser,base,r
   await p.context().setOffline(false);
   await cerrar(p);
 
-  /* «Instalar» en el inicio */
-  const a=await pagina(browser);
+  /* «Instalar» en el inicio (en la computadora sale con «Tableros y accesos rápidos», que aquí ya está abierto) */
+  const a=await pagina(browser,{local:{'aprende-tecnologia:inicio-tableros':'si'}});
   await a.goto(base+'inicio.html');await listo(a);
   r.cumple(await a.isHidden('#instalar'),'si el navegador no ofrece instalar, no se muestra nada');
   await a.evaluate(function(){

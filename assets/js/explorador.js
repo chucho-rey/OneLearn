@@ -83,7 +83,6 @@ function filtrar(){
 
 /* ---------- La estructura ---------- */
 raiz.innerHTML='<div class="xp-barra" role="toolbar" aria-label="Tus páginas" aria-controls="xpLista">'+
-    '<button type="button" class="btn pri xp-nuevo" data-crear>'+ico('crear')+'Nuevo</button>'+
     '<div class="xp-selacc" id="xpSelAcc" hidden><span id="xpSelN"></span>'+
       '<button type="button" class="btn" data-sel="abrir">'+ico('page')+'Abrir</button>'+
       '<button type="button" class="btn" data-sel="fav">'+ico('estrella')+'Favorita</button>'+
@@ -472,7 +471,7 @@ D.on(function(c){
 /* La presencia se vence sola: se revisa cada 20 segundos */
 setInterval(pintarAhora,20e3);
 
-/* En una sala (o en Privado), «Nuevo» crea la página ahí (crear.js lee AT.salaActual) */
+/* En una sala (o en Privado), «Crear nuevo» y «Usar una plantilla» del Inicio crean la página ahí (crear.js lee AT.salaActual) */
 function salaActual(){var u=ubicDe(est.ubic);AT.salaActual=u.sala||''}
 /* Cambiar de ubicación (desde la barra lateral o la dirección): la barra marca la nueva */
 function irA(k){

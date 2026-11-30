@@ -45,6 +45,19 @@
         <div class="ini-resp-b" id="iniEjemploB"><button class="btn pri" type="button" data-ej="crear">Crear mi empresa</button></div>
       </div>
 
+      <!-- En la computadora, el Inicio es sencillo: dos maneras de empezar y tus páginas (inicio.js) -->
+      <section class="ini-dos" id="iniDos" aria-labelledby="t-dos">
+        <h2 class="vh" id="t-dos">Empezar una página</h2>
+        <button type="button" class="ini-op" id="iniNuevo" aria-labelledby="iniNuevoT" aria-describedby="iniNuevoD">
+          <span class="ini-op-i" aria-hidden="true"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-crear"/></svg></span>
+          <span class="ini-op-t"><b id="iniNuevoT">Crear nuevo</b><small id="iniNuevoD">Una página en blanco. Escribe «/» para agregar tablas, listas y más.</small></span>
+        </button>
+        <button type="button" class="ini-op" id="iniUsar" data-crear aria-labelledby="iniUsarT" aria-describedby="iniUsarD">
+          <span class="ini-op-i" aria-hidden="true"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-columnas"/></svg></span>
+          <span class="ini-op-t"><b id="iniUsarT">Usar una plantilla</b><small id="iniUsarD">Corte de caja, inventario, nómina y más, listas para usar.</small></span>
+        </button>
+      </section>
+
       <section class="ini-sec ini-paginas" id="iniPaginas" aria-labelledby="t-docs">
         <div class="ini-sec-h"><h2 id="t-docs" tabindex="-1">Tus páginas</h2></div>
         <div class="ini-resp" id="iniRespaldo" role="region" aria-label="Recordatorio de respaldo" hidden>
@@ -56,6 +69,10 @@
         <!-- En el celular, tus páginas como una app de archivos (archivos.js) -->
         <div class="ca" id="celArchivos"></div>
       </section>
+
+      <!-- En la computadora, los tableros, «Prepara tu negocio» y las páginas sugeridas se muestran a pedido -->
+      <p class="ini-mas-tab" id="iniMasTab"><button type="button" class="ini-mas-b" id="iniMasTabB" aria-expanded="false" aria-controls="iniTabEmp iniTabTuyo iniPrepara iniEmpezar">
+        <svg class="ico" aria-hidden="true" focusable="false"><use href="#i-down"/></svg>Tableros y accesos rápidos</button></p>
 
       <!-- El tablero (tablero.js): el de la empresa y el tuyo -->
       <section class="ini-sec tab" id="iniTabEmp" aria-labelledby="tabEmpT"></section>

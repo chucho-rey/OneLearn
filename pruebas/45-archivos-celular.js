@@ -1,5 +1,5 @@
 /* El Inicio en el celular como una app de archivos (archivos.js, archivos.css).
-   - En escritorio no cambia: el explorador se ve y la vista de archivos, el «+» y la navegación inferior no.
+   - En escritorio no se ve: el explorador y los dos recuadros sí; la vista de archivos, el «+» y la navegación inferior no.
    - En el celular abre en Páginas: búsqueda en píldora, las salas como carpetas (con su cuenta), Privado, Favoritas y
      Papelera, y las recientes. Una carpeta muestra sus páginas, la ruta en chips y el orden (fecha o nombre); Atrás
      sube a la raíz; el menú «⋯» de cada página es el del explorador; el «+» crea en la sala donde estás.
@@ -30,8 +30,8 @@ prueba('Vista de archivos en el celular',async function({browser,base,r}){
   /* ---------- Escritorio: sin cambios ---------- */
   const d=await pagina(browser,{ancho:1280,alto:900,reducir:true});
   await d.goto(base+'inicio.html');await listo(d,500);
-  r.cumple(await vis(d,'#xp')&&!(await vis(d,'#celArchivos'))&&!(await vis(d,'#celNav'))&&!(await vis(d,'#celNuevo'))&&await vis(d,'#iniTabEmp'),
-    'en escritorio se ven el explorador y los tableros; la vista de archivos, el «+» y la navegación inferior no');
+  r.cumple(await vis(d,'#xp')&&!(await vis(d,'#celArchivos'))&&!(await vis(d,'#celNav'))&&!(await vis(d,'#celNuevo'))&&await vis(d,'#iniDos'),
+    'en escritorio se ven el explorador y los dos recuadros (Inicio sencillo); la vista de archivos, el «+» y la navegación inferior no');
   r.cumple(d.errores.length===0,'escritorio sin errores',d.errores);
   await cerrar(d);
 

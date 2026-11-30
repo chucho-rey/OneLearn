@@ -23,7 +23,8 @@ const RESPALDO={app:'OneBook',formato:1,documentos:[{formato:1,tipo:'notas',id:'
 function ancho(p,sel){return p.evaluate(function(s){var e=document.querySelector(s);return e?Math.round(e.getBoundingClientRect().width):0},sel)}
 
 prueba('Ancho y detalles visuales',async function({browser,base,r}){
-  const p=await pagina(browser,{ancho:1920,alto:1000,reducir:true});
+  /* (el enlace con forma de botón está en el tablero: en la computadora sale con «Tableros y accesos rápidos») */
+  const p=await pagina(browser,{ancho:1920,alto:1000,reducir:true,local:{'aprende-tecnologia:inicio-tableros':'si'}});
   await p.goto(base+'inicio.html');await listo(p);
   await p.evaluate(function(d){return AT.datos.importar(d)},RESPALDO);
 
