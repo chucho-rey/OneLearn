@@ -39,7 +39,7 @@ primer argumento (`/tmp/onebook-capturas` si no le pasas ninguna).
 | Comando | Qué hace |
 |---|---|
 | `espacio [nombre]` | Crea un espacio de negocio (módulos negocio y rh) para las páginas que abras después. Sin espacio, `inicio.html` manda a `entrar.html` («Crea tu espacio») |
-| `goto <ruta>` | Abre una página relativa a la raíz: `index.html` (bienvenida; si el navegador ya usó la app, salta a `inicio.html`; con `?conoce` se queda), `inicio.html`, `documento.html?id=<id>`, `ayuda.html`, `entrar.html`, `app.html` (pestañas) |
+| `goto <ruta>` | Abre una página relativa a la raíz: `inicio.html`, `documento.html?id=<id>`, `ayuda.html`, `entrar.html`, `app.html` (pestañas) |
 | `size <ancho> <alto>` | Cambia la ventana. `390 844` simula un celular |
 | `click <sel>` · `fill <sel> <texto>` · `press <tecla>` | Clic, escribir y teclas (sintaxis de Playwright) |
 | `text <sel>` · `eval <js>` | Imprime un texto o el resultado de una expresión (`eval AT.crear.nuevo('corte')` crea una página y la abre) |
@@ -61,13 +61,13 @@ service worker.
 ```bash
 cd pruebas
 NODE_PATH=/opt/node-tools/node_modules node todas.js 21     # solo 21-pagos.js (unos 10 s)
-NODE_PATH=/opt/node-tools/node_modules node todas.js        # todas (40 archivos, unos 9 min): córrela en segundo plano
+NODE_PATH=/opt/node-tools/node_modules node todas.js        # todas (37 archivos, unos 9 min): córrela en segundo plano
 ```
 
 ## Gotchas
 
 - **Cada vez que corres el driver, el navegador empieza limpio**: sin espacio, sin páginas y sin `localStorage`. Usa
-  `espacio` antes del primer `goto` a la app; en la bienvenida (`index.html`), sin `espacio`, ves lo que ve alguien nuevo.
+  `espacio` antes del primer `goto` a la app; sin `espacio`, `inicio.html` lleva a «Crea tu empresa», como a alguien nuevo.
 - **En el editor (`documento.html`), espera el guardado** antes de recargar o cambiar de página: `#docEstado` dice
   «Guardado». Tiptap enfoca de forma asíncrona: espera el foco en `.ProseMirror` antes de teclear.
 - **Las páginas de la app viven en IndexedDB**, no en archivos: para abrir una, créala primero (`eval AT.crear.nuevo('notas')`

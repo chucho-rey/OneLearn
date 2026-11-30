@@ -3,7 +3,7 @@
    (sin internet y sin servicios de terceros). Solo usa Node (18 o más nuevo), sin paquetes que instalar.
 
    node servidor/servidor.js                         https en el puerto 8443 con el certificado de servidor/certificado/
-   node servidor/servidor.js --http --puerto 8080    sin certificado (solo para probar: sin app instalable ni Cedis)
+   node servidor/servidor.js --http --puerto 8080    sin certificado (solo para probar: sin app instalable)
    Opciones: --puerto N, --datos carpeta, --cert archivo.pem, --llave archivo-key.pem, --http, --clave ABCD-EFGH,
              --nombre "Oficina", --sin-respaldos.
 
@@ -36,7 +36,7 @@ const HAY_CERT=!opcion('http',false)&&fs.existsSync(CERT)&&fs.existsSync(LLAVE);
 const PUERTO=parseInt(opcion('puerto',HAY_CERT?8443:8080),10);
 const RESPALDOS=!opcion('sin-respaldos',false);
 const ALMACENES=['documentos','plantillas','papelera','bases','filas','historial','ls'];
-const LS_PERMITIDAS=['empresa','perfil','folios','cedis'];
+const LS_PERMITIDAS=['empresa','perfil','folios'];
 const VIDA_PRESENCIA=45e3,MAX_CUERPO=60*1024*1024;
 
 /* ---------- Datos ---------- */
@@ -204,7 +204,7 @@ servidor.listen(PUERTO,'0.0.0.0',function(){
   console.log('  Ábrelo en los dispositivos de la red: '+(ips.length?ips.map(function(ip){return prot+'://'+ip+':'+PUERTO+'/'}).join('  '):prot+'://<ip-de-este-equipo>:'+PUERTO+'/'));
   console.log('  Clave de la oficina: '+estado.clave);
   console.log('  Datos: '+DATOS);
-  if(!HAY_CERT)console.log('  Sin certificado (http): sirve para probar, pero no se puede instalar como app ni firmar los pedidos al Cedis. Ver docs/servidor-local.md');
+  if(!HAY_CERT)console.log('  Sin certificado (http): sirve para probar, pero no se puede instalar como app. Ver docs/servidor-local.md');
   if(process.send)process.send({listo:true,puerto:PUERTO,clave:estado.clave});
   respaldar();
   setInterval(respaldar,24*3600e3);

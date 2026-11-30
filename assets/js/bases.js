@@ -24,7 +24,7 @@
    Historial de las filas: guardarFila, guardarFilas y borrarFila anotan en AT.datos.historial qué celdas cambiaron
    (valor de antes y de después), quién y cuándo; también las filas nuevas, borradas (con su copia, para
    recuperarlas) y recuperadas. Los cambios seguidos de la misma persona en la misma fila, a menos de 2 minutos del
-   anterior, se juntan en una sola entrada. op.historial === false no anota (la empresa de ejemplo); op.juntar ===
+   anterior, se juntan en una sola entrada. op.historial === false no anota (datos armados de una vez); op.juntar ===
    false no junta (volver a un valor). Lo que se escribe enseguida en una fila nueva es parte de su creación.
    AT.bases.HISTORIAL.juntar (ms) cambia la ventana (las pruebas la usan).
    Las bases se leen una vez y quedan en memoria; los cambios se guardan al momento y se avisan con AT.bases.on (y

@@ -1,5 +1,5 @@
 /* Pantalla de inicio de OneBook (de una empresa):
-   - El nombre del negocio y la fecha; los avisos (quién eres, la empresa de ejemplo) y «Tus páginas», primero.
+   - El nombre del negocio y la fecha; el aviso «¿Quién eres?» y «Tus páginas», primero.
    - Fase F5: acciones rápidas (el corte de hoy, una venta, el fiado, un gasto; abren la página que ya tienes, con
      documento.html#agregar=<bloque>, o la crean), «Prepara tu negocio» (una lista que se marca sola al revisar tus
      páginas; se puede ocultar) y páginas listas para usar (AT.crear.plantillasInicio).
@@ -26,27 +26,6 @@ function saludo(){
 var docsCache=[];
 function hayPaginas(){return docsCache.some(function(d){return d.id!==MI&&d.id!==EQ})}
 
-/* ---------- La empresa de ejemplo (E5, ejemplo.html): «Crear mi empresa» la borra y abre «Crea tu empresa» ---------- */
-function pintarEjemplo(){
-  var caja=$('#iniEjemplo'),p=PER&&PER.actual?PER.actual():null;
-  if(caja)caja.hidden=!(p&&p.ejemplo);
-}
-$('#iniEjemplo').addEventListener('click',function(e){
-  var b=e.target.closest('[data-ej]');if(!b||b.getAttribute('aria-disabled')==='true')return;
-  var bt=$('#iniEjemploB'),a=b.getAttribute('data-ej');
-  if(a==='crear'){
-    bt.innerHTML='<span class="pap-seguro">¿Borrar la empresa de ejemplo de este navegador?</span><button class="btn danger" type="button" data-ej="si">Sí, borrarla</button><button class="btn" type="button" data-ej="no">Cancelar</button>';
-    $('[data-ej="no"]',bt).focus();
-  }else if(a==='no'){
-    bt.innerHTML='<button class="btn pri" type="button" data-ej="crear">Crear mi empresa</button>';
-    $('[data-ej="crear"]',bt).focus();
-  }else if(a==='si'){
-    b.setAttribute('aria-disabled','true');
-    AT.datos.borrarTodo().then(function(){location.href=AT.rutas.raiz+'entrar.html'},function(){
-      b.removeAttribute('aria-disabled');AT.aviso('No se pudo borrar el ejemplo. Inténtalo otra vez.');
-    });
-  }
-});
 var docsListos=false;
 /* docsCache: las páginas que puedes ver (con salas); todosCache: todas, para no volver a crear las del Inicio */
 var todosCache=[];
@@ -156,7 +135,7 @@ function pintarRespaldo(){
   var ult=AT.datos.ultimoRespaldo(),hasta=0;
   try{hasta=+localStorage.getItem(CLAVE_POSPONER)||0}catch(e){}
   var dias=ult?Math.floor((Date.now()-new Date(ult).getTime())/DIA):null;
-  var pf=PER&&PER.actual(),nuevo=pf&&!pf.migrado&&(Date.now()-new Date(pf.creado+'T00:00:00').getTime())<3*DIA;
+  var pf=PER&&PER.actual(),nuevo=pf&&(Date.now()-new Date(pf.creado+'T00:00:00').getTime())<3*DIA;
   var mostrar=hayPaginas()&&(dias===null||dias>=14)&&Date.now()>=hasta&&!(nuevo&&dias===null);
   caja.hidden=!mostrar;
   if(mostrar)$('#iniRespaldoTxt').textContent=(dias===null?'Todavía no has descargado ningún respaldo.':'Tu último respaldo es de hace '+dias+' días.')+
@@ -309,7 +288,7 @@ function pintarQuien(){
   c.hidden=!(E&&E.existe()&&!E.activa()&&AT.persona);
 }
 $('#iniQuienB').addEventListener('click',function(){if(AT.persona)AT.persona.abrir(this)});
-function pintar(){pintarEjemplo();pintarQuien();montarTableros();ubicarEquipo();pintarRespaldo();pintarDocs();pintarInstalar();pintarPrepara()}
+function pintar(){pintarQuien();montarTableros();ubicarEquipo();pintarRespaldo();pintarDocs();pintarInstalar();pintarPrepara()}
 function recargar(){cargarDocs().then(pintar)}
 pintarSaludo();
 pintarModo();

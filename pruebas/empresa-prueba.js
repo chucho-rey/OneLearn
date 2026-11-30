@@ -1,13 +1,8 @@
-/* OneBook: la empresa de ejemplo (etapa Empresas, E5; ejemplo.html).
-   Arma en este navegador «Ferretería El Clavo» para explorar OneBook sin capturar nada: seis personas en cuatro
-   departamentos (cada uno con su sala), páginas en cada sala, el inventario con dos meses de ventas, compras por
-   pagar, gastos, el equipo con sus incidencias y los tableros (el Inicio y la portada de cada sala) ya armados.
-   - Solo en un navegador sin espacio: si ya hay una empresa aquí, no toca nada y lo explica (si es el ejemplo,
-     abre el Inicio).
-   - El perfil queda con ejemplo:true: el Inicio lo dice y ofrece «Crear mi empresa», que borra todo
-     (AT.datos.borrarTodo) y abre «Crea tu empresa».
-   - Los datos salen de una semilla fija (las mismas cifras cada vez), con fechas relativas a hoy.
-   Expone AT.ejemplo = {armar}. Se carga después de inventario.js. */
+/* Una empresa armada para las pruebas (antes era la empresa de ejemplo del sitio, que ya no existe).
+   Arma «Ferretería El Clavo» (inventada): seis personas en cuatro departamentos (cada uno con su sala), páginas en
+   cada sala, el inventario con dos meses de ventas, compras por pagar, gastos, el equipo con sus incidencias y los
+   tableros. Los datos salen de una semilla fija (las mismas cifras cada vez), con fechas relativas a hoy.
+   No es parte del sitio: lib.js la inyecta en el Inicio (empresaDePrueba) y llama window.armarEmpresaPrueba(). */
 (function(){
 'use strict';
 var AT=window.AT,E=AT.empresa,B=AT.bases,D=AT.datos;
@@ -158,8 +153,7 @@ var PAGINAS=[
 
 /* ---------- Armar todo ---------- */
 function armar(){
-  if(AT.perfil.actual())return Promise.reject(new Error('Ya hay una empresa en este navegador.'));
-  var p=AT.perfil.guardar({perfil:'negocio',modulos:['negocio','rh'],nombre:'Lupita Hernández',negocio:{nombre:NOMBRE,giro:'tienda',telefono:''},ejemplo:true});
+  var p=AT.perfil.guardar({perfil:'negocio',modulos:['negocio','rh'],nombre:'Lupita Hernández',negocio:{nombre:NOMBRE,giro:'tienda',telefono:''}});
   if(!p)return Promise.reject(new Error('No se pudo guardar en este navegador. Revisa que no esté en modo privado o sin espacio.'));
   E.crear({nombre:NOMBRE,giro:'tienda',telefono:'',tuNombre:'Lupita Hernández',departamentos:DEPTOS});
   var dep={};E.departamentos().forEach(function(d){dep[d.nombre]=d.id});
@@ -187,7 +181,7 @@ function armar(){
     },Promise.resolve());
   }).then(function(){
     E.guardarTablero('empresa',[
-      {id:'m-aviso',tipo:'avisos',tam:'l',cfg:{texto:'Bienvenido a '+NOMBRE+', una empresa de ejemplo. Empieza por la página «Empieza aquí» y cambia de persona (abajo en la barra lateral) para ver qué ve cada quien.'}},
+      {id:'m-aviso',tipo:'avisos',tam:'l',cfg:{texto:'Bienvenido a '+NOMBRE+'. Empieza por la página «Empieza aquí».'}},
       {id:'m-acciones',tipo:'acciones',tam:'l',cfg:{}},
       {id:'m-minegocio',tipo:'pagina',tam:'l',cfg:{doc:'d-minegocio',crear:'minegocio'}},
       {id:'m-miequipo',tipo:'pagina',tam:'m',cfg:{doc:'d-miequipo',crear:'miequipo'}},
@@ -212,22 +206,5 @@ function armar(){
     return {ids:ids,docs:docs};
   });
 }
-AT.ejemplo={armar:armar,NOMBRE:NOMBRE};
-
-/* ---------- ejemplo.html ---------- */
-var caja=document.getElementById('ejCaja');
-if(!caja)return;
-function mostrar(titulo,texto,botones){
-  caja.innerHTML='<h1 id="ejT">'+AT.esc(titulo)+'</h1><p>'+texto+'</p>'+(botones?'<p class="ej-bt">'+botones+'</p>':'');
-}
-var actual=AT.perfil.actual();
-if(actual&&actual.ejemplo){location.replace('inicio.html');return}
-if(actual){
-  mostrar('Ya tienes una empresa aquí','Este navegador ya tiene tu empresa, y la de ejemplo no la va a tocar. Para explorarla sin mezclar nada, abre esta página en una <b>ventana privada</b> (o de incógnito).',
-    '<a class="btn pri" href="inicio.html">Ir a tu Inicio</a><a class="btn" href="index.html?conoce">Volver a la bienvenida</a>');
-  return;
-}
-armar().then(function(){location.replace('inicio.html')},function(err){
-  mostrar('No se pudo armar el ejemplo',AT.esc(err&&err.message||'Inténtalo otra vez.'),'<a class="btn pri" href="ejemplo.html">Intentar otra vez</a><a class="btn" href="index.html?conoce">Volver a la bienvenida</a>');
-});
+window.armarEmpresaPrueba=armar;
 })();

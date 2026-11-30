@@ -37,7 +37,7 @@ prueba('Inicio sencillo en la computadora',async function({browser,base,r}){
     return [n('iniNuevo'),n('iniUsar')];
   });
   r.igual(nombres[0],'Crear nuevo | Una página en blanco. Escribe «/» para agregar tablas, listas y más.','«Crear nuevo» tiene nombre y descripción');
-  r.igual(nombres[1],'Usar una plantilla | 17 plantillas listas para usar: corte de caja, inventario, notas de venta y más.','«Usar una plantilla» dice cuántas hay en un negocio y unos ejemplos');
+  r.igual(nombres[1],'Usar una plantilla | 16 plantillas listas para usar: corte de caja, inventario, notas de venta y más.','«Usar una plantilla» dice cuántas hay en un negocio y unos ejemplos');
   r.cumple(/«Crear nuevo» o «Usar una plantilla»/.test(await p.textContent('#xp')),'sin páginas, el explorador manda a los recuadros');
   await revisar(p,r,'inicio sencillo (1280, claro)');
 
@@ -85,7 +85,7 @@ prueba('Inicio sencillo en la computadora',async function({browser,base,r}){
   /* ---------- Con recursos humanos: más plantillas ---------- */
   const h=await pagina(browser,{ancho:1280,alto:900,reducir:true,perfil:{perfil:'negocio',modulos:['negocio','rh'],nombre:'',negocio:{nombre:'Ferretería Sol',giro:'tienda',telefono:''},creado:'2026-01-01',migrado:true}});
   await h.goto(base+'inicio.html');await listo(h,600);
-  r.igual(await h.textContent('#iniUsarD'),'24 plantillas listas para usar: corte de caja, inventario, nómina y más.','con recursos humanos, la cuenta y los ejemplos incluyen la nómina');
+  r.igual(await h.textContent('#iniUsarD'),'23 plantillas listas para usar: corte de caja, inventario, nómina y más.','con recursos humanos, la cuenta y los ejemplos incluyen la nómina');
   r.igual(await h.textContent('#saludo'),'Ferretería Sol','el saludo sigue con el nombre del negocio');
   await cerrar(h);
 

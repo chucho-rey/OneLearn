@@ -15,6 +15,18 @@ Formato para tomar una: `- T-NN · Nombre — IA: <herramienta> · rama: ia/<her
 
 ## Siguiente (en orden)
 
+### T-12 · Cuentas con usuario y contraseña; OneBook siempre con su servidor — prioridad máxima, L
+Decidido por el usuario el 30 de noviembre de 2026: OneBook funciona **siempre con su servidor** (`servidor/servidor.js`,
+en la oficina o en la nube, por ejemplo Seenode); ya no hay versión sin servidor ni bienvenida. Al abrir OneBook: «Crear
+tu empresa» la primera vez (empresa y cuenta del administrador) y después «Iniciar sesión» con **usuario y contraseña**.
+El administrador crea las cuentas de sus colaboradores (usuario y contraseña que él pone y puede cambiar), sus
+departamentos y su rol; las desactiva. **El servidor revisa las contraseñas (hash scrypt) y los permisos**: cada quien
+recibe solo lo que puede ver (salas por departamento, Privado, lista de cada página) y solo puede escribir lo que puede
+editar. Sesión con cookie HttpOnly; cerrar sesión borra la copia del dispositivo. Reemplaza la clave de la oficina,
+«Cambiar de persona» y el PIN. Puerto y carpeta de datos por variables de entorno (para Seenode).
+Listo cuando: dos personas en dos dispositivos inician sesión, cada una ve solo lo suyo, el administrador crea y
+cambia cuentas, y la suite completa corre contra el servidor.
+
 ### T-08 · Prueba real del servidor de la oficina — prioridad alta (la hace el usuario; las IA corrigen)
 Primero la Mac mini de servidor con el Nothing Phone 2; después el PC de la oficina (Windows) con varias personas. Guía:
 `docs/servidor-local.md`. Cada fallo que aparezca va a «Encontrado» con cómo reproducirlo. Ojo: los scripts de Windows
@@ -22,14 +34,13 @@ Primero la Mac mini de servidor con el Nothing Phone 2; después el PC de la ofi
 
 ### T-01 · Aviso de privacidad y términos de uso — prioridad alta, tamaño S
 Páginas `privacidad.html` y `terminos.html` para empresas: qué datos se guardan y dónde (hoy, solo en el navegador), qué
-se mide, cómo borrar todo (Tus datos › Eliminar todos los datos) y qué cambia con la nube (F9). Enlazadas desde «Tus
-datos», la bienvenida y la Ayuda. **El texto legal lo aprueba el usuario** (no inventes datos de la empresa: razón social,
+se mide, cómo borrar todo (Tus datos › Eliminar todos los datos) y qué cambia con la nube (F9). Enlazadas desde
+«Iniciar sesión», «Tus datos» y la Ayuda. **El texto legal lo aprueba el usuario** (no inventes datos de la empresa: razón social,
 domicilio o correo de contacto se le piden).
 Listo cuando: las páginas están publicadas, enlazadas y con su prueba.
 
 ### T-02 · Analítica respetuosa con la privacidad — alta, S
-Sin cookies (GoatCounter, Plausible o Cloudflare; **el servicio lo elige el usuario**). Solo eventos: abrió la empresa de
-ejemplo, creó su empresa, creó una página (por tipo), agregó una persona, descargó un respaldo, instaló la app. Debe
+Sin cookies (GoatCounter, Plausible o Cloudflare; **el servicio lo elige el usuario**). Solo eventos: creó su empresa, creó una página (por tipo), agregó una persona, descargó un respaldo, instaló la app. Debe
 funcionar sin conexión sin errores y respetar «Do Not Track». Depende de T-01 (el aviso dice qué se mide).
 Listo cuando: se ven los eventos en el panel del servicio.
 
@@ -40,24 +51,14 @@ Listo cuando: el botón abre el formulario con esos datos y tiene su prueba.
 
 ### T-04 · Probar en dispositivos reales — alta, M
 iPhone con Safari (instalar, sin conexión, editor, que no borre datos), Android, Firefox y un lector de pantalla; varias
-personas en la misma computadora con «Cambiar de persona»; pedidos al Cedis entre dos celulares. Lo hace el usuario; las
+personas, cada una con su cuenta, en sus dispositivos. Lo hace el usuario; las
 IA corrigen la lista de fallos (cada fallo, una tarea en «Encontrado»).
 
-### T-05 · Pendientes de F8 (pedidos al Cedis) — media, S
-Indicadores del Cedis en «Mi negocio» (pedidos del día: 2 de 3, cuántos faltan, renglones con faltante) y, si existe el
-inventario, registrar la salida al «Marcar surtido». Ver `docs/arquitectura.md` › Pedidos al Cedis.
-
-### T-06 · Detalles pendientes de la interfaz — baja, S
-Las ventas de la empresa de ejemplo (~$56 mil) no coinciden con el dibujo de la portada ($186,420): que coincidan. (El
-selector de ubicación del explorador en el celular ya se resolvió con la vista de archivos.)
-
-### T-07 · F9 · Cuentas y nube (de pago) — media, L (grande: planearlo antes con el usuario)
-Servidor (Supabase sugerido): entrar con correo y código, Google opcional, sincronización entre dispositivos, subir el
-espacio local, aviso de privacidad (LFPDPPP) y cobro del plan Nube ($99 MXN al mes o $990 al año, sugerido).
-Organizaciones para cadenas: el Cedis con sus sucursales y permisos revisados en el servidor (etapa B de los pedidos).
-Sin empleados por ahora (decidido el 23 de noviembre de 2026). Local, gratis siempre. **Antes de programar: un plan por
-etapas aprobado por el usuario** (proveedor, costos, qué se sincroniza primero, migración de datos locales).
-Listo cuando: una persona usa su negocio en varios dispositivos y paga la nube.
+### T-07 · F9 · La nube de pago para clientes — media, L (grande: planearlo antes con el usuario)
+Después de T-12 (que ya trae cuentas y permisos en el servidor): varias empresas en un mismo servidor, cada una aislada,
+en la nube (Seenode u otro; el usuario decide), aviso de privacidad (LFPDPPP) y cobro. **Antes de programar: un plan por
+etapas aprobado por el usuario** (proveedor, costos, región de los datos, respaldos).
+Listo cuando: una empresa cliente usa OneBook en la nube y paga.
 
 ### T-09 · Plantilla «Saldos» (posición diaria de efectivo) — media, M (en pausa: el usuario la retoma)
 Una página por día con: Bancos (titular por banco, inicial y final), disponibilidad en una plataforma (titular, inicial,
@@ -77,6 +78,9 @@ hoja no van al repositorio: la plantilla lleva ejemplos inventados.
 - Herramientas pendientes de la tienda: cotización que se vuelve nota de venta, tanda, datos para cobrar (CLABE y QR),
   recordatorio por WhatsApp, costo de receta y punto de equilibrio.
 - IA para tus datos (preguntas en lenguaje normal, resúmenes, capturar tickets desde una foto) y conector MCP: dependen de F9.
+- Pedidos al Cedis con cuentas: cada sucursal entra con su usuario y su departamento, llena su pedido en su sala y el Cedis
+  ve el consolidado (lo de antes, con enlaces firmados, se quitó el 30 de noviembre de 2026; su diseño sigue en la
+  historia de git, commit `3dc564e`, `docs/arquitectura.md`).
 
 ## Encontrado (problemas vistos de pasada)
 
@@ -84,6 +88,11 @@ _(nada por ahora)_ Formato: `- AAAA-MM-DD · qué pasa, dónde y cómo reproduci
 
 ## Hecho recientemente
 
+- 2026-11-30 · T-11 · Limpieza (rama `ia/claude/limpieza`) — Claude. Fuera: la empresa de ejemplo (sus datos siguen solo
+  para las pruebas en `pruebas/empresa-prueba.js`), la bienvenida (`index.html` solo lleva al Inicio), la migración de
+  OneLearn (almacenes y claves de las lecciones, claves sueltas de ajustes, perfil automático) y los pedidos al Cedis por
+  enlace (cedis.js, pedidos.js, recibir.html). La caja chica traía una sucursal que parecía real: ahora «Sucursal
+  Centro». Pruebas 19, 42 y 46 fuera. Suite: 37 archivos y 2,209 comprobaciones.
 - 2026-11-30 · T-10 · Tablas de las bases como Excel y prueba de todos los bloques (rama `ia/claude/tablas-excel`) —
   Claude. Arreglado: con Tab la tabla regresaba a la izquierda (se volvía a dibujar y perdía su desplazamiento). Nuevo:
   primera columna fija, Tab/Enter/flechas/F2/Esc como Excel, rango con suma, copiar y pegar con Excel, Ctrl+D. La prueba

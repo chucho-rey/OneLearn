@@ -57,13 +57,13 @@ prueba('Caja chica, número consecutivo, saldo acumulado y eliminar todos los da
   r.igual(est.nombre,'Caja chica de '+mes,'la base se llama con el mes');
   r.cumple(est.titulo.indexOf('Caja chica de '+mes)>=0,'la página también',est.titulo);
   r.igual(est.cols.join(', '),'Concepto:texto, Número de movimiento:consecutivo, Fecha:fecha, Sucursal:seleccion, Proveedor:texto, Ingreso/Egreso:seleccion, Monto:moneda, Saldo:saldo','las columnas de la caja chica');
-  r.cumple(await p.evaluate(function(id){return AT.bases.base(id).columnas[3].opciones.join()==='HM Montejo'},bid),'la sucursal trae «HM Montejo»');
+  r.cumple(await p.evaluate(function(id){return AT.bases.base(id).columnas[3].opciones.join()==='Sucursal Centro'},bid),'la sucursal trae «Sucursal Centro»');
   r.cumple(!!(await p.$('.bd .bd-saldo [data-saldo-ini]')),'la franja del saldo muestra el saldo inicial para escribirlo');
 
   /* ---------- Saldo inicial y movimientos ---------- */
   await p.fill('.bd [data-saldo-ini]','1000');await p.press('.bd [data-saldo-ini]','Tab');await p.waitForTimeout(400);
   r.igual(await p.evaluate(function(id){return AT.bases.base(id).columnas[7].inicial},bid),1000,'el saldo inicial se guarda desde la franja');
-  const f1=await movimiento(p,bid,'Entrega HM Montejo','Ingreso',500);
+  const f1=await movimiento(p,bid,'Entrega Sucursal Centro','Ingreso',500);
   const f2=await movimiento(p,bid,'Compra de gas','Egreso',200);
   const f3=await movimiento(p,bid,'Garrafones','Egreso',90.5);
   let s=await saldos(p,bid);

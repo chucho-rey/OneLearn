@@ -7,12 +7,11 @@
    - Inicio (los tableros) y Empresa (quién eres, Tu empresa, salas y ajustes); la sección se recuerda al recargar.
    - Contraste y desbordes: 390 px claro, oscuro con alto contraste, letra grande con OpenDyslexic y 320 px. */
 'use strict';
-const {prueba,pagina,cerrar,listo,revisar}=require('./lib');
+const {prueba,pagina,cerrar,listo,revisar,empresaDePrueba}=require('./lib');
 
 function vis(p,s){return p.isVisible(s)}
 async function ejemplo(p,base){
-  await p.goto(base+'ejemplo.html');
-  await p.waitForURL(/inicio\.html$/,{timeout:20000});await listo(p,1000);
+  await empresaDePrueba(p,base);
   await p.waitForSelector('.ca-cp');
 }
 /* Lo que debería tener cada sala (según el modelo de ubicaciones) */
@@ -36,7 +35,7 @@ prueba('Vista de archivos en el celular',async function({browser,base,r}){
   await cerrar(d);
 
   /* ---------- Celular: Páginas ---------- */
-  const p=await pagina(browser,{ancho:390,alto:844,reducir:true,perfil:false});
+  const p=await pagina(browser,{ancho:390,alto:844,reducir:true,});
   await ejemplo(p,base);
   r.cumple(await p.getAttribute('.cn-b[data-seccion="paginas"]','aria-current')==='page'&&await vis(p,'#celArchivos')&&!(await vis(p,'#xp'))&&!(await vis(p,'#iniTabEmp')),
     'en el celular abre en Páginas, sin el explorador de escritorio ni los tableros');
