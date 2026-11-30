@@ -4,12 +4,11 @@
    Al agregar o quitar archivos del sitio, actualiza ARCHIVOS y sube VERSION.
    pruebas/6-app.js comprueba que ARCHIVOS incluya todo lo que el sitio necesita. */
 'use strict';
-const VERSION='onelearn-60';
+const VERSION='onelearn-61';
 const ARCHIVOS=[
   './',
   'index.html',
   'entrar.html',
-  'ejemplo.html',
   'app.html',
   'inicio.html',
   'documento.html',
@@ -33,13 +32,10 @@ const ARCHIVOS=[
   'assets/css/bases.css',
   'assets/css/entrar.css',
   'assets/css/pestanas.css',
-  'assets/css/landing.css',
   'assets/css/imprimir.css',
   'assets/js/ajustes.js',
-  'assets/js/landing.js',
   'assets/js/perfil.js',
   'assets/js/entrar.js',
-  'assets/js/ejemplo.js',
   'assets/js/pestanas.js',
   'assets/js/base.js',
   'assets/js/datos.js',

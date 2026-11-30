@@ -1075,8 +1075,8 @@ var papelera={
 };
 
 
-/* Borra todo lo de OneBook en este navegador: cada almacén de la base y las claves con el prefijo (lo usa
-   «Crear mi empresa» para dejar la empresa de ejemplo). No borra la base misma: otras pestañas la tienen abierta. */
+/* Borra todo lo de OneBook en este navegador: cada almacén de la base y las claves con el prefijo (lo usa «Eliminar
+   todos los datos» de «Tus datos»). No borra la base misma: otras pestañas la tienen abierta. */
 /* Después de eliminar todo, esta pestaña ya no escribe nada (hasta recargar): lo que tenga abierto (el Inicio, una
    página) no vuelve a crearse antes de ir a «Crea tu empresa» */
 function bloquear(){

@@ -78,7 +78,7 @@ function hoy(){return iso(new Date())}
 
 /* ---------- Al leer: se dibuja y, en tus documentos, se puede marcar como pagado ---------- */
 /* La vista de lectura de un plan: una <section> con el resumen y los pagos.
-   op: {editable, marcar(n, marcado) → los pagados nuevos}. La usan el dibujo del bloque y la página de bienvenida. */
+   op: {editable, marcar(n, marcado) → los pagados nuevos}. La usa el dibujo del bloque. */
 function vistaLectura(a,op){
   a=Object.assign({},DEF,a);op=op||{};
   var d=document.createElement('section'),uid='pg'+AT.bloques.nuevoId().slice(2);

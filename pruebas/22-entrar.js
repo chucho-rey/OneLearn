@@ -105,10 +105,10 @@ prueba('Perfiles y «Crea tu empresa»',async function({browser,base,r}){
   const surtir=await p.textContent('#busRes');
   r.cumple(sinLecc===0&&/Lista para surtir/.test(surtir),'no encuentra lecciones, sí tus páginas',{sinLecc:sinLecc});
   await p.keyboard.press('Escape');
-  /* Con espacio: la bienvenida y «Crea tu espacio» llevan al Inicio */
+  /* Con espacio: la dirección principal y «Crea tu espacio» llevan al Inicio */
   await p.goto(base);await p.waitForURL(/inicio\.html$/);
   await p.goto(base+'entrar.html');await p.waitForURL(/inicio\.html$/);await listo(p);
-  r.cumple(/inicio\.html$/.test(p.url()),'con espacio, la bienvenida y «Crea tu espacio» pasan directo al Inicio');
+  r.cumple(/inicio\.html$/.test(p.url()),'con espacio, la dirección principal y «Crea tu espacio» pasan directo al Inicio');
   /* Las lecciones ya no existen */
   const lec=await p.goto(base+'lecciones/ram.html');
   r.igual(lec.status(),404,'las lecciones ya no se publican');

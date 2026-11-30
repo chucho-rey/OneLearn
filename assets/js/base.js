@@ -123,16 +123,11 @@ document.body.insertAdjacentHTML('afterbegin',
 '</svg>');
 
 /* ---------- Página actual ---------- */
-/* Todas las páginas viven en la raíz del sitio: inicio, documento, ayuda, imprimir, entrar, el contenedor de pestañas
-   (app.html) y la bienvenida (index.html) */
+/* Todas las páginas viven en la raíz del sitio: inicio, documento, ayuda, imprimir, entrar y el contenedor de
+   pestañas (app.html); index.html solo lleva al Inicio */
 var PAGINA=document.body.getAttribute('data-pagina')||'';
 var ES_INICIO=PAGINA==='inicio',RAIZ='';
 AT.rutas={raiz:RAIZ,esInicio:ES_INICIO,pagina:PAGINA};
-/* Marca que este navegador ya usa OneBook: la página de bienvenida (index.html) lo manda directo a su Inicio.
-   La bienvenida también carga base.js (para dibujar bloques de ejemplo), pero verla no cuenta como usar la app;
-   tampoco «Crea tu empresa» (entrar.html) hasta que el espacio existe: si lo dejas a medias, vuelve a preguntar.
-   El contenedor de pestañas (app.html) tampoco: la página que abre dentro ya lo marca. */
-if(PAGINA!=='bienvenida'&&PAGINA!=='entrar'&&PAGINA!=='pestanas'&&PAGINA!=='ejemplo'){try{localStorage.setItem('aprende-tecnologia:visita',new Date().toISOString().slice(0,10))}catch(e){}}
 var TITULOS={inicio:'Inicio',documento:'Documento',ayuda:'Ayuda',empresa:'Tu empresa',sala:'Sala',recibir:'Recibir un enlace'};
 /* {id, titulo} de la página y el grupo que va antes en la barra superior («Tus páginas / …») */
 AT.paginaActual={id:PAGINA||'pagina',titulo:TITULOS[PAGINA]||document.title};

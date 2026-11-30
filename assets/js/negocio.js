@@ -15,7 +15,7 @@
      data-i). Al escribir solo se repinta el resultado; al elegir o al usar un botón se repinta todo y el foco vuelve
      al mismo campo.
    - AT.negocio.formulario(nombre, attrs, {cambio(x)}): el mismo formulario fuera del editor (la calculadora de
-     precio en la página de bienvenida). Los estilos del formulario (.nb-f) están en negocio.css.
+     precio). Los estilos del formulario (.nb-f) están en negocio.css.
    - Al leer, en tus documentos, las casillas y botones que pinte leer() también cambian el bloque y se guardan
      (como marcar un pago en el plan de pagos). Al imprimir no.
    Se carga después de piezas.js (y de editor.js en documento.html). */
@@ -158,7 +158,7 @@ function enlazar(raiz,d,o){
 }
 
 /* Vista de lectura: lo que dibuja leer(); en tus documentos, sus casillas y botones cambian el bloque.
-   op: {editable, guardar(x) → true si se guardó}. También la usa la página de bienvenida. */
+   op: {editable, guardar(x) → true si se guardó}. */
 function vistaLeer(nombre,a,op){
   var d=BLOQUES[nombre];op=op||{};
   var x=completar(d,a),uid='nb'+AT.bloques.nuevoId().slice(2);

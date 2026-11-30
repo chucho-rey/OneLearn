@@ -149,4 +149,15 @@ async function revisar(p,r,etiqueta){
   r.cumple(p.errores.length===0,etiqueta+': sin errores',p.errores.slice(0,3));
 }
 
-module.exports={prueba:prueba,pagina:pagina,cerrar:cerrar,listo:listo,revisar:revisar,auditoria:auditoria,RAIZ:RAIZ};
+/* Una empresa armada para probar (empresa-prueba.js; antes era la empresa de ejemplo del sitio): «Ferretería El Clavo»
+   con seis personas, cuatro departamentos con su sala, páginas, inventario, gastos y equipo. Se arma sobre el espacio
+   que siembra pagina() y deja la página en el Inicio, como la dueña (Lupita Hernández). */
+async function empresaDePrueba(p,base){
+  await p.goto(base+'inicio.html');await listo(p);
+  await p.evaluate(function(){localStorage.removeItem('aprende-tecnologia:perfil');localStorage.removeItem('aprende-tecnologia:empresa')});
+  await p.addScriptTag({path:path.join(__dirname,'empresa-prueba.js')});
+  await p.evaluate(function(){return window.armarEmpresaPrueba().then(function(){})});
+  await p.goto(base+'inicio.html');await listo(p,1000);
+}
+
+module.exports={prueba:prueba,pagina:pagina,cerrar:cerrar,listo:listo,revisar:revisar,auditoria:auditoria,empresaDePrueba:empresaDePrueba,RAIZ:RAIZ};

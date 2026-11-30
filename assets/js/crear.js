@@ -574,7 +574,7 @@ document.addEventListener('click',function(e){
 });
 /* Al cerrar la ventana, la próxima vez vuelve a empezar en la sala donde estás */
 document.addEventListener('close',function(e){if(e.target===dlg)donde=''},true);
-/* inicio.html#crear (desde la página de bienvenida) abre la ventana al llegar */
+/* inicio.html#crear abre la ventana al llegar */
 if(AT.rutas&&AT.rutas.esInicio&&location.hash==='#crear'){
   try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}
   setTimeout(abrir,0);

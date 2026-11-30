@@ -7,7 +7,7 @@
               editar tu espacio)
    Desde «Tu espacio» (entrar.html?editar) se encienden o apagan módulos.
    Se guarda en localStorage (aprende-tecnologia:perfil):
-     {perfil:'negocio', modulos:[...], nombre, negocio:{nombre, giro, telefono}, creado:'AAAA-MM-DD', migrado, ejemplo}
+     {perfil:'negocio', modulos:[...], nombre, negocio:{nombre, giro, telefono}, creado:'AAAA-MM-DD', migrado}
    - Si ya hay datos con el prefijo aprende-tecnologia: y no hay un perfil válido, el espacio recibe uno de negocio.
    - Sin perfil, inicio.html manda a entrar.html («Crea tu empresa») antes de pintar, con lo que traiga la dirección;
      con perfil, entrar.html manda a inicio.html (salvo con ?editar, para cambiar el espacio).
