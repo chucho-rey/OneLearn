@@ -9,7 +9,7 @@ Cada tarea tiene un número (`T-NN`) para pedirla por nombre: «Haz la T-03».
 
 ## En curso
 
-- T-10 · Tablas como Excel y prueba de todos los bloques — IA: Claude · rama: ia/claude/tablas-excel · desde: 2026-11-30
+_(nada por ahora)_
 
 Formato para tomar una: `- T-NN · Nombre — IA: <herramienta> · rama: ia/<herramienta>/<tarea> · desde: AAAA-MM-DD`
 
@@ -84,6 +84,13 @@ _(nada por ahora)_ Formato: `- AAAA-MM-DD · qué pasa, dónde y cómo reproduci
 
 ## Hecho recientemente
 
+- 2026-11-30 · T-10 · Tablas de las bases como Excel y prueba de todos los bloques (rama `ia/claude/tablas-excel`) —
+  Claude. Arreglado: con Tab la tabla regresaba a la izquierda (se volvía a dibujar y perdía su desplazamiento). Nuevo:
+  primera columna fija, Tab/Enter/flechas/F2/Esc como Excel, rango con suma, copiar y pegar con Excel, Ctrl+D. La prueba
+  50 recorre cada bloque del menú «/» (43 en un espacio con negocio y recursos humanos): ninguno falló. Suite: 40
+  archivos y 2,372 comprobaciones. Pendiente: la tabla simple del editor sigue como en Word (Enter hace otro renglón en
+  la celda); el usuario decide si también debe bajar de fila como Excel.
+- 2026-11-30 · Notion sincronizado hasta las tablas como Excel (Roadmap: «Tablas como Excel» y «Saldos» pendiente) — Claude.
 - 2026-11-30 · Inicio sencillo en la computadora: «Crear nuevo», «Usar una plantilla» y «Tus páginas»; los tableros,
   «Prepara tu negocio» y las páginas listas, con «Tableros y accesos rápidos» (rama `ia/claude/inicio-simple`) — Claude.
   La empresa de ejemplo también abre sencilla en la computadora. Suite: 38 archivos y 2,274 comprobaciones. Pendiente:
