@@ -51,8 +51,9 @@ function hayDatos(){
   try{
     for(var i=0;i<localStorage.length;i++){
       var k=String(localStorage.key(i));
-      /* Tu identidad y quién tiene abierta cada página tampoco cuentan: se crean solos */
-      if(k.indexOf(PREF)===0&&k!==CLAVE&&k!==PREF+'pestanas'&&k!==PREF+'yo'&&k!==PREF+'presencia')return true;
+      /* Tu identidad y quién tiene abierta cada página tampoco cuentan: se crean solos; ni si el Inicio muestra los
+         tableros (una preferencia de este dispositivo) */
+      if(k.indexOf(PREF)===0&&k!==CLAVE&&k!==PREF+'pestanas'&&k!==PREF+'yo'&&k!==PREF+'presencia'&&k!==PREF+'inicio-tableros')return true;
     }
   }catch(e){}
   return false;
