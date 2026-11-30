@@ -51,13 +51,21 @@ function borrarDispositivo(){
   return p.then(function(){Object.keys(guardados).forEach(function(n){try{localStorage.setItem(PREF+n,guardados[n])}catch(e){}})});
 }
 
+/* Este dispositivo deja de anunciar páginas abiertas (al cerrar sesión o al entrar con otra cuenta): así nadie ve a
+   la persona anterior «editando» */
+function soltarPresencia(){
+  var cfg=leerJSON(CFG);
+  if(!cfg||!cfg.dispositivo)return Promise.resolve();
+  return pedir('POST','presencia',{dispositivo:cfg.dispositivo,nombre:cfg.nombre||'',entradas:[]}).catch(function(){});
+}
+
 /* Después de iniciar sesión (o de crear la empresa): r = {persona, usuario, servidor, seq}. op.nueva: la empresa se
    acaba de crear aquí (sus datos ya están en este dispositivo y en el servidor) */
 function prepararDispositivo(r,op){
   op=op||{};
   var antes=actual(),cfg=leerJSON(CFG)||{};
   var otra=!op.nueva&&(!antes||antes.persona.id!==r.persona.id||cfg.servidor!==r.servidor);
-  return (otra?borrarDispositivo():Promise.resolve()).then(function(){
+  return (otra?soltarPresencia().then(borrarDispositivo):Promise.resolve()).then(function(){
     var desde=new Date().toISOString();
     escribir(CLAVE,{persona:{id:r.persona.id,nombre:r.persona.nombre||'',rol:r.persona.rol||''},usuario:r.usuario||'',servidor:r.servidor||'',desde:desde});
     var y=leerJSON(YO),mismo=y&&y.id===r.persona.id;
@@ -76,7 +84,7 @@ AT.sesion={
   prepararDispositivo:prepararDispositivo,
   /* Cerrar sesión: avisa al servidor (si se puede) y borra este dispositivo */
   salir:function(){
-    return pedir('POST','salir').catch(function(){}).then(borrarDispositivo).then(function(){location.replace('entrar.html')});
+    return soltarPresencia().then(function(){return pedir('POST','salir').catch(function(){})}).then(borrarDispositivo).then(function(){location.replace('entrar.html')});
   },
   /* El servidor ya no reconoce la sesión: se borra la marca y se vuelve a entrar (los datos se quedan hasta que entre
      otra persona) */

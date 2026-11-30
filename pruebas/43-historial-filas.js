@@ -7,7 +7,7 @@
      historial; el respaldo no lo lleva; la base va en la versión 6.
    - Contraste y desbordes en escritorio y celular. */
 'use strict';
-const {prueba,pagina,cerrar,listo,revisar}=require('./lib');
+const {prueba,pagina,cerrar,listo,revisar,entrarComo}=require('./lib');
 
 async function esperarBd(p){await p.waitForSelector('.bd [data-bd-nombre]',{timeout:8000});await p.waitForTimeout(200)}
 function info(p){return p.evaluate(function(){var b=AT.bases.base(document.querySelector('.bd').getAttribute('data-bd'));return {base:b.id,c0:b.columnas[0].id,c1:b.columnas[1].id,n1:b.columnas[1].nombre}})}
@@ -56,7 +56,7 @@ prueba('Historial de las filas',async function({browser,base,r}){
 
   /* ---------- Otra persona ---------- */
   const carlos=await p.evaluate(function(){return AT.empresa.agregarPersona({nombre:'Carlos Ruiz',rol:'admin'}).id});
-  await p.evaluate(function(id){AT.empresa.entrarComo(id)},carlos);await p.reload();await listo(p,500);
+  await entrarComo(p,base,carlos,p.url().slice(base.length));
   await esperarBd(p);
   await escribir(p,b.c1,fid,'55 8765 4321');
   h=await hist(p,fid);

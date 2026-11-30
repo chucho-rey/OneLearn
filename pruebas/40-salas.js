@@ -3,22 +3,18 @@
    - La página de una sala: quién entra, herramientas para empezar, «Nueva página aquí» y sus páginas.
    - Crear pregunta «¿Dónde?» (la sala donde estás o la General; también Privado); cada página nueva es de quien la
      crea, en esa sala y de esta empresa.
-   - Lo que ve cada quien: la barra, el explorador, la búsqueda y la página misma solo muestran lo de sus salas; una
-     página donde no estás dice «No tienes acceso» y deja pedirlo; el responsable administra su sala (agrega otros
-     departamentos que editan o solo ven); un miembro de consulta solo lee.
+   - Lo que ve cada quien (cada persona entra con su cuenta y el servidor solo le manda lo suyo): la barra, el
+     explorador, la búsqueda y la página misma solo muestran lo de sus salas; una página privada de otra persona ni le
+     llega; el responsable administra su sala (agrega otros departamentos que editan o solo ven); un miembro de
+     consulta solo lee.
    - Salas entre departamentos (las crea un responsable), mover una página de sala, quitar una sala con páginas no se
      puede, quitar un departamento deja su sala con la misma gente, y el respaldo lleva las salas.
    - Contraste y desbordes en escritorio, celular, oscuro y alto contraste. */
 'use strict';
-const {prueba,pagina,cerrar,listo,revisar}=require('./lib');
+const {prueba,pagina,cerrar,listo,revisar,entrarComo}=require('./lib');
 
 const PF={perfil:'negocio',modulos:['negocio'],nombre:'',negocio:{nombre:'Ferretería El Clavo',giro:'tienda',telefono:''},creado:'2026-01-01',migrado:true};
 function textos(p,sel){return p.$$eval(sel,function(e){return e.map(function(x){return x.textContent.trim()}).join(' | ')})}
-async function entrarComo(p,pid){
-  await p.click('#sidePersona');await p.waitForSelector('dialog.pe-dlg[open]');
-  await Promise.all([p.waitForNavigation({waitUntil:'load'}),p.click('.pe-p[data-id="'+pid+'"]')]);
-  await listo(p,300);
-}
 function salaDe(p,id){return p.evaluate(function(i){return AT.datos.documentos.leer(i).then(function(d){return d&&d.acceso&&d.acceso.sala})},id)}
 async function crearEn(p,tipo,donde){
   await p.waitForSelector('dialog.crear-dlg[open]');
@@ -94,21 +90,18 @@ prueba('Salas por departamento',async function({browser,base,r}){
     'una página de antes (sin lista de acceso) cuenta como de la General');
 
   /* ---------- Carlos (miembro de Ventas) ---------- */
-  await entrarComo(p,ids.carlos);
+  await entrarComo(p,base,ids.carlos);
   r.igual(await textos(p,'#salasLista .sala-nv > span'),'General | Ventas | Privado','Carlos ve la General, Ventas y Privado');
   await p.waitForSelector('#xpLista [data-fila]');
   r.igual(await titulosExplorador(p),'Avisos para todos | Metas de ventas | Nota de venta V-001','su explorador solo tiene lo que puede ver');
   await p.keyboard.press('Control+k');await p.waitForSelector('#busQ');await p.fill('#busQ','bodega');await p.waitForTimeout(500);
   r.cumple(!/Conteo de bodega/.test(await p.textContent('#busRes')),'la búsqueda no encuentra páginas de otras salas');
   await p.keyboard.press('Escape');
+  r.igual(await p.evaluate(function(id){return AT.datos.documentos.leer(id).then(function(d){return d?'llegó':'no llegó'})},pPriv),'no llegó','una página privada de otra persona ni le llega a Carlos');
   await p.goto(base+'documento.html?id='+pPriv);await listo(p,500);
-  r.cumple(/No tienes acceso a esta página/.test(await p.textContent('#docPage'))&&/Es una página privada/.test(await p.textContent('#docPage'))&&!(await p.$('.ProseMirror'))&&await p.isHidden('#docMas'),
-    'una página privada de otra persona no se ve: «No tienes acceso»');
+  r.cumple(/No encontramos/.test(await p.textContent('#docPage'))&&/no tienes acceso/.test(await p.textContent('#docPage'))&&!(await p.$('.ProseMirror')),
+    'al abrir su dirección: no existe o no tienes acceso');
   await revisar(p,r,'sin acceso a una página');
-  await p.click('#docPedirAcceso');await p.waitForSelector('dialog.perm-dlg[open] #permPedirRol');
-  await p.selectOption('#permPedirRol','lector');await p.click('#permPedir [type="submit"]');await p.waitForTimeout(300);
-  r.cumple(/Pediste «Solo puede ver»/.test(await p.textContent('dialog.perm-dlg')),'y deja pedir acceso');
-  await p.keyboard.press('Escape');
   await p.goto(base+'sala.html?id='+ids.sa);await listo(p);
   r.cumple(/No tienes acceso a esta sala/.test(await p.textContent('#sala')),'tampoco entra a la sala de Almacén');
   await p.goto(base+'documento.html?id='+pNotas);await listo(p,500);
@@ -116,7 +109,7 @@ prueba('Salas por departamento',async function({browser,base,r}){
 
   /* ---------- Mario (consulta en Almacén) ---------- */
   await p.goto(base+'inicio.html');await listo(p);
-  await entrarComo(p,ids.mario);
+  await entrarComo(p,base,ids.mario);
   await p.goto(base+'sala.html?id='+ids.sa);await listo(p);
   r.cumple(/Tú solo ves sus páginas/.test(await p.textContent('.emp-sub'))&&!(await p.$('[data-sala="nueva"]'))&&!(await p.$('.sala-herr')),'Mario, de consulta, solo ve las páginas de Almacén: sin «Nueva página aquí»');
   await p.goto(base+'documento.html?id=d-bodega');await listo(p,500);
@@ -124,7 +117,7 @@ prueba('Salas por departamento',async function({browser,base,r}){
 
   /* ---------- Ana (responsable de Almacén) ---------- */
   await p.goto(base+'inicio.html');await listo(p);
-  await entrarComo(p,ids.ana);
+  await entrarComo(p,base,ids.ana);
   await p.goto(base+'sala.html?id='+ids.sa);await listo(p);
   await p.click('[data-sala="admin"]');await p.waitForSelector('dialog.emp-dlg[open]');
   r.cumple(!(await p.$('dialog.emp-dlg[open] input[name="nombre"]'))&&!(await p.$('dialog.emp-dlg[open] [data-acc="quitar"]')),'la sala de un departamento toma su nombre del departamento y no se quita aquí');
@@ -147,7 +140,7 @@ prueba('Salas por departamento',async function({browser,base,r}){
 
   /* ---------- Carlos ahora ve Almacén (solo ve) y la sala nueva ---------- */
   await p.goto(base+'inicio.html');await listo(p);
-  await entrarComo(p,ids.carlos);
+  await entrarComo(p,base,ids.carlos);
   r.igual(await textos(p,'#salasLista .sala-nv > span'),'General | Almacén | Ventas | Proyecto sucursal | Privado','Carlos ya ve Almacén y la sala nueva');
   await p.goto(base+'documento.html?id=d-bodega');await listo(p,500);
   r.igual(await p.textContent('#docEstado'),'Solo lectura','Almacén, solo para leer');
@@ -156,7 +149,7 @@ prueba('Salas por departamento',async function({browser,base,r}){
 
   /* ---------- Lupita mueve una página, aprueba la solicitud y quita un departamento ---------- */
   await p.goto(base+'inicio.html');await listo(p);
-  await entrarComo(p,ids.lupita);
+  await entrarComo(p,base,ids.lupita);
   await p.goto(base+'documento.html?id='+pVenta);await listo(p,500);
   await p.click('#docMas');await p.click('.menu-i:has-text("Mover a otra sala")');await p.waitForSelector('dialog.doc-mover[open]');
   await revisar(p,r,'mover a otra sala');
@@ -165,7 +158,7 @@ prueba('Salas por departamento',async function({browser,base,r}){
   await p.goto(base+'documento.html?id='+pPriv);await listo(p,500);
   await p.click('#docMas');await p.click('.menu-i:has-text("Personas y permisos")');await p.waitForSelector('dialog.perm-dlg[open]');
   r.cumple(/Privada: solo la ven/.test(await p.textContent('dialog.perm-dlg')),'la ventana de permisos dice que es privada');
-  await p.click('dialog.perm-dlg [data-perm="aprobar"]');await p.waitForTimeout(300);
+  await p.selectOption('#permEmpP',ids.carlos);await p.selectOption('#permEmp [name="rol"]','lector');await p.click('#permEmp [type="submit"]');await p.waitForTimeout(300);
   await p.keyboard.press('Escape');
   await p.goto(base+'empresa.html');await listo(p);
   await p.click('[data-emp="depto"][data-id="'+ids.almacen+'"]');await p.waitForSelector('dialog.emp-dlg[open]');
@@ -175,37 +168,34 @@ prueba('Salas por departamento',async function({browser,base,r}){
   r.cumple(/Proyecto sucursal/.test(await p.textContent('#empSalas'))&&/Almacén/.test(await p.textContent('#empSalas')),'«Tu empresa» lista las salas');
   await revisar(p,r,'Tu empresa con salas');
 
-  /* Carlos ya puede leer la página que pidió; Mario sigue viendo Almacén */
-  await entrarComo(p,ids.carlos);
+  /* Carlos ya puede leer la página privada; Mario sigue viendo Almacén */
+  await entrarComo(p,base,ids.carlos);
   await p.goto(base+'documento.html?id='+pPriv);await listo(p,500);
-  r.igual(await p.textContent('#docEstado'),'Solo lectura','con la solicitud aprobada, Carlos lee la página privada');
+  r.igual(await p.textContent('#docEstado'),'Solo lectura','con «Solo puede ver», Carlos ya recibe y lee la página privada');
   await p.goto(base+'inicio.html');await listo(p);
-  await entrarComo(p,ids.mario);
+  await entrarComo(p,base,ids.mario);
   await p.goto(base+'documento.html?id=d-bodega');await listo(p,500);
   r.igual(await p.textContent('#docEstado'),'Solo lectura','Mario sigue leyendo lo de Almacén');
 
   /* ---------- Respaldo ---------- */
   const resp=await p.evaluate(function(){return AT.datos.exportar()});
-  const q=await pagina(browser,{ancho:390,alto:844,reducir:true,perfil:false});
-  await q.goto(base+'entrar.html');await listo(q);
-  await Promise.all([q.waitForURL(/inicio\.html$/),q.setInputFiles('#enArchivo',{name:'respaldo.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(resp))})]);await listo(q,400);
-  r.igual(await q.evaluate(function(){return AT.empresa.salas({todas:true}).map(function(s){return s.nombre}).join(', ')}),'General, Ventas, Almacén, Proyecto sucursal','el respaldo lleva las salas');
-  await q.goto(base+'sala.html?id='+ids.sv);await listo(q);
+  r.igual((resp.empresa.salas||[]).filter(function(s){return !s.borrado}).map(function(s){return s.nombre||'(depto)'}).join(', '),'General, (depto), Almacén, Proyecto sucursal','el respaldo lleva las salas');
+  const q=await pagina(browser,{ancho:390,alto:844,reducir:true,servidor:p});
+  await q.goto(base+'sala.html?id='+ids.sv);await listo(q,600);
   await revisar(q,r,'sala (celular)');
   r.cumple(q.errores.length===0,'sin errores en celular',q.errores);
   await cerrar(q);
   r.cumple(p.errores.length===0,'sin errores',p.errores);
-  await cerrar(p);
 
-  /* ---------- Variantes ---------- */
+  /* ---------- Variantes (la dueña, en otros dispositivos) ---------- */
   for(const [nombre,aj,ancho] of [['oscuro',{tema:'dark'},1280],['alto contraste',{contraste:'high'},900],['oscuro y alto contraste ×1.5',{tema:'dark',contraste:'high',escala:1.5},390]]){
-    const x=await pagina(browser,{ancho:ancho,alto:900,ajustes:aj,reducir:true,perfil:PF});
-    await x.goto(base+'inicio.html');await listo(x);
-    await x.evaluate(function(d){return AT.datos.importar(d).then(function(){return 1})},resp);
+    const x=await pagina(browser,{ancho:ancho,alto:900,ajustes:aj,reducir:true,servidor:p});
+    await x.goto(base+'inicio.html');await listo(x,600);
     await x.goto(base+'sala.html?id='+ids.sa);await listo(x);
     await revisar(x,r,'sala, '+nombre);
     await x.goto(base+'documento.html?id=d-bodega');await listo(x,400);
     await revisar(x,r,'página de una sala, '+nombre);
     await cerrar(x);
   }
+  await cerrar(p);
 });

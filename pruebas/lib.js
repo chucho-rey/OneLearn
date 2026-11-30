@@ -28,17 +28,29 @@ const PERFIL={perfil:'negocio',modulos:['negocio'],nombre:'',negocio:{nombre:'',
 /* ---------- Los servidores de la prueba ---------- */
 const servidores=[];
 let BASE='',proxy=null,ultimo=null,contador=0;
-function nuevoServidor(){
-  const datos=fs.mkdtempSync(path.join(os.tmpdir(),'onebook-prueba-'));
-  const proc=fork(SERVIDOR,['--http','--puerto','0','--datos',datos,'--sin-respaldos','--nombre','Prueba'],{silent:true});
-  const s={n:servidores.length,proc:proc,datos:datos,puerto:0,vivo:false,empresa:false,salida:''};
-  servidores.push(s);
+function lanzar(s){
+  const proc=fork(SERVIDOR,['--http','--puerto','0','--datos',s.datos,'--sin-respaldos','--nombre','Prueba'],{silent:true});
+  s.proc=proc;s.vivo=false;
   proc.stdout.on('data',function(d){s.salida+=d});
   proc.stderr.on('data',function(d){s.salida+=d;process.stdout.write('  [servidor '+s.n+'] '+d)});
   return new Promise(function(ok,no){
     proc.on('message',function(m){if(m&&m.listo){s.puerto=m.puerto;s.vivo=true;ok(s)}});
-    proc.on('exit',function(c){s.vivo=false;no(new Error('el servidor terminó ('+c+'): '+s.salida.slice(-300)))});
+    proc.on('exit',function(c){if(s.proc===proc)s.vivo=false;no(new Error('el servidor terminó ('+c+'): '+s.salida.slice(-300)))});
   });
+}
+function nuevoServidor(){
+  const datos=fs.mkdtempSync(path.join(os.tmpdir(),'onebook-prueba-'));
+  const s={n:servidores.length,proc:null,datos:datos,puerto:0,vivo:false,empresa:false,salida:''};
+  servidores.push(s);
+  return lanzar(s);
+}
+/* Detiene el servidor de una página y lo vuelve a arrancar con la misma carpeta de datos (la dirección de la prueba
+   no cambia) */
+async function reiniciar(p){
+  const s=p.servidorPrueba||p;
+  await new Promise(function(ok){s.proc.once('exit',function(){ok()});s.proc.kill()});
+  s.vivo=false;
+  return lanzar(s);
 }
 async function detenerServidores(){
   await Promise.all(servidores.map(function(s){
@@ -261,10 +273,15 @@ async function empresaDePrueba(p,base){
   await p.goto(base+'inicio.html');await listo(p,1000);
 }
 
-/* Crea (si falta) la cuenta de una persona de la empresa: usuario «u-<id>» y la contraseña de las pruebas */
+/* La cuenta de una persona de la empresa para las pruebas: la del propietario es DUENO; a otra que ya tiene cuenta se
+   le pone la contraseña de las pruebas; si no tiene, se crea (usuario «u.<id>») */
 async function cuenta(p,pid){
-  const s=p.servidorPrueba,usuario=pid.replace(/^u-/,'u.').toLowerCase().replace(/[^a-z0-9._-]/g,'-').slice(0,40);
-  const r=await api(s,'POST','cuentas',{persona:pid,usuario:usuario,contrasena:CONTRASENA},s.dueno);
+  const s=p.servidorPrueba;
+  if(pid==='u-dueno-'+s.n)return {usuario:DUENO.usuario,contrasena:DUENO.contrasena};
+  const l=(await api(s,'GET','cuentas',null,s.dueno)).json.cuentas||[];
+  const ya=l.filter(function(c){return c.persona===pid})[0];
+  const usuario=ya?ya.usuario:pid.replace(/^u-/,'u.').toLowerCase().replace(/[^a-z0-9._-]/g,'-').slice(0,40);
+  const r=await api(s,'POST','cuentas',ya?{persona:pid,contrasena:CONTRASENA}:{persona:pid,usuario:usuario,contrasena:CONTRASENA},s.dueno);
   if(r.status!==200)throw new Error('no se pudo crear la cuenta de '+pid+': '+JSON.stringify(r.json));
   return {usuario:usuario,contrasena:CONTRASENA};
 }
@@ -304,4 +321,4 @@ async function iniciarSesion(p,base,usuario,contrasena){
 }
 
 module.exports={prueba:prueba,pagina:pagina,cerrar:cerrar,listo:listo,revisar:revisar,auditoria:auditoria,empresaDePrueba:empresaDePrueba,
-  subido:subido,cuenta:cuenta,entrarComo:entrarComo,iniciarSesion:iniciarSesion,api:api,DUENO:DUENO,CONTRASENA:CONTRASENA,RAIZ:RAIZ};
+  subido:subido,cuenta:cuenta,reiniciar:reiniciar,entrarComo:entrarComo,iniciarSesion:iniciarSesion,api:api,DUENO:DUENO,CONTRASENA:CONTRASENA,RAIZ:RAIZ};

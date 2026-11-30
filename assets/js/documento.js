@@ -457,7 +457,7 @@ AT.documentoMarkdown=aMarkdown;
 /* ---------- Cargar ---------- */
 function noEncontrado(){
   page.innerHTML='<div class="page-icon">'+ico('notas')+'</div><h1>No encontramos este documento</h1>'+
-    '<p>No está guardado en este navegador. Si lo creaste en otro dispositivo o navegador, descarga ahí un respaldo desde «Tus datos» e impórtalo aquí.</p>'+
+    '<p>No existe o no tienes acceso: el servidor de tu empresa solo te manda las páginas que puedes ver. Si alguien te la compartió, pídele que te dé acceso en «Personas y permisos».</p>'+
     '<p><a class="btn pri" href="inicio.html">Ir al inicio</a> <button class="btn" type="button" data-crear>Crear algo nuevo</button></p>';
   document.title='Documento no encontrado · OneBook';
 }
