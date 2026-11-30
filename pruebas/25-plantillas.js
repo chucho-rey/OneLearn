@@ -16,6 +16,8 @@ async function abrirCrear(p){
   if(!await p.isVisible('#sideCrear')){await p.click('#menuBtn');await p.waitForTimeout(300)}
   await p.click('#sideCrear');await p.waitForSelector('dialog.crear-dlg[open]');await p.waitForTimeout(300);
 }
+/* Espera a que abra una página distinta de la actual (desde una página, la URL vieja ya coincidiría con documento.html?id=) */
+function otraPagina(p){const antes=p.url();return p.waitForURL(function(u){return /documento\.html\?id=/.test(u.href)&&u.href!==antes})}
 async function esperarGuardado(p){await p.waitForFunction(function(){return document.getElementById('docEstado').textContent==='Guardado'},null,{timeout:6000})}
 function bloqueEd(p,tipo){return p.evaluate(function(t){var b=null;AT.editorActual.tiptap.state.doc.forEach(function(n){if(n.type.name===t&&!b)b=JSON.parse(JSON.stringify(n.attrs))});return b},tipo)}
 
@@ -67,7 +69,7 @@ prueba('Plantillas, favoritas y papelera',async function({browser,base,r}){
 
   /* ---------- Acciones rápidas ---------- */
   const corteId=ds.filter(function(d){return d.tipo==='corte'})[0].id;
-  await Promise.all([p.waitForURL(/documento\.html\?id=/),p.click('[data-accion="corte"]')]);await listo(p,500);
+  await Promise.all([otraPagina(p),p.click('[data-accion="corte"]')]);await listo(p,500);
   r.cumple(p.url().indexOf(corteId)>0&&!/#agregar/.test(p.url())&&await p.evaluate(function(){return document.activeElement.getAttribute('data-k')==='fondo'}),'«Corte de hoy» abre tus cortes en el de hoy, listo para escribir');
   r.igual(await p.evaluate(function(){var n=0;AT.editorActual.tiptap.state.doc.forEach(function(b){if(b.type.name==='corte')n++});return n}),1,'si ya está el corte de hoy, no agrega otro');
   await p.fill('.nb-corte [data-k="ventas.efectivo"]','1500');await esperarGuardado(p);
@@ -75,12 +77,12 @@ prueba('Plantillas, favoritas y papelera',async function({browser,base,r}){
   await p.evaluate(function(){var t=AT.editorActual.tiptap,pos=null;t.state.doc.forEach(function(n,o){if(n.type.name==='corte')pos=o});t.view.dispatch(t.state.tr.setNodeAttribute(pos,'fecha','2020-01-01'))});
   await esperarGuardado(p);
   await p.goto(base+'inicio.html');await listo(p);
-  await Promise.all([p.waitForURL(/documento\.html\?id=/),p.click('[data-accion="corte"]')]);await listo(p,500);
+  await Promise.all([otraPagina(p),p.click('[data-accion="corte"]')]);await listo(p,500);
   const cortes=await p.evaluate(function(){var l=[];AT.editorActual.tiptap.state.doc.forEach(function(b){if(b.type.name==='corte')l.push(b.attrs.fecha)});return l});
   r.cumple(cortes.length===2&&cortes[0]==='2020-01-01'&&cortes[1]===HOY&&await p.evaluate(function(){return document.activeElement.getAttribute('data-k')==='fondo'}),'si el último corte no es de hoy, agrega el de hoy al final',cortes);
   await esperarGuardado(p);
   await p.goto(base+'inicio.html');await listo(p);
-  await Promise.all([p.waitForURL(/documento\.html\?id=/),p.click('[data-accion="venta"]')]);await listo(p,500);
+  await Promise.all([otraPagina(p),p.click('[data-accion="venta"]')]);await listo(p,500);
   r.cumple(/^Nota de venta V-001$/.test(await p.inputValue('#docTitulo'))&&!!await p.$('.nb-venta'),'«Nueva venta» crea una nota con su folio');
   await p.fill('.nb-venta [data-k="conceptos.0.desc"]','Garrafón');await p.fill('.nb-venta [data-k="conceptos.0.precio"]','45');await p.fill('.nb-venta [data-k="cliente"]','Don Beto');
   await esperarGuardado(p);
@@ -108,12 +110,12 @@ prueba('Plantillas, favoritas y papelera',async function({browser,base,r}){
   await abrirCrear(p);
   r.cumple(await p.evaluate(function(){var s=document.querySelector('.crear-sec');return s.getAttribute('data-cat')==='mis'&&s.querySelectorAll('[data-plantilla]').length===2}),'«Mis plantillas» sale primero, con las dos');
   r.cumple(await p.isVisible('.crear-chip[data-filtro="mis"]'),'y tiene su categoría');
-  await Promise.all([p.waitForURL(/documento\.html\?id=/),p.click('.crear-o:has-text("Venta de garrafón")')]);await listo(p,500);
+  await Promise.all([otraPagina(p),p.click('.crear-o:has-text("Venta de garrafón")')]);await listo(p,500);
   const v2=await bloqueEd(p,'venta');
   r.cumple(await p.inputValue('#docTitulo')==='Nota de venta V-002'&&v2.folio==='V-002'&&v2.fecha===HOY&&v2.cliente===''&&v2.conceptos[0].desc==='Garrafón'&&v2.conceptos[0].precio==='45',
     'una página desde tu plantilla: folio nuevo (también en el título), fecha de hoy y sus conceptos',v2);
   await abrirCrear(p);
-  await Promise.all([p.waitForURL(/documento\.html\?id=/),p.click('.crear-o:has-text("Fiado de la tienda")')]);await listo(p,500);
+  await Promise.all([otraPagina(p),p.click('.crear-o:has-text("Fiado de la tienda")')]);await listo(p,500);
   const f2=await bloqueEd(p,'fiado');
   r.cumple(f2.clientes.length===1&&f2.clientes[0].nombre==='Doña Mary'&&f2.clientes[0].movs.length===0,'el fiado desde tu plantilla trae al cliente sin sus movimientos',f2.clientes);
   /* Eliminar una plantilla, y «Deshacer» */
