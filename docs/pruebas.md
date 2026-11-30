@@ -23,7 +23,7 @@ globalmente). Para correr la suite completa sin que tus cambios a medias la afec
 
 ## Cómo escribir una prueba nueva
 
-- Archivo `pruebas/N-nombre.js` con el siguiente número libre (hoy el último es 47). Empieza con un comentario que diga qué
+- Archivo `pruebas/N-nombre.js` con el siguiente número libre (hoy el último es 48). Empieza con un comentario que diga qué
   comprueba, en viñetas.
 - Usa `lib.js`: `prueba(nombre, async ({browser, base, r}) => …)`, `pagina(browser, {ancho, alto, reducir, ajustes,
   perfil, local, movil})`, `listo(p, ms)`, `revisar(p, r, etiqueta)` (desbordes, contraste y errores) y `cerrar(p)`.
@@ -32,7 +32,9 @@ globalmente). Para correr la suite completa sin que tus cambios a medias la afec
 - `pagina()` abre un navegador con un espacio de negocio ya creado (y vuelve a sembrarlo en cada carga); `perfil:false` lo
   deja sin espacio y un objeto pone ese perfil.
 - Prueba también en celular (390 px) y con oscuro y alto contraste (`revisar`). En el celular, el Inicio tiene secciones:
-  si usas los tableros, toca antes `.cn-b[data-seccion="inicio"]`; el botón para crear es `#celNuevo`.
+  si usas los tableros, toca antes `.cn-b[data-seccion="inicio"]`; el botón para crear es `#celNuevo`. En la computadora,
+  el Inicio es sencillo: crear es `#iniNuevo` (en blanco) o `#iniUsar` (Crear), y si usas los tableros, las acciones
+  rápidas, «Prepara tu negocio» o «Instalar», pasa `local:{'aprende-tecnologia:inicio-tableros':'si'}` a `pagina()`.
 - Para dos personas o dispositivos (Cedis y sucursal), abre dos `pagina()`: cada una tiene su almacenamiento.
 - Nunca borres ni desactives una prueba que falla para subir a `main`: arregla el código o, si el cambio de
   comportamiento es a propósito, actualiza la prueba y explícalo en el commit.
@@ -78,6 +80,7 @@ globalmente). Para correr la suite completa sin que tus cambios a medias la afec
 | `45-archivos-celular.js` | El Inicio en el celular: escritorio sin cambios; Páginas con carpetas y su cuenta, color de la sala, recientes, entrar a una carpeta (dirección, foco, ruta, páginas de la sala), orden, «+» en la sala, menú «⋯» y permisos, Atrás y el chip suben, buscar, barra lateral, abrir una página sin navegación inferior; secciones Inicio y Empresa, recordar la sección; variantes oscuro y alto contraste, ×1.5 OpenDyslexic y 320 px |
 | `46-cedis.js` | Pedidos al Cedis con dos navegadores: plantilla con ejemplos, ajustes, invitación (solo su sucursal, clave aparte), la sucursal sin espacio se conecta, mínimo y múltiplo, enviar y versión 2, recibir (repetido, viejo, firma alterada, otra sucursal), qué cambió, consolidado y quién falta, confirmar con faltante, la sucursal lo ve, surtido, hojas, lista de compra y CSV, formato actualizado, repetir el último pedido, cambiar clave, respaldo; celular y alto contraste |
 | `47-servidor-local.js` | El servidor de la oficina con dos dispositivos: qué sirve y qué no, la clave, conectar a un servidor vacío y empezar, recibir todo en otro dispositivo y elegir quién eres, la página que edita otro se abre para leer y «Editar aquí» la pasa, «Trabajando ahora» entre dispositivos, una fila en vivo, sin conexión y al volver, «Tus datos», «Eliminar todos los datos» no toca el servidor, reiniciar sin perder datos, gana el cambio más reciente, «Subir lo de este dispositivo» y que sin servidor no haga nada |
+| `48-inicio-sencillo.js` | El Inicio sencillo en la computadora: el saludo, «Crear nuevo», «Usar una plantilla» (con cuántas hay según los módulos) y «Tus páginas»; los tableros no se ven ni se arman; crear en blanco (en la General y en Privado), abrir Crear y volver con Esc, teclado; «Tableros y accesos rápidos» (abrir, recordar, ocultar); el celular sin cambios; claro, oscuro, alto contraste, ×1.5 OpenDyslexic y 900 px |
 | `lib.js` | Servidor, navegador, auditoría de contraste y utilidades compartidas |
 
-Al 27 de noviembre de 2026: 37 archivos y 2,217 comprobaciones, todas pasando.
+Al 30 de noviembre de 2026: 38 archivos y 2,274 comprobaciones, todas pasando.

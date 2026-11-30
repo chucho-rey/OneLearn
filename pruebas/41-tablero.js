@@ -20,8 +20,10 @@ async function entrarComo(p,pid){
   await listo(p,500);
 }
 
+/* En la computadora, los tableros salen con «Tableros y accesos rápidos» (Inicio sencillo): aquí ya está abierto */
+const TAB={'aprende-tecnologia:inicio-tableros':'si'};
 prueba('Inicio armable y portada de las salas',async function({browser,base,r}){
-  const p=await pagina(browser,{ancho:1280,alto:900,reducir:true,perfil:PF});
+  const p=await pagina(browser,{ancho:1280,alto:900,reducir:true,perfil:PF,local:TAB});
   await p.goto(base+'inicio.html');await listo(p,800);
   await p.waitForSelector('[data-m="m-minegocio"] .tab-pag');
   r.igual(await modulos(p,EMP),'acciones:l | pagina:l','«De tu empresa» trae los accesos rápidos y «Mi negocio»');
@@ -144,7 +146,7 @@ prueba('Inicio armable y portada de las salas',async function({browser,base,r}){
   /* ---------- Variantes ---------- */
   for(const [nombre,aj,ancho] of [['oscuro',{tema:'dark'},1280],['alto contraste',{contraste:'high'},900],['oscuro y alto contraste ×1.5',{tema:'dark',contraste:'high',escala:1.5},390]]){
     /* (con ajustes guardados, entrar.html ya da el espacio por creado: se restaura antes de fijarlos) */
-    const x=await pagina(browser,{ancho:ancho,alto:900,reducir:true,perfil:false});
+    const x=await pagina(browser,{ancho:ancho,alto:900,reducir:true,perfil:false,local:TAB});
     await x.goto(base+'entrar.html');await listo(x);
     await Promise.all([x.waitForURL(/inicio\.html$/),x.setInputFiles('#enArchivo',{name:'respaldo.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(resp))})]);await listo(x,300);
     await x.evaluate(function(a){localStorage.setItem('aprende-tecnologia:ajustes',JSON.stringify(a))},aj);await x.reload();await listo(x,800);

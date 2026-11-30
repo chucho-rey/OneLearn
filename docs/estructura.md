@@ -16,8 +16,9 @@ entrar.html           «Crea tu empresa»: empresa, departamentos y páginas par
 empresa.html          «Tu empresa»: personas (rol, departamentos, PIN), departamentos y salas (tuempresa.js)
 sala.html             Una sala (?id=sa-… o ?id=privado; ?nueva crea una): portada, quién entra, páginas, herramientas
 recibir.html          Abre los enlaces entre un Cedis y sus sucursales: invitación, pedido, confirmación y formato (recibir.js)
-inicio.html           Inicio: avisos, «Tus páginas» (explorador; en el celular, carpetas) primero, tableros «De tu
-                      empresa» y «Lo tuyo», «Prepara tu negocio» y páginas listas para usar
+inicio.html           Inicio: avisos; en la computadora, «Crear nuevo» y «Usar una plantilla»; «Tus páginas» (explorador;
+                      en el celular, carpetas); tableros «De tu empresa» y «Lo tuyo», «Prepara tu negocio» y páginas
+                      listas para usar (en la computadora, con «Tableros y accesos rápidos»)
 documento.html        Una página (?id=…): editarla con el editor de bloques o leerla
 imprimir.html         Vista para imprimir o guardar como PDF (imprimir.html?id=…)
 ayuda.html            Ayuda: cada herramienta paso a paso (se genera; ayuda.js y ayuda.css)
@@ -55,7 +56,8 @@ assets/js/nomina.js, rh.js, equipo.js  Recursos humanos: motor 2026, calculadora
 assets/js/versiones.js  Ventana «Historial de versiones» (el motor está en datos.js)
 assets/js/exportar.js, imprimir.js, exportar-docx.js  Imprimir o exportar: PDF (Paged.js) y Word (docx)
 assets/js/buscar.js   Búsqueda Ctrl K en tus páginas y en la Ayuda
-assets/js/inicio.js   El Inicio: tableros por omisión, accesos rápidos, «Mi negocio», «Tu equipo», avisos
+assets/js/inicio.js   El Inicio: los dos recuadros, tableros por omisión (se montan al verse), accesos rápidos,
+                      «Mi negocio», «Tu equipo», avisos
 assets/js/landing.js, ejemplo.js  Bienvenida y empresa de ejemplo
 assets/js/entrar.js, pestanas.js, lectura.js, app.js, respaldo.js, ayuda.js, zen.js
                       Crea tu empresa, pestañas, panel Lectura, app instalable, Tus datos y papelera,

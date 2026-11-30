@@ -32,8 +32,10 @@ function resumen(p){
   });
 }
 
+/* En la computadora, los tableros salen con «Tableros y accesos rápidos» (Inicio sencillo): aquí ya está abierto */
+const TAB={'aprende-tecnologia:inicio-tableros':'si'};
 prueba('Empresa de ejemplo',async function({browser,base,r}){
-  const p=await pagina(browser,{ancho:1280,alto:900,reducir:true,perfil:false});
+  const p=await pagina(browser,{ancho:1280,alto:900,reducir:true,perfil:false,local:TAB});
   await p.goto(base+'ejemplo.html');
   await p.waitForURL(/inicio\.html$/,{timeout:20000});await listo(p,1200);
   const a=await resumen(p);
@@ -95,7 +97,7 @@ prueba('Empresa de ejemplo',async function({browser,base,r}){
 
   /* ---------- Celular y variantes ---------- */
   for(const [nombre,aj,ancho] of [['celular',null,390],['oscuro',{tema:'dark'},1280],['alto contraste ×1.5',{contraste:'high',escala:1.5},390],['oscuro y alto contraste',{tema:'dark',contraste:'high'},900]]){
-    const x=await pagina(browser,{ancho:ancho,alto:900,reducir:true,perfil:false});
+    const x=await pagina(browser,{ancho:ancho,alto:900,reducir:true,perfil:false,local:TAB});
     await x.goto(base+'ejemplo.html');await x.waitForURL(/inicio\.html$/,{timeout:20000});
     if(aj){await x.evaluate(function(a){localStorage.setItem('aprende-tecnologia:ajustes',JSON.stringify(a))},aj);await x.reload()}
     await listo(x,1200);

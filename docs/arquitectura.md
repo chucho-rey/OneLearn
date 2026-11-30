@@ -211,6 +211,18 @@ comparte con el explorador y con la vista del celular (`AT.barraUbicacion` marca
 nunca escribiendo `doc.acceso` a mano. `AT.explorador.menu(boton, id)` abre el menú de una página desde otro lugar; el menú
 se cierra con un desplazamiento solo si lo que lo abrió se movió. Prueba: `37-explorador.js`.
 
+### El Inicio sencillo en la computadora (`inicio.js` + base.css, desde 900 px)
+
+Arriba, el saludo y dos recuadros `#iniDos`: **Crear nuevo** (`#iniNuevo`, `AT.crear.nuevo('notas')`, nace en
+`AT.salaActual`, que pone el explorador) y **Usar una plantilla** (`#iniUsar`, `data-crear`; su texto cuenta
+`AT.crear.cuantas()` según los módulos). Después «Tus páginas» (el explorador, ya sin su botón «Nuevo») y al final el
+botón **Tableros y accesos rápidos** (`#iniMasTabB`, `aria-expanded`). Sin él, el CSS esconde `#iniTabEmp`, `#iniTabTuyo`,
+`#iniPrepara`, `#iniEmpezar` e `#instalar` (`body:not(.ini-con-tableros)`), y los tableros **ni se montan** (no se crea
+«Mi negocio») hasta que se ven: en el celular o con el botón. La elección se recuerda en este dispositivo
+(`aprende-tecnologia:inicio-tableros` = `si`). **En las pruebas de escritorio que usan los tableros, las acciones rápidas,
+«Prepara tu negocio» o «Instalar», pasa `local:{'aprende-tecnologia:inicio-tableros':'si'}` a `pagina()`.** En el celular
+los recuadros y el botón no se ven. Prueba: `48-inicio-sencillo.js`.
+
 ### El Inicio en el celular (`archivos.js` + `archivos.css`, solo por debajo de 900 px)
 
 Navegación inferior `#celNav` con tres secciones en `body[data-cel]` (`paginas`, `inicio`, `empresa`; se recuerda en
@@ -218,7 +230,7 @@ Navegación inferior `#celNav` con tres secciones en `body[data-cel]` (`paginas`
 `#celArchivos`; en Inicio, los tableros, Prepara, plantillas e Instalar; en Empresa, `#celEmpresa`. Las carpetas son las
 ubicaciones de `AT.ubicaciones`; la carpeta va en `inicio.html#carpeta=clave` con `pushState` desde la raíz (Atrás sube).
 El «+» `#celNuevo` pone `AT.salaActual` antes de abrir Crear. `inicio.js` llama `AT.archivos.datos(docs)`. **En las pruebas
-de celular que usan los tableros, toca antes `.cn-b[data-seccion="inicio"]`; el «+» es `#celNuevo`** (no `.xp-nuevo`).
+de celular que usan los tableros, toca antes `.cn-b[data-seccion="inicio"]`; el «+» es `#celNuevo`**.
 Prueba: `45-archivos-celular.js`.
 
 ### Empresa, personas y departamentos (E2: `empresa.js`, `persona.js`, `empresa.html` + `tuempresa.js`)

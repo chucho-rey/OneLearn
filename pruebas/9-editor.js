@@ -17,8 +17,8 @@ prueba('Hito 2.3 · Crear y el editor',async function({browser,base,r}){
   r.cumple(/Todavía no tienes páginas/.test(await p.textContent('#xp')),'el inicio invita a crear la primera página');
 
   /* ---------- La ventana «¿Qué quieres crear?» ---------- */
-  await p.click('.xp-nuevo');await p.waitForTimeout(300);
-  r.cumple(await p.evaluate(function(){return document.querySelector('dialog.crear-dlg').open}),'«+ Crear» del inicio abre la pregunta');
+  await p.click('#iniUsar');await p.waitForTimeout(300);
+  r.cumple(await p.evaluate(function(){return document.querySelector('dialog.crear-dlg').open}),'«Usar una plantilla» del inicio abre la pregunta');
   const grupos=await p.evaluate(function(){return [].slice.call(document.querySelectorAll('.crear-g')).map(function(x){return x.getAttribute('data-modulo')}).join()});
   r.igual(grupos,'negocio,paquetes','la galería tiene las plantillas del negocio y los paquetes por giro');
   const todo=await p.textContent('dialog.crear-dlg');
