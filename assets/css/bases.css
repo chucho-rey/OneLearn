@@ -39,7 +39,9 @@
 
 /* Tabla */
 .bd-scroll{position:relative;overflow-x:auto;border:1px solid var(--line);border-radius:0.5rem}
-.bd-tabla{width:max-content;min-width:100%;border-collapse:collapse;font-size:0.875rem}
+/* Bordes separados (no «collapse»): así la columna fija lleva sus bordes al desplazarse y no deja ver lo de abajo */
+.bd-tabla{width:max-content;min-width:100%;border-collapse:separate;border-spacing:0;font-size:0.875rem}
+.bd-tabla tbody:last-of-type>tr:last-child>td{border-bottom:0}
 .bd-tabla th,.bd-tabla td{padding:0;border:0;border-bottom:1px solid var(--line);border-right:1px solid var(--line);background:none;color:var(--fg);font-family:inherit;font-size:inherit;font-weight:400;letter-spacing:normal;text-transform:none;white-space:normal;vertical-align:middle}
 .bd-tabla th:last-child,.bd-tabla td:last-child{border-right:0}
 .bd-tabla td:first-child{font-weight:400}
@@ -98,6 +100,22 @@ select.bd-sel option{background:var(--bg);color:var(--fg)}
 .bd-ab .ico{font-size:0.9375rem}
 .bd-neg .bd-in,.bd-neg .bd-calc{font-weight:700}
 .bd-tabla td.bd-res-c,.bd-tabla th.bd-res-c{background:var(--warn-bg)}
+/* Tabla como Excel (basedatos.js): el rango seleccionado, la celda calculada con el foco y la primera columna fija */
+.bd-tabla tbody td.bd-rango{background:var(--accent-bg)}
+.bd-tabla tbody td.bd-rango .bd-calc,.bd-tabla tbody td.bd-rango .bd-in{color:var(--fg)}
+.bd-tabla tbody td.bd-rango .neg{color:var(--bad-ink)}
+.bd-calc:focus{outline:2px solid var(--accent);outline-offset:-2px;background:var(--bg)}
+@container (min-width:36rem){
+  .bd-tabla .bd-abrir{position:sticky;left:0;z-index:1;background:var(--bg)}
+  .bd-tabla .bd-fija{position:sticky;left:var(--bd-fija,2.25rem);z-index:1;background:var(--bg);box-shadow:inset -1px 0 0 var(--line-strong)}
+  .bd-tabla thead .bd-abrir,.bd-tabla thead .bd-fija,.bd-sub td.bd-abrir,.bd-sub td.bd-fija{background:var(--bg-side)}
+  .bd-tabla tbody tr:hover>td.bd-abrir,.bd-tabla tbody tr:hover>td.bd-fija{background:linear-gradient(var(--hover),var(--hover)) var(--bg)}
+  .bd-tabla tbody td.bd-fija.bd-res-c{background:var(--warn-bg)}
+  .bd-tabla tbody td.bd-fija.bd-t-bien{background:var(--good-bg)}
+  .bd-tabla tbody td.bd-fija.bd-t-aviso{background:var(--warn-bg)}
+  .bd-tabla tbody td.bd-fija.bd-t-mal{background:var(--bad-bg)}
+  .bd-tabla tbody td.bd-fija.bd-t-info,.bd-tabla tbody td.bd-fija.bd-rango{background:var(--accent-bg)}
+}
 .bd-tabla td.bd-res-c .bd-in,.bd-tabla td.bd-res-c .bd-calc{color:var(--fg)}
 .bd-tabla td.bd-res-c .neg{color:var(--bad-ink)}
 .bd-grupo th{padding:0.375rem 0.5rem;background:var(--bg-soft);font-weight:600;text-align:left}
