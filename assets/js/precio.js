@@ -1,4 +1,4 @@
-/* OneBook: bloque «Precio de venta» (calculadora; fase F4, usa negocio.js). También está en la página de bienvenida.
+/* OneBook: bloque «Precio de venta» (calculadora; fase F4, usa negocio.js).
    Con el costo y cuánto quieres ganar sobre él, dice el precio de venta; o con un precio que ya tienes, dice tu
    ganancia real. Toma en cuenta el IVA que cobras y pagas (16 %, incluido en el precio) y la comisión de la tarjeta
    o de la plataforma (un % del precio). Puede redondear el precio hacia arriba ($0.50, $1, $5 o $10).
@@ -52,7 +52,7 @@ function resultado(x){
 }
 function titulo(x){return (x.titulo||'').trim()||'Precio de venta'}
 
-/* ---------- El formulario (al editar y en la página de bienvenida) ---------- */
+/* ---------- El formulario (al editar y al leer) ---------- */
 function editar(x,uid,op){
   return (op&&op.suelto?'':'<input type="text" class="ed-fig-tit pg-tit" data-k="titulo" value="'+esc(x.titulo)+'" placeholder="¿De qué producto? (ej. Refresco de 600 ml)" aria-label="Producto">')+
     '<div class="nb-form">'+campo('Te cuesta (costo por pieza)','costo',x.costo,{modo:'decimal',ph:'$10'})+

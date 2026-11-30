@@ -29,7 +29,7 @@ function relativa(u){
   if(x.origin!==location.origin||x.pathname.indexOf(BASE)!==0)return null;
   var r=x.pathname.slice(BASE.length);
   if(!/^[\w-]+(\/[\w-]+)*\.html$/.test(r))return null;
-  /* El contenedor y las bienvenidas no van dentro de una pestaña */
+  /* El contenedor y la dirección principal no van dentro de una pestaña */
   if(r==='app.html'||r==='index.html')r='inicio.html';
   return r+x.search+x.hash;
 }

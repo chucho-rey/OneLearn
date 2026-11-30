@@ -6,8 +6,7 @@ código. Lo demás está en `docs/` (ver «Dónde está cada cosa»).
 ## El proyecto en una línea
 
 **OneBook** (antes OneLearn): espacio de trabajo de bloques y plantillas para **empresas mexicanas de 5 a 100 personas**
-(ventas, cobros, inventario, gastos, caja chica, recursos humanos, pedidos al Cedis, salas por departamento e Inicio
-armable). Sitio estático en español (es-MX): **todo se guarda en el navegador** (IndexedDB y localStorage). Se publica
+(ventas, cobros, inventario, gastos, caja chica, recursos humanos, salas por departamento e Inicio armable). Sitio estático en español (es-MX): **todo se guarda en el navegador** (IndexedDB y localStorage). Se publica
 con GitHub Pages desde `main` en <https://chucho-rey.github.io/OneLearn/>. Opcionalmente, una oficina corre su propio
 servidor local (`servidor/`, Node sin dependencias) y sus dispositivos se sincronizan con él (`docs/servidor-local.md`).
 
@@ -41,7 +40,7 @@ servidor local (`servidor/`, Node sin dependencias) y sus dispositivos se sincro
 - **Privacidad:** nada de datos reales de personas o empresas en el repositorio (es público). Ejemplos inventados.
 - **No edites a mano** `assets/vendor/*.min.js` ni `ayuda.html`.
 - **Sincronización:** todo lo que se guarda pasa por `AT.datos` (o por las claves compartidas de localStorage: empresa,
-  perfil, folios y cedis) para que el servidor de la oficina lo reciba. No escribas IndexedDB por otro camino.
+  perfil y folios) para que el servidor de la oficina lo reciba. No escribas IndexedDB por otro camino.
 
 ## Comandos
 
@@ -52,7 +51,7 @@ python3 -m http.server 8123 --bind 127.0.0.1      # y abre http://127.0.0.1:8123
 # Pruebas (Playwright, carpeta pruebas/)
 cd pruebas
 npm install && npx playwright install chromium     # la primera vez, en una máquina propia
-npm test                                           # todas: ~40 archivos, unos 9 minutos
+npm test                                           # todas: ~37 archivos, unos 9 minutos
 node todas.js 22 46                                # solo 22-*.js y 46-*.js
 DETALLE=1 node todas.js 46                         # muestra cada comprobación
 

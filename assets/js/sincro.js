@@ -8,7 +8,7 @@
      servidor y se escribe aquí. Sin conexión, la cola espera y se sube al volver. Si dos dispositivos cambian lo mismo,
      gana el cambio más reciente (en las bases, cada fila por separado; las páginas, completas).
    - Se comparten: páginas, plantillas, papelera, bases, filas, historial de las filas, la empresa, el perfil, los folios y
-     el Cedis. No se comparten: quién eres en este dispositivo, tus ajustes de lectura ni el historial de versiones.
+     No se comparten: quién eres en este dispositivo, tus ajustes de lectura ni el historial de versiones.
    - Presencia: este dispositivo anuncia qué páginas tiene abiertas y recibe las de los demás
      (aprende-tecnologia:presencia-remota, que lee AT.datos.presencia); documento.js la usa para que una página no se
      edite en dos dispositivos a la vez.
@@ -19,7 +19,7 @@
 var AT=window.AT,D=AT.datos,$=AT.$,esc=AT.esc,ico=AT.ico;
 var HAY=!!document.querySelector('meta[name="onebook-servidor"]');
 var PREF='aprende-tecnologia:',CFG=PREF+'servidor',ESTADO=PREF+'sincro-estado',REMOTA=PREF+'presencia-remota',COLA=PREF+'sincro-cola:';
-var LS={empresa:1,perfil:1,folios:1,cedis:1};
+var LS={empresa:1,perfil:1,folios:1};
 var oyentes=[];
 function leer(k){try{return JSON.parse(localStorage.getItem(k)||'null')}catch(e){return null}}
 function cfg(){var c=leer(CFG);return c&&c.clave&&c.dispositivo?c:null}

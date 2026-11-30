@@ -1,9 +1,8 @@
 /* Fase F2 y etapa Empresas · Perfiles, módulos y «Crea tu empresa» (entrar.html, perfil.js, empresa.js).
    Un navegador sin espacio que abre Inicio va a «Crea tu empresa»; el asistente (tres pasos: tu empresa, sus
    departamentos y con qué empiezas) guarda el perfil y la empresa (tú como propietario) y crea las páginas sugeridas. Solo se ve el núcleo y los módulos de la empresa (barra,
-   Inicio, Crear, «/» y búsqueda). «Tu espacio» se cambia desde «Tus datos» (entrar.html?editar). Un navegador
-   con datos y sin un perfil válido entra directo a un espacio de negocio; un respaldo con perfil lleva directo al
-   Inicio. Contraste y desbordes en celular,
+   Inicio, Crear, «/» y búsqueda). «Tu espacio» se cambia desde «Tus datos» (entrar.html?editar). Un respaldo con
+   perfil lleva directo al Inicio. Contraste y desbordes en celular,
    escritorio y variantes de lectura. */
 'use strict';
 const {prueba,pagina,cerrar,listo,revisar}=require('./lib');
@@ -61,11 +60,11 @@ prueba('Perfiles y «Crea tu empresa»',async function({browser,base,r}){
   const ini=await p.evaluate(function(){
     function ve(s){var e=document.querySelector(s);return !!e&&!!e.getClientRects().length}
     return {h1:document.getElementById('saludo').textContent,sub:document.getElementById('iniSub').textContent,docs:document.getElementById('t-docs').textContent,
-      estudio:!!document.querySelector('#iniRutas,#explorar,#continuar,#t-hecho,#bienvenida,#recientes'),aviso:ve('#iniAviso'),listas:document.querySelectorAll('#iniPlantillas .ini-pl').length,
+      aviso:ve('#iniAviso'),listas:document.querySelectorAll('#iniPlantillas .ini-pl').length,
       respaldo:ve('#iniRespaldo'),clases:document.documentElement.className};
   });
   r.cumple(ini.h1==='Abarrotes Lupita'&&/^Buen(os|as) [^,]+, Lupita · /.test(ini.sub)&&ini.docs==='Tus páginas','Inicio saluda con el nombre de la empresa, tu nombre y la fecha',ini);
-  r.cumple(!ini.estudio&&!ini.aviso&&/con-negocio/.test(ini.clases)&&!/estudio/.test(ini.clases),'el Inicio ya no tiene rutas, temas ni lecciones, ni el aviso (es un espacio nuevo)',ini);
+  r.cumple(!ini.aviso&&/con-negocio/.test(ini.clases),'el Inicio es de negocio y no muestra avisos (es un espacio nuevo)',ini);
   r.cumple(ini.listas===9&&!ini.respaldo,'ofrece 9 páginas listas para usar y, recién creado, todavía no pide respaldo',ini);
   const barra=await p.evaluate(function(){var s=document.getElementById('side');
     return {rutas:!!s.querySelector('#sideRutas'),tabs:!!s.querySelector('.tabs'),temas:!!s.querySelector('.grp-btn'),acerca:!!s.querySelector('a[href$="acerca.html"]'),
@@ -76,7 +75,7 @@ prueba('Perfiles y «Crea tu empresa»',async function({browser,base,r}){
   await revisar(p,r,'Inicio de negocio en celular');
   /* Crear: solo lo de la empresa */
   await p.click('#celNuevo');await p.waitForTimeout(300);
-  r.igual(await opcionesCrear(p),'Notas | Pendientes del día | Corte de caja | Fiado | Gastos del mes | Nota de venta | Precios de venta | Lista para surtir | Inventario | Reporte del mes | Presupuesto del mes | Proveedores | Caja chica | Cedis: pedidos de sucursales | Clientes | Lista de precios | Plan de negocio | Préstamo o crédito | '+
+  r.igual(await opcionesCrear(p),'Notas | Pendientes del día | Corte de caja | Fiado | Gastos del mes | Nota de venta | Precios de venta | Lista para surtir | Inventario | Reporte del mes | Presupuesto del mes | Proveedores | Caja chica | Clientes | Lista de precios | Plan de negocio | Préstamo o crédito | '+
     'Tienda o abarrotes Tu giro | Comida (cocina, cafetería, repostería) | Servicios (estética, taller, consultorio) | Ventas por catálogo o redes',
     '«Crear» ofrece notas, las plantillas del negocio y los paquetes por giro (el suyo marcado), sin estudio, finanzas personales ni freelance');
   const pronto=await p.textContent('dialog.crear-dlg .crear-p');
@@ -99,19 +98,14 @@ prueba('Perfiles y «Crea tu empresa»',async function({browser,base,r}){
   /* Búsqueda: tus páginas y la Ayuda */
   await p.keyboard.press('Control+k');await p.waitForSelector('#busQ');
   r.igual(await p.getAttribute('#busQ','placeholder'),'Buscar en tus páginas y en la ayuda','la búsqueda dice dónde busca');
-  await p.fill('#busQ','transistor');await p.waitForTimeout(500);
-  const sinLecc=await p.$$eval('#busRes [role="option"]',function(e){return e.length});
   await p.fill('#busQ','surtir');await p.waitForTimeout(400);
   const surtir=await p.textContent('#busRes');
-  r.cumple(sinLecc===0&&/Lista para surtir/.test(surtir),'no encuentra lecciones, sí tus páginas',{sinLecc:sinLecc});
+  r.cumple(/Lista para surtir/.test(surtir),'encuentra tus páginas',surtir);
   await p.keyboard.press('Escape');
-  /* Con espacio: la bienvenida y «Crea tu espacio» llevan al Inicio */
+  /* Con espacio: la dirección principal y «Crea tu espacio» llevan al Inicio */
   await p.goto(base);await p.waitForURL(/inicio\.html$/);
   await p.goto(base+'entrar.html');await p.waitForURL(/inicio\.html$/);await listo(p);
-  r.cumple(/inicio\.html$/.test(p.url()),'con espacio, la bienvenida y «Crea tu espacio» pasan directo al Inicio');
-  /* Las lecciones ya no existen */
-  const lec=await p.goto(base+'lecciones/ram.html');
-  r.igual(lec.status(),404,'las lecciones ya no se publican');
+  r.cumple(/inicio\.html$/.test(p.url()),'con espacio, la dirección principal y «Crea tu espacio» pasan directo al Inicio');
   p.errores.length=0;
 
   /* ---------- Cambiar tu espacio desde «Tus datos» ---------- */
@@ -136,15 +130,6 @@ prueba('Perfiles y «Crea tu empresa»',async function({browser,base,r}){
   r.igual(await p.evaluate(function(){return [].map.call(document.querySelectorAll('dialog.crear-dlg .crear-g'),function(x){return x.getAttribute('data-modulo')}).join()}),'negocio,rh,paquetes','y «Crear» suma las plantillas de recursos humanos');
   r.igual(await p.evaluate(function(){return AT.datos.documentos.todos().then(function(l){return l.filter(function(d){return d.id!=='d-minegocio'&&d.id!=='d-miequipo'}).length})}),5,'cambiar el espacio no crea ni borra tus páginas');
   await cerrar(p);
-
-  /* ---------- Un navegador con datos y un perfil que ya no existe ---------- */
-  const v=await pagina(browser,{ancho:1280,perfil:{perfil:'estudio',modulos:['estudio'],nombre:'Luis',negocio:null,creado:'2026-01-01'},
-    local:{'aprende-tecnologia:ajustes':'{}','aprende-tecnologia:avance':JSON.stringify({lecciones:{ram:{total:5}}})}});
-  await v.goto(base+'inicio.html');await listo(v);
-  const mig=await perfil(v);
-  r.cumple(/inicio\.html$/.test(v.url())&&mig&&mig.perfil==='negocio'&&mig.modulos.join()==='negocio'&&mig.migrado&&!('aviso' in mig),'con datos y un perfil que ya no existe, entra directo a un espacio de negocio (sin avisos de antes)',mig);
-  r.cumple(await v.evaluate(function(){return localStorage.getItem('aprende-tecnologia:avance')===null}),'y lo que guardaban las lecciones se borra');
-  await cerrar(v);
 
   /* ---------- Restaurar un respaldo ---------- */
   const doc={formato:1,tipo:'notas',id:'d-respaldo1',titulo:'Cuentas de la semana',creado:'2026-11-01T10:00:00.000Z',editado:'2026-11-01T10:00:00.000Z',

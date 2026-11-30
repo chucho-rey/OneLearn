@@ -21,22 +21,16 @@
    - Historial de las filas (versión 6): almacén «historial» ({id, base, fila, t, quien, tipo, cambios, titulo,
      copia}); lo escribe bases.js al guardar o borrar filas y lo lee basedatos.js. No va en el respaldo. Se depura
      una vez al día: lo de 90 días y, más allá, los últimos 50 cambios de cada fila. AT.datos.historial.
-   - Versión 5 de la base: se quitaron los almacenes «notas» y «marcadores» (de cuando OneBook tenía lecciones);
-     también se borran las claves de entonces en localStorage (LIMPIAR).
    Expone AT.datos. Se carga después de base.js. */
 (function(){
 'use strict';
 var AT=window.AT;
 /* Versión 2 (fase F5): almacenes de plantillas y de la papelera. Versión 3 (fase F6): bases y filas (con índice
-   por base). Versión 4: historial de versiones (versiones con índice por página, y trozos). Versión 5: se quitan los
-   almacenes de las lecciones (notas y marcadores). Versión 6: historial de las filas (índices por base y por fila).
-   Lo demás no cambia */
-var NOMBRE='onelearn',VERSION_DB=6,ALMACENES=['documentos','plantillas','papelera','bases','filas','versiones','trozos','historial'],QUITADOS=['notas','marcadores'];
+   por base). Versión 4: historial de versiones (versiones con índice por página, y trozos). Versión 6: historial de
+   las filas (índices por base y por fila). El nombre «onelearn» se queda: cambiarlo dejaría los datos atrás */
+var NOMBRE='onelearn',VERSION_DB=6,ALMACENES=['documentos','plantillas','papelera','bases','filas','versiones','trozos','historial'];
 var DIAS_PAPELERA=30;
 var PREF='aprende-tecnologia:',CLAVE_RESPALDO=PREF+'ultimo-respaldo';
-/* Lo que guardaban las lecciones (avance, proyectos, terminal, notas y marcadores): se borra al cargar */
-var LIMPIAR=/^aprende-tecnologia:(avance|proyectos|terminal|marcadores|apuntes:.*|db:notas|db:marcadores)$/;
-(function(){try{var ks=[];for(var i=0;i<localStorage.length;i++){var k=String(localStorage.key(i));if(LIMPIAR.test(k))ks.push(k)}ks.forEach(function(k){localStorage.removeItem(k)})}catch(e){}})();
 
 function lsGet(k){try{return localStorage.getItem(k)}catch(e){return null}}
 function lsSet(k,v){try{localStorage.setItem(k,v);return true}catch(e){return false}}
@@ -66,7 +60,6 @@ function abrirIDB(){
     r.onupgradeneeded=function(){
       var db=r.result;
       ALMACENES.forEach(function(a){if(!db.objectStoreNames.contains(a))db.createObjectStore(a,{keyPath:'id'})});
-      QUITADOS.forEach(function(a){if(db.objectStoreNames.contains(a))db.deleteObjectStore(a)});
       var f=r.transaction.objectStore('filas');
       if(!f.indexNames.contains('base'))f.createIndex('base','base',{unique:false});
       var v=r.transaction.objectStore('versiones');
@@ -274,8 +267,7 @@ function exportar(){
     return {
       app:'OneBook',formato:1,exportado:ahora(),
       documentos:r[0],plantillas:r[1],bases:r[2],filas:r[3],ajustes:leerJSON(PREF+'ajustes'),
-      perfil:leerJSON(PREF+'perfil'),folios:leerJSON(PREF+'folios'),yo:leerJSON(CLAVE_YO),empresa:leerJSON(PREF+'empresa'),
-      cedis:leerJSON(PREF+'cedis')
+      perfil:leerJSON(PREF+'perfil'),folios:leerJSON(PREF+'folios'),yo:leerJSON(CLAVE_YO),empresa:leerJSON(PREF+'empresa')
     };
   });
 }
@@ -439,16 +431,6 @@ function importar(datos){
           if(/^[A-Z]{1,4}$/.test(k)&&n>0&&n<1e6&&!(fo[k]>=n))fo[k]=n;
         });
         lsSet(PREF+'folios',JSON.stringify(fo));
-      }
-      /* El Cedis y las conexiones con un Cedis (fase F8, cedis.js): entra lo que aquí no hay (nunca se pisa una clave) */
-      if(esObjeto(datos.cedis)){
-        var cd=leerJSON(PREF+'cedis');if(!esObjeto(cd))cd={};
-        if(!esObjeto(cd.yo)&&esObjeto(datos.cedis.yo))cd.yo=datos.cedis.yo;
-        ['claves','conexiones'].forEach(function(k){
-          if(!esObjeto(datos.cedis[k]))return;if(!esObjeto(cd[k]))cd[k]={};
-          Object.keys(datos.cedis[k]).forEach(function(i){if(idValido(i)&&!cd[k][i]&&esObjeto(datos.cedis[k][i]))cd[k][i]=datos.cedis[k][i]});
-        });
-        lsSet(PREF+'cedis',JSON.stringify(cd));
       }
       /* Ajustes: solo si en este navegador no has cambiado ninguno */
       if(esObjeto(datos.ajustes)&&AT.ajustes&&AT.ajustes.esInicial()&&lsGet(PREF+'ajustes')===null){
@@ -1075,8 +1057,8 @@ var papelera={
 };
 
 
-/* Borra todo lo de OneBook en este navegador: cada almacén de la base y las claves con el prefijo (lo usa
-   «Crear mi empresa» para dejar la empresa de ejemplo). No borra la base misma: otras pestañas la tienen abierta. */
+/* Borra todo lo de OneBook en este navegador: cada almacén de la base y las claves con el prefijo (lo usa «Eliminar
+   todos los datos» de «Tus datos»). No borra la base misma: otras pestañas la tienen abierta. */
 /* Después de eliminar todo, esta pestaña ya no escribe nada (hasta recargar): lo que tenga abierto (el Inicio, una
    página) no vuelve a crearse antes de ir a «Crea tu empresa» */
 function bloquear(){

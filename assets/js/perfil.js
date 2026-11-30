@@ -7,8 +7,7 @@
               editar tu espacio)
    Desde «Tu espacio» (entrar.html?editar) se encienden o apagan módulos.
    Se guarda en localStorage (aprende-tecnologia:perfil):
-     {perfil:'negocio', modulos:[...], nombre, negocio:{nombre, giro, telefono}, creado:'AAAA-MM-DD', migrado, ejemplo}
-   - Si ya hay datos con el prefijo aprende-tecnologia: y no hay un perfil válido, el espacio recibe uno de negocio.
+     {perfil:'negocio', modulos:[...], nombre, negocio:{nombre, giro, telefono}, creado:'AAAA-MM-DD'}
    - Sin perfil, inicio.html manda a entrar.html («Crea tu empresa») antes de pintar, con lo que traiga la dirección;
      con perfil, entrar.html manda a inicio.html (salvo con ?editar, para cambiar el espacio).
    - En <html> pone las clases con-<módulo> o sin-<módulo> (base.css oculta .m-negocio y .m-rh).
@@ -16,7 +15,7 @@
 (function(){
 'use strict';
 var AT=window.AT=window.AT||{};
-var CLAVE='aprende-tecnologia:perfil',PREF='aprende-tecnologia:';
+var CLAVE='aprende-tecnologia:perfil';
 var MODULOS={
   negocio:{nombre:'Negocio y dinero',desc:'Corte de caja, fiado, gastos, notas de venta, precios y plan de pagos.'},
   rh:{nombre:'Recursos humanos',desc:'Tu equipo, nómina, vacaciones, aguinaldo, finiquito y reparto de utilidades.'}
@@ -36,7 +35,7 @@ function limpiar(p){
   var n=p.negocio&&typeof p.negocio==='object'?p.negocio:null,giros=GIROS.map(function(g){return g[0]});
   return {perfil:'negocio',modulos:mods,nombre:texto(p.nombre,60),
     negocio:{nombre:texto(n&&n.nombre,80),giro:n&&giros.indexOf(n.giro)>=0?n.giro:'otro',telefono:texto(n&&n.telefono,30).replace(/[^\d+()\s-]/g,'')},
-    creado:/^\d{4}-\d{2}-\d{2}$/.test(p.creado)?p.creado:hoy(),migrado:!!p.migrado,ejemplo:p.ejemplo===true};
+    creado:/^\d{4}-\d{2}-\d{2}$/.test(p.creado)?p.creado:hoy()};
 }
 function leer(){
   var crudo=null;
@@ -45,25 +44,7 @@ function leer(){
   return p;
 }
 function escribir(p){try{localStorage.setItem(CLAVE,JSON.stringify(p));return true}catch(e){return false}}
-/* ¿Este navegador ya tiene datos de OneBook? (cualquier dato con el prefijo, salvo el perfil y las pestañas abiertas,
-   que el contenedor guarda antes de que exista el espacio) */
-function hayDatos(){
-  try{
-    for(var i=0;i<localStorage.length;i++){
-      var k=String(localStorage.key(i));
-      /* Tu identidad y quién tiene abierta cada página tampoco cuentan: se crean solos; ni si el Inicio muestra los
-         tableros (una preferencia de este dispositivo) */
-      if(k.indexOf(PREF)===0&&k!==CLAVE&&k!==PREF+'pestanas'&&k!==PREF+'yo'&&k!==PREF+'presencia'&&k!==PREF+'inicio-tableros')return true;
-    }
-  }catch(e){}
-  return false;
-}
-
 var perfil=leer();
-if(!perfil&&hayDatos()){
-  perfil=limpiar({perfil:'negocio',modulos:['negocio'],creado:hoy(),migrado:true});
-  escribir(perfil);
-}
 function clases(){
   var h=document.documentElement;
   Object.keys(MODULOS).forEach(function(m){

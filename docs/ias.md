@@ -29,7 +29,7 @@ de `docs/ESTADO.md`) y compara el resultado, el tiempo y el costo.
 | Diseño visual y accesibilidad (contraste, foco, celular) | Claude Opus | Tiene el procedimiento para capturar pantallas y revisarlas |
 | Pruebas que fallan a veces (intermitentes) o fallos difíciles | Claude Opus o ChatGPT Astra | Requieren leer mucho código y correr varias veces |
 | Actualizar Notion (Roadmap, Características, plan) | Claude Opus | Es la que tiene Notion conectado; las demás dejan lo necesario en `docs/ESTADO.md` |
-| Textos para el usuario final (Ayuda, bienvenida, avisos) | Cualquiera; revisa tú el tono | El tono es del producto: español de México, frases cortas, verbos claros |
+| Textos para el usuario final (Ayuda, avisos) | Cualquiera; revisa tú el tono | El tono es del producto: español de México, frases cortas, verbos claros |
 
 Reglas de oro: **una tarea, una IA, una rama**; **nadie sube a `main` sin la suite completa pasando**; **lo que una decide
 y otra necesita saber va a `docs/`**, no se queda en el chat.

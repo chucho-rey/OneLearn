@@ -176,7 +176,6 @@ quitarlo: `servidor\desinstalar-windows.ps1` (los datos no se tocan).
 
 Notas:
 - Sin certificado (`node servidor/servidor.js --http`) también funciona para probar en el navegador, pero no se instala
-  como app, no funciona sin conexión y los pedidos al Cedis no se pueden firmar.
+  como app ni funciona sin conexión.
 - La clave evita que cualquiera en el wifi lea los datos, pero no es una cuenta por persona: «Cambiar de persona» sigue
   siendo de confianza, como siempre. Las cuentas llegan con la nube (F9).
-- Los enlaces de pedidos al Cedis que se arman aquí apuntan al servidor de la oficina: solo se abren dentro de su red.

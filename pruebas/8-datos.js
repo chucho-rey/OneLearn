@@ -1,5 +1,5 @@
 /* Hito 2.2: tus datos en IndexedDB y el respaldo: exportas, borras los datos del navegador, importas y recuperas
-   todo. Lo que guardaban las lecciones de antes (almacenes notas y marcadores, avance) se borra al cargar. */
+   todo. */
 'use strict';
 const fs=require('fs'),path=require('path'),os=require('os');
 const {prueba,pagina,cerrar,listo,revisar}=require('./lib');
@@ -19,27 +19,14 @@ function leerIDB(p,almacen){
     });
   },almacen);
 }
-function claves(p){return p.evaluate(function(){return Object.keys(localStorage).filter(function(k){return k.indexOf('apuntes:')>0}).sort()})}
 
 prueba('Hito 2.2 · Guardado en tu dispositivo',async function({browser,base,r}){
-  /* ---------- Lo de las lecciones de antes se borra: almacenes notas y marcadores, avance y apuntes ---------- */
-  const p=await pagina(browser,{local:{'aprende-tecnologia:apuntes:ram':'Nota vieja de RAM','aprende-tecnologia:avance':'{"lecciones":{}}'}});
-  /* Una base de la versión 4 con las notas y los marcadores de antes */
-  /* (en un archivo sin código del sitio, para que nadie abra antes la versión 5) */
-  await p.goto(base+'manifest.webmanifest');
-  await p.evaluate(function(){return new Promise(function(ok,no){
-    const r=indexedDB.open('onelearn',4);
-    r.onupgradeneeded=function(){var db=r.result;['documentos','notas','marcadores','plantillas','papelera','bases','filas','versiones','trozos'].forEach(function(a){db.createObjectStore(a,{keyPath:'id'})});
-      db.createObjectStore('x-tmp');db.deleteObjectStore('x-tmp');
-      r.transaction.objectStore('filas').createIndex('base','base');r.transaction.objectStore('versiones').createIndex('doc','doc');
-      r.transaction.objectStore('notas').put({id:'ram',texto:'Nota vieja'})};
-    r.onsuccess=function(){r.result.close();ok()};r.onerror=function(){no(r.error)};
-  })});
+  /* ---------- La base en IndexedDB ---------- */
+  const p=await pagina(browser);
   await p.goto(base+'ayuda.html');await listo(p,500);
   r.igual(await p.evaluate(function(){return AT.datos.motor()}),'indexeddb','se usa IndexedDB');
-  const almacenes=await p.evaluate(function(){return new Promise(function(ok){var r=indexedDB.open('onelearn');r.onsuccess=function(){var n=[].slice.call(r.result.objectStoreNames);r.result.close();ok(n)}})});
-  r.cumple(almacenes.indexOf('notas')<0&&almacenes.indexOf('marcadores')<0&&almacenes.indexOf('documentos')>=0,'la base pasa a la versión 5 sin los almacenes de las lecciones',almacenes);
-  r.igual((await claves(p)).length+(await p.evaluate(function(){return localStorage.getItem('aprende-tecnologia:avance')===null?0:1})),0,'y se borran sus claves en localStorage (apuntes y avance)');
+  const almacenes=await p.evaluate(function(){return new Promise(function(ok){var r=indexedDB.open('onelearn');r.onsuccess=function(){var n=[].slice.call(r.result.objectStoreNames).sort();r.result.close();ok(n)}})});
+  r.igual(almacenes.join(),'bases,documentos,filas,historial,papelera,plantillas,trozos,versiones','la base «onelearn» tiene sus almacenes');
 
   /* Una página llega a IndexedDB y otra pestaña se entera */
   const p2=await p.context().newPage();
@@ -72,7 +59,7 @@ prueba('Hito 2.2 · Guardado en tu dispositivo',async function({browser,base,r})
   await descarga.saveAs(archivo);
   const datos=JSON.parse(fs.readFileSync(archivo,'utf8'));
   r.cumple(datos.app==='OneBook'&&datos.formato===1&&datos.documentos.length===2&&!('notas' in datos)&&!('marcadores' in datos)&&!('avance' in datos),
-    'el respaldo trae las páginas (y ya nada de las lecciones)',{docs:datos.documentos.length,claves:Object.keys(datos)});
+    'el respaldo trae las páginas',{docs:datos.documentos.length,claves:Object.keys(datos)});
   await p.waitForTimeout(200);
   r.cumple(/Listo/.test(await p.textContent('#tdMsg'))&&/hoy/.test(await p.textContent('#tdUlt')),'confirma la descarga y recuerda la fecha');
   await p.keyboard.press('Escape');await p.waitForTimeout(200);
@@ -109,7 +96,7 @@ prueba('Hito 2.2 · Guardado en tu dispositivo',async function({browser,base,r})
   const raro=await n.evaluate(function(){
     return AT.datos.importar({app:'OneLearn',formato:1,documentos:[{id:'../x',contenido:{type:'doc'}},{id:'d-ok',titulo:'ok',contenido:{type:'doc',content:[]}},{id:'d-sin'}],notas:[{id:'ram',texto:5},{id:'x y',texto:'a'}],marcadores:'no'});
   });
-  r.cumple(raro.documentos===1&&!('notas' in raro),'solo entra lo que tiene forma válida (y nada de las lecciones)',raro);
+  r.cumple(raro.documentos===1&&!('notas' in raro),'solo entra lo que tiene forma válida',raro);
   const futuro=await n.evaluate(function(){return AT.datos.importar({app:'OneLearn',formato:9}).then(function(){return 'aceptado'},function(e){return e.message})});
   r.cumple(/más nueva/.test(futuro),'un respaldo de una versión más nueva se rechaza con una explicación',futuro);
   r.cumple(n.errores.length===0,'sin errores en celular',n.errores);
