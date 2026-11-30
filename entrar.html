@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Crea tu empresa · OneBook</title>
-<meta name="description" content="Crea tu empresa en OneBook: sus departamentos y las páginas para empezar. Sin cuenta: todo se guarda en tu dispositivo.">
+<title>Entrar · OneBook</title>
+<meta name="description" content="Inicia sesión en OneBook o, la primera vez, crea tu empresa: sus departamentos, las páginas para empezar y tu cuenta.">
 <meta name="robots" content="noindex">
 <link rel="icon" href="assets/icons/icono.svg" type="image/svg+xml">
 <link rel="icon" href="assets/icons/icono-32.png" sizes="32x32" type="image/png">
@@ -14,6 +14,7 @@
 <meta name="theme-color" content="#111716" media="(prefers-color-scheme: dark)">
 <link rel="preload" href="assets/fonts/ibm-plex-sans-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <script src="assets/js/ajustes.js"></script>
+<script src="assets/js/sesion.js"></script>
 <script src="assets/js/perfil.js"></script>
 <link rel="stylesheet" href="assets/css/base.css">
 <link rel="stylesheet" href="assets/css/entrar.css">
@@ -25,8 +26,30 @@
 </header>
 
 <main class="en-main" id="principal">
-  <form class="en-caja" id="enForm" novalidate>
-    <p class="en-paso" id="enPaso">Paso 1 de 3</p>
+  <!-- Mientras se pregunta al servidor -->
+  <div class="en-caja en-carga" id="enCarga" role="status"><p>Conectando con el servidor…</p></div>
+
+  <!-- Sin servidor (por ejemplo, abierto como archivo o desde una copia publicada) -->
+  <section class="en-caja" id="enSinServidor" aria-labelledby="enSinT" hidden>
+    <h1 id="enSinT" tabindex="-1">OneBook necesita su servidor</h1>
+    <p class="en-txt">Tus datos y los de tu equipo viven en el servidor de tu empresa: una computadora de la oficina o un servicio en la nube. Ábrelo desde la dirección de ese servidor (por ejemplo, <code>https://192.168.1.20:8443/</code>).</p>
+    <p class="en-txt">¿Todavía no lo tienes? La guía de instalación está en <a href="https://github.com/chucho-rey/OneLearn/blob/main/docs/servidor-local.md" rel="noopener">docs/servidor-local.md</a>.</p>
+    <p><button class="btn" type="button" id="enReintentar">Intentar otra vez</button></p>
+  </section>
+
+  <!-- Iniciar sesión -->
+  <form class="en-caja" id="enLogin" novalidate hidden aria-labelledby="enLoginT">
+    <h1 id="enLoginT" tabindex="-1">Iniciar sesión</h1>
+    <p class="en-txt" id="enLoginTxt">Entra con el usuario y la contraseña que te dio quien administra tu empresa.</p>
+    <label class="en-campo"><span>Usuario</span><input id="enUsuario" name="usuario" type="text" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="40" required></label>
+    <label class="en-campo"><span>Contraseña</span><input id="enContrasena" name="contrasena" type="password" autocomplete="current-password" maxlength="200" required></label>
+    <p class="en-msg" id="enLoginMsg" role="status"></p>
+    <div class="en-bt"><button type="submit" class="btn pri" id="enEntrar">Entrar</button></div>
+    <p class="en-nota">¿Olvidaste tu contraseña? Pide a quien administra tu empresa que te ponga una nueva en «Tu empresa».</p>
+  </form>
+
+  <form class="en-caja" id="enForm" novalidate hidden>
+    <p class="en-paso" id="enPaso">Paso 1 de 4</p>
     <div class="en-avance" aria-hidden="true"><i id="enAvance"></i></div>
 
     <section class="en-sec" data-paso="1" aria-labelledby="enT1">
@@ -73,6 +96,14 @@
       </fieldset>
     </section>
 
+    <section class="en-sec" data-paso="5" aria-labelledby="enT5" hidden>
+      <h1 id="enT5" tabindex="-1">Tu cuenta</h1>
+      <p class="en-txt">Con ella entras a OneBook desde cualquier dispositivo. Tú administras la empresa: después creas las cuentas de tu equipo en «Tu empresa».</p>
+      <label class="en-campo"><span>Usuario <small>(letras sin acentos, números, punto o guion)</small></span><input id="enNuevoUsuario" type="text" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="40"></label>
+      <label class="en-campo"><span>Contraseña <small>(al menos 8 caracteres)</small></span><input id="enNuevaContrasena" type="password" autocomplete="new-password" maxlength="200"></label>
+      <label class="en-campo"><span>Repite la contraseña</span><input id="enNuevaContrasena2" type="password" autocomplete="new-password" maxlength="200"></label>
+    </section>
+
     <p class="en-msg" id="enMsg" role="status"></p>
     <div class="en-bt">
       <button type="button" class="btn" id="enAtras" hidden>Atrás</button>
@@ -80,9 +111,8 @@
     </div>
   </form>
 
-  <aside class="en-lado" aria-label="Sobre tus datos">
-    <p><b>Todo se guarda en este dispositivo.</b> No necesitas cuenta ni tarjeta. De vez en cuando descarga un respaldo desde «Tus datos».</p>
-    <p id="enRestaurarP">¿Ya tienes un respaldo? <button class="en-link" type="button" id="enRestaurar">Restáuralo</button><input type="file" accept=".json,application/json" id="enArchivo" hidden></p>
+  <aside class="en-lado" id="enLado" aria-label="Sobre tus datos" hidden>
+    <p><b>Tus datos viven en el servidor de tu empresa.</b> Cada quien entra con su usuario y ve solo lo de sus departamentos. Sin conexión, sigues trabajando y se sube al volver.</p>
   </aside>
 </main>
 

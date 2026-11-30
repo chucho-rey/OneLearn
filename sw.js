@@ -4,7 +4,7 @@
    Al agregar o quitar archivos del sitio, actualiza ARCHIVOS y sube VERSION.
    pruebas/6-app.js comprueba que ARCHIVOS incluya todo lo que el sitio necesita. */
 'use strict';
-const VERSION='onelearn-61';
+const VERSION='onelearn-62';
 const ARCHIVOS=[
   './',
   'index.html',
@@ -32,6 +32,7 @@ const ARCHIVOS=[
   'assets/css/pestanas.css',
   'assets/css/imprimir.css',
   'assets/js/ajustes.js',
+  'assets/js/sesion.js',
   'assets/js/perfil.js',
   'assets/js/entrar.js',
   'assets/js/pestanas.js',

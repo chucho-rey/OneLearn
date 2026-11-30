@@ -675,7 +675,7 @@ oyentes.push(function(c,deOtra){if(deOtra&&c.almacen==='versiones'&&c.doc)delete
    dispositivos:
    - AT.datos.yo(): {id, nombre, correo}; se crea una vez (aprende-tecnologia:yo) y entra en el respaldo (al
      restaurar en otro navegador, se adopta si aquí todavía no se usó). El nombre y el correo salen de tu ficha en
-     la empresa; AT.datos.ponerYo cambia de persona (lo usa AT.empresa.entrarComo) y AT.datos.yoId da solo el id.
+     la empresa; AT.datos.ponerYo cambia de persona y AT.datos.yoId da solo el id.
    - doc.acceso = {dueno:{id, nombre, correo}, personas:[{id, nombre, correo, rol, estado, desde, por}],
      solicitudes:[{id, de:{id, nombre, correo}, rol, mensaje, fecha, estado, resuelta, por}], cambio}. Una página sin
      acceso es tuya. Roles: dueno (Propietario), admin (Administrador: edita y cambia permisos), editor (Puede

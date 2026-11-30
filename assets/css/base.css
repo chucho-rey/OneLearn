@@ -701,6 +701,13 @@ dialog.pe-dlg{width:min(28rem,calc(100vw - 2rem))}
 .pe-f .btn{display:inline-flex;align-items:center;gap:0.375rem}
 .pe-nota{margin:0.75rem 0 0;font-size:0.8125rem;color:var(--fg-2);max-width:none}
 .pe-nota a{color:var(--accent-ink);text-underline-offset:0.1875rem}
+/* «Tu cuenta» (persona.js) */
+.pe-yo{display:flex;align-items:center;gap:0.625rem}
+.pe-yo span{display:flex;flex-direction:column;min-width:0}
+.pe-yo small{color:var(--fg-2);font-size:0.8125rem}
+.pe-sub{margin:1rem 0 0.5rem;font-size:1rem}
+.pe-salir{margin-top:1.25rem;padding-top:0.75rem;border-top:1px solid var(--line)}
+.pe-salir .btn{display:inline-flex;align-items:center;gap:0.375rem}
 
 /* ---------- Aviso (por ejemplo, «OneBook se actualizó») ---------- */
 .aviso-app{position:fixed;z-index:60;left:50%;bottom:calc(4.5rem + env(safe-area-inset-bottom,0px));transform:translateX(-50%);display:flex;align-items:center;gap:0.75rem;width:max-content;max-width:calc(100vw - 2rem);padding:0.5rem 0.5rem 0.5rem 1rem;border:1px solid var(--line-strong);border-radius:0.625rem;background:var(--bg);color:var(--fg);font-size:0.9375rem;box-shadow:0 0.5rem 1.5rem rgba(0,0,0,.18)}

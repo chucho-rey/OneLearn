@@ -1,5 +1,5 @@
 /* Pantalla de inicio de OneBook (de una empresa):
-   - El nombre del negocio y la fecha; el aviso «¿Quién eres?» y «Tus páginas», primero.
+   - El nombre del negocio y la fecha, y «Tus páginas», primero.
    - Fase F5: acciones rápidas (el corte de hoy, una venta, el fiado, un gasto; abren la página que ya tienes, con
      documento.html#agregar=<bloque>, o la crean), «Prepara tu negocio» (una lista que se marca sola al revisar tus
      páginas; se puede ocultar) y páginas listas para usar (AT.crear.plantillasInicio).
@@ -282,13 +282,7 @@ function pintarSaludo(){
     $('#iniSub').textContent=fecha.charAt(0).toUpperCase()+fecha.slice(1);
   }
 }
-/* La computadora no sabe quién la usa (por ejemplo, después de que te quitaron de la empresa): que elijas quién eres */
-function pintarQuien(){
-  var c=$('#iniQuien'),E=AT.empresa;if(!c)return;
-  c.hidden=!(E&&E.existe()&&!E.activa()&&AT.persona);
-}
-$('#iniQuienB').addEventListener('click',function(){if(AT.persona)AT.persona.abrir(this)});
-function pintar(){pintarQuien();montarTableros();ubicarEquipo();pintarRespaldo();pintarDocs();pintarInstalar();pintarPrepara()}
+function pintar(){montarTableros();ubicarEquipo();pintarRespaldo();pintarDocs();pintarInstalar();pintarPrepara()}
 function recargar(){cargarDocs().then(pintar)}
 pintarSaludo();
 pintarModo();
@@ -297,7 +291,7 @@ pintarPlantillas();
 pintar();
 recargar();
 AT.datos.on(function(c){if(c.almacen==='documentos'||c.almacen==='*')recargar()});
-if(AT.empresa)AT.empresa.on(function(){pintarSaludo();pintarQuien()});
+if(AT.empresa)AT.empresa.on(function(){pintarSaludo()});
 /* Al volver con «atrás» desde una página, el navegador puede mostrar una copia vieja: se actualiza */
 window.addEventListener('pageshow',function(e){if(e.persisted)location.reload()});
 })();
