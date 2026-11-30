@@ -92,7 +92,7 @@ _(nada por ahora)_ Formato: `- AAAA-MM-DD · qué pasa, dónde y cómo reproduci
   para las pruebas en `pruebas/empresa-prueba.js`), la bienvenida (`index.html` solo lleva al Inicio), la migración de
   OneLearn (almacenes y claves de las lecciones, claves sueltas de ajustes, perfil automático) y los pedidos al Cedis por
   enlace (cedis.js, pedidos.js, recibir.html). La caja chica traía una sucursal que parecía real: ahora «Sucursal
-  Centro». Pruebas 19, 42 y 46 fuera.
+  Centro». Pruebas 19, 42 y 46 fuera. Suite: 37 archivos y 2,209 comprobaciones.
 - 2026-11-30 · T-10 · Tablas de las bases como Excel y prueba de todos los bloques (rama `ia/claude/tablas-excel`) —
   Claude. Arreglado: con Tab la tabla regresaba a la izquierda (se volvía a dibujar y perdía su desplazamiento). Nuevo:
   primera columna fija, Tab/Enter/flechas/F2/Esc como Excel, rango con suma, copiar y pegar con Excel, Ctrl+D. La prueba

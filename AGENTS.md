@@ -51,7 +51,7 @@ python3 -m http.server 8123 --bind 127.0.0.1      # y abre http://127.0.0.1:8123
 # Pruebas (Playwright, carpeta pruebas/)
 cd pruebas
 npm install && npx playwright install chromium     # la primera vez, en una máquina propia
-npm test                                           # todas: ~40 archivos, unos 9 minutos
+npm test                                           # todas: ~37 archivos, unos 9 minutos
 node todas.js 22 46                                # solo 22-*.js y 46-*.js
 DETALLE=1 node todas.js 46                         # muestra cada comprobación
 

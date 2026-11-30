@@ -84,4 +84,4 @@ globalmente). Para correr la suite completa sin que tus cambios a medias la afec
 | `50-todos-los-bloques.js` | Cada opción del menú «/» (todas las de un espacio con negocio y recursos humanos) se busca por su nombre, se inserta como lo haría una persona y no da errores; la página guarda todos los bloques en orden; leer, Markdown, imprimir y contraste en claro, oscuro, alto contraste y celular. Si se agrega un bloque nuevo al menú, esta prueba lo recorre sola |
 | `lib.js` | Servidor, navegador, auditoría de contraste y utilidades compartidas |
 
-Al 30 de noviembre de 2026: 40 archivos y 2,372 comprobaciones, todas pasando.
+Al 30 de noviembre de 2026: 37 archivos y 2,209 comprobaciones, todas pasando.
