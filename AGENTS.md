@@ -67,7 +67,7 @@ python3 herramientas/ayuda/generar.py
 ```
 
 En el contenedor de Claude Code, Playwright está instalado globalmente: antepón `NODE_PATH=/opt/node-tools/node_modules`
-a cada `node`. La suite completa tarda unos 8 minutos: córrela en segundo plano.
+a cada `node`. La suite completa tarda unos 10 minutos: córrela en segundo plano.
 
 ## Flujo de trabajo entre varias IA
 
