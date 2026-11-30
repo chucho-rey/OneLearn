@@ -9,7 +9,7 @@ Cada tarea tiene un número (`T-NN`) para pedirla por nombre: «Haz la T-03».
 
 ## En curso
 
-_(nada por ahora)_
+- T-12 · Cuentas con usuario y contraseña; OneBook siempre con su servidor — IA: Claude · rama: ia/claude/cuentas · desde: 2026-11-30
 
 Formato para tomar una: `- T-NN · Nombre — IA: <herramienta> · rama: ia/<herramienta>/<tarea> · desde: AAAA-MM-DD`
 
