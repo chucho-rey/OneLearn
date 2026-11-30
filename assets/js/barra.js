@@ -271,7 +271,7 @@ AT.ubicaciones={SISTEMA:SISTEMA,CATS:CATS,UBIC:UBIC,info:infoPagina,de:ubicDe,pa
       return ubicHTML('cat:'+c[0],c[2],c[1],cuenta(xs,function(x){return x.cat===c[0]}));
     }).join('')+'</ul>';
     h+='<ul class="arb-ul arb-pie"><li><button class="nv doc-pap" type="button" data-papelera>'+ico('basura')+'<span>Papelera</span><em>'+enPapelera+'</em></button></li></ul>'+
-      '<p class="side-txt">Todo se guarda en este dispositivo.</p>';
+      '<p class="side-txt">Se guarda en el servidor de tu empresa.</p>';
     if(h===ultimo)return;
     /* Al volver a dibujar, el foco se queda en el mismo elemento */
     var f=document.activeElement,clave=f&&arbol.contains(f)?(f.getAttribute('href')||f.getAttribute('aria-controls')||(f.hasAttribute('data-papelera')?'pap':'')):'';

@@ -60,8 +60,8 @@ function prepararDispositivo(r,op){
   return (otra?borrarDispositivo():Promise.resolve()).then(function(){
     var desde=new Date().toISOString();
     escribir(CLAVE,{persona:{id:r.persona.id,nombre:r.persona.nombre||'',rol:r.persona.rol||''},usuario:r.usuario||'',servidor:r.servidor||'',desde:desde});
-    var y=leerJSON(YO);
-    if(!y||y.id!==r.persona.id)escribir(YO,{id:r.persona.id,nombre:r.persona.nombre||'',correo:'',creado:desde});
+    var y=leerJSON(YO),mismo=y&&y.id===r.persona.id;
+    escribir(YO,{id:r.persona.id,nombre:r.persona.nombre||mismo&&y.nombre||'',correo:mismo&&y.correo||'',creado:mismo&&y.creado||desde});
     escribir(CFG,{dispositivo:cfg.dispositivo&&!otra?cfg.dispositivo:idDispositivo(),nombre:cfg.nombre||nombreDispositivo(),servidor:r.servidor||'',
       seq:op.nueva?(r.seq||0):0,marca:'',inicial:!op.nueva});
   });

@@ -1,6 +1,7 @@
 /* OneBook: ventana «Tus datos».
-   Explica dónde se guarda lo que escribes, cuánto espacio ocupa, si el navegador lo protege,
-   y permite descargar un respaldo e importarlo, o eliminar todos los datos para empezar de cero. Se abre desde «Tus datos» en la barra lateral.
+   Explica dónde se guarda lo que escribes (el servidor de la empresa, con una copia aquí), el estado del servidor y de tu
+   sesión, cuánto espacio ocupa la copia y si el navegador la protege; permite descargar un respaldo (quien administra
+   también importarlo) y «Borrar este dispositivo» (cierra la sesión). Se abre desde «Tus datos» en la barra lateral.
    También la ventana «Papelera» (fase F5): las páginas que eliminaste, para recuperarlas o borrarlas para siempre
    (se abre desde «Tus datos», desde «Papelera» al final de tus páginas o con cualquier [data-papelera]).
    «Importar respaldo» también abre un respaldo de Bases unificadas (cada libro, una página con sus bases).

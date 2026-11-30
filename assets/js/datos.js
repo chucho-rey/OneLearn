@@ -400,12 +400,13 @@ function importar(datos){
       return Promise.all(antes).then(function(){return poner.length?motor.poner(almacen,poner):null});
     });
   }
-  /* Quién eres: si en este navegador todavía no le pusiste nombre ni correo, ni eres propietario o persona con
-     acceso de ninguna página, se adopta el del respaldo (así, al restaurar el tuyo en otro dispositivo, tus páginas
-     siguen siendo tuyas; si importas las de otra persona después de poner tu nombre, sigues siendo tú) */
+  /* Quién eres: con sesión, eres la persona de tu cuenta (sesion.js) y el respaldo no lo cambia. Sin sesión, si en
+     este navegador todavía no le pusiste nombre ni correo, ni eres propietario o persona con acceso de ninguna página,
+     se adopta el del respaldo */
   var yoAntes=yo().id;
   return conMotor(function(m){return m.todos('documentos')}).then(function(locales){
     var r=datos.yo,y=yo();
+    if(AT.sesion&&AT.sesion.actual())return;
     if(!esObjeto(r)||!/^u-[\w-]{4,40}$/.test(String(r.id))||r.id===y.id||y.nombre||y.correo)return;
     /* Las páginas que el Inicio crea solo («Mi negocio», «Tu equipo») no cuentan como usar este navegador */
     var usado=locales.some(function(d){var a=d.acceso;return d.id!=='d-minegocio'&&d.id!=='d-miequipo'&&esObjeto(a)&&(mismaPersona(a.dueno,y)||(a.personas||[]).some(function(p){return mismaPersona(p,y)}))});
@@ -670,9 +671,8 @@ var versiones={
 oyentes.push(function(c,deOtra){if(deOtra&&c.almacen==='versiones'&&c.doc)delete VCACHE[c.doc];if(deOtra&&c.almacen==='*')VCACHE={}});
 
 /* ---------- Quién eres, permisos de cada página y quién la tiene abierta ----------
-   Quien usa este navegador es una persona de la empresa (empresa.js); «Cambiar de persona» la cambia. Cada página
-   lleva su lista de personas con acceso, para compartirla entre personas y, con las cuentas y la nube (F9), entre
-   dispositivos:
+   Quien usa este navegador es la persona de la empresa (empresa.js) con cuya cuenta se inició sesión (sesion.js). Cada
+   página lleva su lista de personas con acceso; el servidor la hace cumplir (servidor/permisos.js):
    - AT.datos.yo(): {id, nombre, correo}; se crea una vez (aprende-tecnologia:yo) y entra en el respaldo (al
      restaurar en otro navegador, se adopta si aquí todavía no se usó). El nombre y el correo salen de tu ficha en
      la empresa; AT.datos.ponerYo cambia de persona y AT.datos.yoId da solo el id.
@@ -684,8 +684,7 @@ oyentes.push(function(c,deOtra){if(deOtra&&c.almacen==='versiones'&&c.doc)delete
    - AT.datos.acceso: rol, puede, personas, pendientes, invitar, cambiarRol, quitar, solicitar y responder (siempre
      sobre lo último guardado). documentos.guardar no pisa un acceso más nuevo y anota quién editó (editadoPor).
    - AT.datos.presencia: cada página abierta se anuncia (cada 15 s, entre pestañas) y dice si se edita o se lee.
-     Con la nube, será también la de las demás personas.
-   No es seguridad todavía: sin servidor, quien tiene el navegador tiene los datos. */
+     Con el servidor (sincro.js), también la de las demás personas en otros dispositivos. */
 var CLAVE_YO=PREF+'yo';
 function limpio(v,max){return typeof v==='string'?v.replace(/\s+/g,' ').trim().slice(0,max):''}
 function correoValido(c){return /^[^\s@]{1,64}@[^\s@]{1,190}\.[^\s@]{2,24}$/.test(c)}
@@ -712,7 +711,7 @@ function cambiarYo(c){
   avisar({almacen:'yo'});
   return quienSoy();
 }
-/* «Cambiar de persona» (empresa.js): quien usa este navegador pasa a ser p */
+/* Quien usa este navegador pasa a ser p */
 function ponerYo(p){
   var y=yo();
   lsSet(CLAVE_YO,JSON.stringify({id:p.id,nombre:limpio(p.nombre,60),correo:limpio(p.correo,254),creado:y.creado||ahora()}));

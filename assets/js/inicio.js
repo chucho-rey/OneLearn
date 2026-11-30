@@ -24,7 +24,6 @@ function saludo(){
   return h>=5&&h<12?'Buenos días':h>=12&&h<19?'Buenas tardes':'Buenas noches';
 }
 var docsCache=[];
-function hayPaginas(){return docsCache.some(function(d){return d.id!==MI&&d.id!==EQ})}
 
 var docsListos=false;
 /* docsCache: las páginas que puedes ver (con salas); todosCache: todas, para no volver a crear las del Inicio */
@@ -126,28 +125,6 @@ function montarTableros(){
   AT.tablero.montar($('#iniTabTuyo'),{capa:'persona',id:'tabTuyo',titulo:'Lo tuyo',defecto:defectoTuyo,
     vacio:'Agrega lo que quieras ver tú: una nota, tus favoritas, una gráfica…'});
 }
-/* Recordatorio de respaldo: si tienes páginas y no descargas un respaldo desde hace 14 días
-   (o nunca), Inicio lo sugiere. «Recordármelo en una semana» lo pospone 7 días. Un espacio recién creado
-   (menos de 3 días, perfil.js) todavía no lo pide: sus páginas acaban de salir de las plantillas. */
-var CLAVE_POSPONER='aprende-tecnologia:recordar-respaldo',DIA=864e5;
-function pintarRespaldo(){
-  var caja=$('#iniRespaldo');if(!caja)return;
-  var ult=AT.datos.ultimoRespaldo(),hasta=0;
-  try{hasta=+localStorage.getItem(CLAVE_POSPONER)||0}catch(e){}
-  var dias=ult?Math.floor((Date.now()-new Date(ult).getTime())/DIA):null;
-  var pf=PER&&PER.actual(),nuevo=pf&&(Date.now()-new Date(pf.creado+'T00:00:00').getTime())<3*DIA;
-  var mostrar=hayPaginas()&&(dias===null||dias>=14)&&Date.now()>=hasta&&!(nuevo&&dias===null);
-  caja.hidden=!mostrar;
-  if(mostrar)$('#iniRespaldoTxt').textContent=(dias===null?'Todavía no has descargado ningún respaldo.':'Tu último respaldo es de hace '+dias+' días.')+
-    ' Tus páginas solo viven en este navegador: si se borran sus datos, se pierden. Descarga un respaldo y guárdalo en otro lugar.';
-}
-$('#iniRespaldoSi').addEventListener('click',function(){
-  AT.datos.descargar().then(function(){pintarRespaldo();AT.aviso('Respaldo descargado. Guárdalo en tu nube o en una memoria USB.')},function(){AT.aviso('No se pudo crear el respaldo. Inténtalo otra vez.')});
-});
-$('#iniRespaldoNo').addEventListener('click',function(){
-  try{localStorage.setItem(CLAVE_POSPONER,String(Date.now()+7*DIA))}catch(e){}
-  pintarRespaldo();$('#t-docs').focus();
-});
 
 /* Tus páginas: el explorador (explorador.js), sin «Mi negocio» ni «Tu equipo», que ya están arriba */
 function pintarDocs(){
@@ -203,9 +180,7 @@ var PASOS=[
     f:function(){return irA('fiado')},b:'Abrir el fiado'},
   {k:'venta',t:'Haz tu primera nota de venta',d:'Con folio, para imprimirla o mandarla en PDF.',hecho:function(){
     return bloquesDe('venta').some(function(b){return (b.attrs.conceptos||[]).some(function(c){return c&&(String(c.desc||'').trim()||cent(c.precio))})})},
-    f:function(){return AT.crear.nuevo('venta')},b:'Nueva venta'},
-  {k:'respaldo',t:'Descarga un respaldo',d:'Una copia de todo en un archivo, por si cambias de celular.',hecho:function(){return !!AT.datos.ultimoRespaldo()},
-    f:function(){return AT.datos.descargar().then(function(){AT.aviso('Respaldo descargado. Guárdalo en tu nube o en una memoria USB.');pintar()})},b:'Descargar respaldo'}
+    f:function(){return AT.crear.nuevo('venta')},b:'Nueva venta'}
 ];
 function pintarPrepara(){
   var caja=$('#iniPrepara'),oculta=false;
@@ -282,7 +257,7 @@ function pintarSaludo(){
     $('#iniSub').textContent=fecha.charAt(0).toUpperCase()+fecha.slice(1);
   }
 }
-function pintar(){montarTableros();ubicarEquipo();pintarRespaldo();pintarDocs();pintarInstalar();pintarPrepara()}
+function pintar(){montarTableros();ubicarEquipo();pintarDocs();pintarInstalar();pintarPrepara()}
 function recargar(){cargarDocs().then(pintar)}
 pintarSaludo();
 pintarModo();
