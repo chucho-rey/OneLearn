@@ -128,7 +128,7 @@ document.body.insertAdjacentHTML('afterbegin',
 var PAGINA=document.body.getAttribute('data-pagina')||'';
 var ES_INICIO=PAGINA==='inicio',RAIZ='';
 AT.rutas={raiz:RAIZ,esInicio:ES_INICIO,pagina:PAGINA};
-var TITULOS={inicio:'Inicio',documento:'Documento',ayuda:'Ayuda',empresa:'Tu empresa',sala:'Sala',recibir:'Recibir un enlace'};
+var TITULOS={inicio:'Inicio',documento:'Documento',ayuda:'Ayuda',empresa:'Tu empresa',sala:'Sala'};
 /* {id, titulo} de la página y el grupo que va antes en la barra superior («Tus páginas / …») */
 AT.paginaActual={id:PAGINA||'pagina',titulo:TITULOS[PAGINA]||document.title};
 AT.grupoActual=PAGINA==='documento'?'Tus páginas':PAGINA==='ayuda'?'OneBook':PAGINA==='sala'?'Salas':'';
