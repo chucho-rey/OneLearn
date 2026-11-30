@@ -47,7 +47,7 @@ assets/js/documento.js  Página de un documento: Editar y Leer, autoguardado, Ma
 assets/js/piezas.js   Imágenes, tablas numeradas, notas al pie y referencias cruzadas
 assets/js/pagos.js, negocio.js, caja.js, fiado.js, gastos.js, venta.js, precio.js, porpagar.js
                       Plan de pagos y bloques de la tienda
-assets/js/bases.js, basedatos.js  Motor y bloque de las bases de datos
+assets/js/bases.js, basedatos.js  Motor y bloque de las bases de datos (la tabla se llena como en Excel)
 assets/js/inventario.js, factura.js, reporte.js, indicadores.js  Inventario, factura XML, reportes, indicadores
 assets/js/cedis.js, pedidos.js  Pedidos al Cedis: bases, claves, enlaces firmados y los bloques del Cedis y del pedido
 assets/js/recibir.js  La página que abre los enlaces del Cedis (recibir.html)

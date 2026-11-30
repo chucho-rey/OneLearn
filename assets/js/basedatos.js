@@ -53,6 +53,8 @@ function valorH(b,c,val){
 var CREANDO={};
 function montar(raiz,op){
   var b=null,vistaId=op.vista||'',busca='',deshacer=[],rehacer=[],quitar=null,vivo=true,esperaTexto={},antesTexto={};
+  /* Como Excel (ver «Tabla como Excel», abajo): modo de la celda, columna donde empezó Tab, rango y valor al entrar */
+  var modo='nav',colTab=null,rango=null,origen=null,restaurando=false,porPuntero=false,arrastre=null,pintando=false,navegando=false;
   var ed=!!op.editable;
   raiz.classList.add('bd');
   raiz.innerHTML='<p class="hint bd-cargando">Cargando la base de datos…</p>';
@@ -89,7 +91,10 @@ function montar(raiz,op){
   function pintar(foco){
     if(!b)return;
     var v=vista(),fs=B.filasVista(b,v,busca),total=B.filas(b.id).length;
+    /* Al volver a dibujar, la tabla se queda donde estaba (antes regresaba a la izquierda con cada Tab) */
+    var sc0=$('.bd-scroll',raiz),izq=sc0?sc0.scrollLeft:0;
     raiz.setAttribute('data-bd',b.id);
+    pintando=true;
     raiz.innerHTML=
       '<div class="bd-cab">'+(ed?'<input class="bd-nombre" type="text" data-bd-nombre value="'+esc(b.nombre)+'" aria-label="Nombre de la base de datos">':'<h3 class="bd-nombre-t">'+esc(b.nombre)+'</h3>')+
         '<span class="bd-n">'+(fs.length===total?total+(total===1?' fila':' filas'):fs.length+' de '+total+' filas')+'</span></div>'+
@@ -104,6 +109,14 @@ function montar(raiz,op){
       resumenVista(v)+franjaSaldo()+
       '<div class="bd-cuerpo">'+(v.tipo==='tablero'?tablero(v,fs):v.tipo==='galeria'?galeria(v,fs):v.tipo==='calendario'?calendario(v,fs):tabla(v,fs))+'</div>'+
       '<p class="bd-msg" role="status"></p>';
+    pintando=false;
+    var sc=$('.bd-scroll',raiz);
+    if(sc){
+      fijar(sc);
+      sc.addEventListener('scroll',function(){fijar(sc)},{passive:true});
+      sc.scrollLeft=izq;
+    }
+    pintarRango();
     enfocar(foco);
   }
   /* Saldo inicial, ingresos, egresos y saldo final (si la base tiene una columna de saldo acumulado) */
@@ -133,7 +146,8 @@ function montar(raiz,op){
     var v=B.valor(b,f,c),t=B.texto(b,f,c),et=esc(c.nombre+' de '+(B.titulo(b,f)||'la fila nueva')),a=' data-c="'+esc(c.id)+'" data-f="'+esc(f.id)+'" aria-label="'+et+'"'+(extra||'');
     if(B.CALCULADO[c.tipo]||B.SOLO_LEER[c.tipo]||!ed){
       var neg=typeof v==='number'&&v<0,err=typeof v==='string'&&v.charAt(0)==='#';
-      return '<output class="bd-calc'+(neg?' neg':'')+(err?' err':'')+(B.esNumerica(b,c)?' bd-num':'')+'" data-calc="'+esc(c.id)+'" data-f="'+esc(f.id)+'"'+(err?' title="'+esc(errorTexto(t))+'"':'')+'>'+esc(t)+'</output>';
+      /* Al editar, la celda calculada recibe el foco con las flechas (para ver o copiar su valor, como en Excel) */
+      return '<output class="bd-calc'+(neg?' neg':'')+(err?' err':'')+(B.esNumerica(b,c)?' bd-num':'')+'" data-calc="'+esc(c.id)+'" data-f="'+esc(f.id)+'"'+(ed?' tabindex="-1"':'')+(err?' title="'+esc(errorTexto(t))+'"':'')+'>'+esc(t)+'</output>';
     }
     switch(c.tipo){
       case 'numero':return '<input type="text" inputmode="decimal" class="bd-in bd-num"'+a+' value="'+esc(v===''?'':String(v))+'">';
@@ -179,19 +193,19 @@ function montar(raiz,op){
   /* ---------- Tabla ---------- */
   function tabla(v,fs){
     var cols=visibles(v),gc=v.agrupar&&B.col(b,v.agrupar);
-    var cab='<thead><tr><th class="bd-abrir"><span class="vh">Abrir</span></th>'+cols.map(function(c){
-      return '<th scope="col" class="'+claseCol(c)+'">'+(ed?'<button type="button" class="bd-th" data-col="'+esc(c.id)+'" title="'+esc(NOMBRE_TIPO[c.tipo])+'">':'<span class="bd-th">')+
+    var cab='<thead><tr><th class="bd-abrir"><span class="vh">Abrir</span></th>'+cols.map(function(c,i){
+      return '<th scope="col" class="'+claseCol(c)+(i?'':' bd-fija')+'">'+(ed?'<button type="button" class="bd-th" data-col="'+esc(c.id)+'" title="'+esc(NOMBRE_TIPO[c.tipo])+'">':'<span class="bd-th">')+
         '<span class="bd-tipo" aria-hidden="true">'+ICONO_TIPO[c.tipo]+'</span>'+esc(c.nombre||'Sin nombre')+(ed?'<span class="vh"> ('+esc(NOMBRE_TIPO[c.tipo])+'). Opciones de la columna</span></button>':'</span>')+'</th>';
     }).join('')+(ed?'<th class="bd-nc"><button type="button" class="bd-th" data-acc="nuevaCol" aria-label="Nueva columna" title="Nueva columna">+</button></th>':'')+'</tr></thead>';
     function filaHtml(f){
       return '<tr data-fila="'+esc(f.id)+'"><td class="bd-abrir"><button type="button" class="bd-ab" data-ficha="'+esc(f.id)+'" aria-label="Abrir la ficha de «'+esc(B.titulo(b,f)||'Sin nombre')+'»" title="Abrir ficha">'+ico('expand')+'</button></td>'+
-        cols.map(function(c){return '<td class="'+claseCol(c)+tonoTd(c,f)+'">'+celda(c,f)+'</td>'}).join('')+(ed?'<td></td>':'')+'</tr>';
+        cols.map(function(c,i){return '<td class="'+claseCol(c)+(i?'':' bd-fija')+tonoTd(c,f)+'">'+celda(c,f)+'</td>'}).join('')+(ed?'<td></td>':'')+'</tr>';
     }
     function pie(filas,clase,etiqueta){
       if(!cols.some(function(c){return c.pie}))return '';
-      return '<tr class="'+clase+'"><td class="bd-abrir">'+(etiqueta||'')+'</td>'+cols.map(function(c){
+      return '<tr class="'+clase+'"><td class="bd-abrir">'+(etiqueta||'')+'</td>'+cols.map(function(c,i){
         var t=B.total(b,filas,c);
-        return '<td class="'+claseCol(c)+'">'+(t?'<span class="bd-pie-e">'+esc(B.PIES.filter(function(p){return p[0]===c.pie})[0][1])+'</span> <b class="'+(t.v<0?'neg':'')+'" data-total="'+esc(c.id)+'">'+esc(B.totalTexto(t))+'</b>':'')+'</td>';
+        return '<td class="'+claseCol(c)+(i?'':' bd-fija')+'">'+(t?'<span class="bd-pie-e">'+esc(B.PIES.filter(function(p){return p[0]===c.pie})[0][1])+'</span> <b class="'+(t.v<0?'neg':'')+'" data-total="'+esc(c.id)+'">'+esc(B.totalTexto(t))+'</b>':'')+'</td>';
       }).join('')+(ed?'<td></td>':'')+'</tr>';
     }
     var cuerpo;
@@ -255,7 +269,7 @@ function montar(raiz,op){
   /* ---------- Foco ---------- */
   function marca(){
     var e=document.activeElement;if(!e||!raiz.contains(e))return null;
-    if(e.getAttribute('data-c'))return {sel:'[data-c="'+e.getAttribute('data-c')+'"][data-f="'+e.getAttribute('data-f')+'"]',ini:typeof e.selectionStart==='number'?e.selectionStart:null};
+    if(e.getAttribute('data-c'))return {sel:'[data-c="'+e.getAttribute('data-c')+'"][data-f="'+e.getAttribute('data-f')+'"]',ini:selIni(e),fin:selFin(e)};
     if(e.getAttribute('data-acc'))return {sel:'[data-acc="'+e.getAttribute('data-acc')+'"]'};
     if(e.hasAttribute('data-saldo-ini'))return {sel:'[data-saldo-ini]'};
     if(e.getAttribute('data-vista'))return {sel:'[data-vista="'+e.getAttribute('data-vista')+'"]'};
@@ -269,8 +283,32 @@ function montar(raiz,op){
     if(!m)return;
     var e=null;try{e=raiz.querySelector(m.sel)}catch(x){}
     if(!e)return;
-    e.focus({preventScroll:true});
-    if(m.ini!=null&&e.setSelectionRange)try{e.setSelectionRange(m.ini,m.ini)}catch(x){}
+    restaurando=true;e.focus({preventScroll:true});restaurando=false;
+    if(m.ini!=null&&e.setSelectionRange)try{e.setSelectionRange(m.ini,m.fin!=null?m.fin:m.ini)}catch(x){}
+    if(e.closest('.bd-tabla'))mostrar(e);
+  }
+  /* La primera columna se queda fija al desplazarse a la derecha (como «Inmovilizar» en Excel): va justo después de la
+     columna de abrir (se mide al dibujar y al desplazarse, porque su ancho puede cambiar un poco al acomodarse la tabla) */
+  function fijar(sc){
+    var ab=$('thead .bd-abrir',sc),fija=$('thead .bd-fija',sc);if(!ab)return;
+    var w=ab.getBoundingClientRect().width+'px';
+    if(sc.style.getPropertyValue('--bd-fija')!==w)sc.style.setProperty('--bd-fija',w);
+    var pad=fija&&getComputedStyle(fija).position==='sticky'?(ab.getBoundingClientRect().width+fija.getBoundingClientRect().width)+'px':'';
+    if(sc.style.scrollPaddingLeft!==pad)sc.style.scrollPaddingLeft=pad;
+  }
+  /* La posición del cursor (las casillas de fecha o de número no la tienen) */
+  function selIni(e){try{return typeof e.selectionStart==='number'?e.selectionStart:null}catch(x){return null}}
+  function selFin(e){try{return typeof e.selectionEnd==='number'?e.selectionEnd:null}catch(x){return null}}
+  /* Que la celda con el foco se vea: a lo ancho dentro de la tabla (sin quedar bajo la columna fija) y a lo alto en
+     la página */
+  function mostrar(el){
+    var td=el.closest('td,th'),sc=el.closest('.bd-scroll');if(!td)return;
+    try{td.scrollIntoView({block:'nearest',inline:'nearest'})}catch(x){}
+    if(!sc||getComputedStyle(td).position==='sticky')return;
+    var r=td.getBoundingClientRect(),s=sc.getBoundingClientRect(),f=$('thead .bd-fija',sc),fijo=s.left;
+    if(f&&getComputedStyle(f).position==='sticky')fijo=f.getBoundingClientRect().right;
+    if(r.left<fijo)sc.scrollLeft-=fijo-r.left;
+    else if(r.right>s.right)sc.scrollLeft+=r.right-s.right;
   }
   function decir(t){var p=$('.bd-msg',raiz);if(p)p.textContent=t}
 
@@ -364,13 +402,7 @@ function montar(raiz,op){
       var j=e.key==='Home'?0:e.key==='End'?tabs.length-1:(i+(e.key==='ArrowRight'?1:-1)+tabs.length)%tabs.length;
       e.preventDefault();tabs[j].focus();
     }
-    /* Enter en una celda de texto baja a la misma columna de la fila siguiente */
-    if(e.key==='Enter'&&e.target.matches('.bd-tabla input[type="text"],.bd-tabla input[type="tel"]')){
-      e.preventDefault();
-      var tr=e.target.closest('tr'),sig=tr&&tr.nextElementSibling,c=e.target.getAttribute('data-c');
-      e.target.blur();
-      setTimeout(function(){var s=sig&&sig.querySelector('[data-c="'+c+'"]');if(s)s.focus();else{var n=raiz.querySelector('tr[data-fila="'+tr.getAttribute('data-fila')+'"]');n=n&&n.nextElementSibling&&n.nextElementSibling.querySelector('[data-c="'+c+'"]');if(n)n.focus()}},0);
-    }
+    hojaTecla(e);
   });
   raiz.addEventListener('click',function(e){
     var t=e.target.closest('button');if(!t||!raiz.contains(t))return;
@@ -390,8 +422,383 @@ function montar(raiz,op){
       b.vistas.forEach(function(x){if(x.id===v.id)x.mes=nm});B.guardarBase(b).then(function(){pintar({sel:'[data-acc="'+a+'"]'})});
     }
   });
+  /* =====================================================================================
+     Tabla como Excel (en la vista de tabla, al editar)
+     - Tab y Mayús+Tab pasan a la celda editable de al lado (al final de la fila, a la siguiente). Enter y Mayús+Enter
+       bajan o suben; después de avanzar con Tab, Enter vuelve a la columna donde empezaste. En la última fila, si
+       ya tiene algo, Enter agrega otra.
+     - Las flechas mueven entre celdas (también por las calculadas, para ver o copiar su valor). Al llegar con el
+       teclado, el texto queda seleccionado y lo que escribes lo reemplaza. F2 (o un clic) edita: entonces ← y →
+       mueven el cursor. Inicio y Fin van al principio o al final de la fila; con Ctrl, de la tabla; Ctrl+↑ y Ctrl+↓,
+       a la primera o la última fila. Esc deshace lo escrito en la celda.
+     - Mayús+flechas, Mayús+clic o arrastrar seleccionan un rango: Ctrl+C y Ctrl+X lo copian como Excel, Supr lo
+       borra, Ctrl+D rellena hacia abajo y abajo se ven la suma, el promedio y la cuenta.
+     - Pegar celdas de Excel o de Hojas de cálculo las reparte desde la celda elegida y agrega filas si faltan; un
+       solo valor pegado en un rango lo llena. Todo se deshace con Ctrl+Z.
+     ===================================================================================== */
+  function hojaActiva(){return !!(ed&&b&&vista().tipo==='tabla')}
+  function esCelda(el){return !!(el&&el.getAttribute&&(el.getAttribute('data-c')||el.getAttribute('data-calc'))&&el.getAttribute('data-f')&&el.closest('.bd-tabla tbody')&&raiz.contains(el))}
+  function esTexto(el){return el.tagName==='INPUT'&&(el.type==='text'||el.type==='tel')}
+  function tipoCtl(el){return el.tagName==='OUTPUT'?'calc':el.tagName==='SELECT'?'sel':el.tagName==='BUTTON'?'boton':el.type==='date'?'fecha':el.type==='checkbox'?'cas':'texto'}
+  function filasT(){return $$('.bd-tabla tbody tr[data-fila]',raiz).map(function(tr){return tr.getAttribute('data-fila')})}
+  function colsT(){return visibles(vista())}
+  function idsT(){return colsT().map(function(c){return c.id})}
+  function editable(c){return !!c&&!B.CALCULADO[c.tipo]&&!B.SOLO_LEER[c.tipo]&&!(c.tipo==='relacion'&&!B.base(c.base))}
+  function ctl(fid,cid){return raiz.querySelector('.bd-tabla tbody [data-f="'+fid+'"][data-c="'+cid+'"],.bd-tabla tbody [data-f="'+fid+'"][data-calc="'+cid+'"]')}
+  function celdaTd(fid,cid){var x=ctl(fid,cid);return x&&x.closest('td')}
+  function posDe(el){return {f:el.getAttribute('data-f'),c:el.getAttribute('data-c')||el.getAttribute('data-calc')}}
+  function valorCtl(el){return el.type==='checkbox'?el.checked:'value' in el?el.value:''}
+  function ponerCtl(el,v){if(el.type==='checkbox')el.checked=!!v;else el.value=v}
+  /* Entrar a una celda con el teclado: queda seleccionada (escribir la reemplaza) */
+  function ir(q){
+    var el=q&&ctl(q.f,q.c);if(!el)return false;
+    navegando=true;el.focus({preventScroll:true});navegando=false;
+    modo='nav';
+    if(esTexto(el))try{el.setSelectionRange(0,el.value.length)}catch(x){}
+    mostrar(el);
+    return true;
+  }
+  /* La celda vecina. A los lados: con Tab, solo las editables y con salto de fila; con flechas, todas */
+  function vecina(p,df,dc,tab){
+    var fs=filasT(),cs=colsT(),i=fs.indexOf(p.f),j=idsT().indexOf(p.c);
+    if(i<0||j<0)return null;
+    if(dc){
+      do{
+        j+=dc;
+        if(j>=cs.length){if(!tab)return null;j=0;i++}
+        else if(j<0){if(!tab)return null;j=cs.length-1;i--}
+        if(i<0||i>=fs.length)return null;
+      }while(tab&&!editable(cs[j]));
+    }
+    i+=df||0;
+    if(i<0||i>=fs.length)return null;
+    return {f:fs[i],c:cs[j].id};
+  }
+  function extremo(p,donde){
+    var fs=filasT(),cs=idsT(),ce=colsT().filter(editable).map(function(c){return c.id});if(!fs.length)return null;
+    if(!ce.length)ce=cs;
+    return donde==='ini'?{f:p.f,c:ce[0]}:donde==='fin'?{f:p.f,c:ce[ce.length-1]}:donde==='arriba'?{f:fs[0],c:p.c}:
+      donde==='abajo'?{f:fs[fs.length-1],c:p.c}:donde==='primera'?{f:fs[0],c:ce[0]}:{f:fs[fs.length-1],c:ce[ce.length-1]};
+  }
+  function hojaTecla(e){
+    var el=e.target;
+    if(!hojaActiva()||!esCelda(el)||e.isComposing||e.defaultPrevented||e.altKey)return;
+    var k=e.key,mod=e.ctrlKey||e.metaKey,p=posDe(el),tipo=tipoCtl(el),editando=modo==='editar';
+    function a(q){if(ir(q)){e.preventDefault();return true}return false}
+    /* Rango con Mayús+flechas (al editar texto, Mayús+← y → seleccionan letras) */
+    if(e.shiftKey&&!mod&&/^Arrow/.test(k)&&!(editando&&(tipo==='texto'||tipo==='fecha')&&(k==='ArrowLeft'||k==='ArrowRight'))){
+      e.preventDefault();extender(p,k==='ArrowUp'?-1:k==='ArrowDown'?1:0,k==='ArrowLeft'?-1:k==='ArrowRight'?1:0);return;
+    }
+    if(k==='Tab'&&!mod){
+      if(colTab==null)colTab=p.c;
+      quitarRango();
+      /* Al final de la tabla, Tab sale de ella (el foco nunca se queda atrapado) */
+      if(!a(vecina(p,0,e.shiftKey?-1:1,true)))colTab=null;
+      return;
+    }
+    if(k==='Enter'&&!mod){
+      if(tipo==='boton')return;
+      e.preventDefault();quitarRango();
+      var col=colTab||p.c;colTab=null;
+      if(ir(vecina({f:p.f,c:col},e.shiftKey?-1:1,0)))return;
+      var fs=filasT();
+      if(!e.shiftKey&&fs[fs.length-1]===p.f){
+        var f=fila(p.f),lleno=(f&&Object.keys(f.v).some(function(x){var v=f.v[x];return v!==''&&v!=null&&v!==false}))||(esTexto(el)&&el.value.trim()!=='');
+        if(lleno){if(el.blur)el.blur();nuevaFila(null,null,editable(B.col(b,col))?col:null)}
+        else decir('Es la última fila.');
+      }
+      return;
+    }
+    if(k==='F2'){
+      e.preventDefault();modo='editar';
+      if(tipo==='texto')try{el.setSelectionRange(el.value.length,el.value.length)}catch(x){}
+      else if((tipo==='sel'||tipo==='fecha')&&el.showPicker)try{el.showPicker()}catch(x){}
+      return;
+    }
+    if(k==='Escape'){
+      if(rango){e.preventDefault();e.stopPropagation();quitarRango();decir('');return}
+      if(origen&&origen.f===p.f&&origen.c===p.c&&tipo!=='calc'&&valorCtl(el)!==origen.v){
+        e.preventDefault();e.stopPropagation();
+        ponerCtl(el,origen.v);
+        el.dispatchEvent(new Event('change',{bubbles:true}));
+        modo='nav';if(esTexto(el))try{el.setSelectionRange(0,el.value.length)}catch(x){}
+        decir('Se deshizo lo escrito en la celda.');
+      }
+      return;
+    }
+    if(k==='ArrowUp'||k==='ArrowDown'){
+      if(mod){quitarRango();colTab=null;a(extremo(p,k==='ArrowUp'?'arriba':'abajo'));return}
+      if(editando&&(tipo==='sel'||tipo==='fecha'))return;
+      quitarRango();colTab=null;
+      /* En la orilla, una lista o una fecha no cambian de valor con la flecha */
+      if(!a(vecina(p,k==='ArrowUp'?-1:1,0))&&tipo!=='texto')e.preventDefault();
+      return;
+    }
+    if(k==='ArrowLeft'||k==='ArrowRight'){
+      if(editando&&(tipo==='texto'||tipo==='fecha'))return;
+      quitarRango();colTab=null;
+      if(mod){a(extremo(p,k==='ArrowLeft'?'ini':'fin'));return}
+      if(!a(vecina(p,0,k==='ArrowLeft'?-1:1)))e.preventDefault();
+      return;
+    }
+    if((k==='Home'||k==='End')&&(mod||modo==='nav'||tipo!=='texto')){
+      if(editando&&!mod&&(tipo==='texto'||tipo==='fecha'))return;
+      quitarRango();colTab=null;
+      a(extremo(p,mod?(k==='Home'?'primera':'ultima'):(k==='Home'?'ini':'fin')));
+      return;
+    }
+    if((k==='Delete'||k==='Backspace')&&!mod){
+      if(rango&&celdasRango()){e.preventDefault();borrarRango();return}
+      if(modo!=='editar'&&(tipo==='sel'||tipo==='fecha'||tipo==='cas')){
+        e.preventDefault();
+        var vacio=tipo==='cas'?false:'';
+        if(valorCtl(el)!==vacio){ponerCtl(el,vacio);el.dispatchEvent(new Event('change',{bubbles:true}))}
+        return;
+      }
+      if(tipo==='texto')modo=modo==='editar'?'editar':'escribir';
+      return;
+    }
+    if(mod&&!e.shiftKey&&(k==='d'||k==='D')){e.preventDefault();rellenar(p);return}
+    if(k.length===1&&!mod&&tipo==='texto'&&modo==='nav'){modo='escribir';quitarRango()}
+  }
+  /* Al enfocar una celda: guarda su valor (para Esc); con el teclado entra seleccionada; con un clic, a editar */
+  raiz.addEventListener('focusin',function(e){
+    var el=e.target;
+    if(!esCelda(el)||restaurando||!hojaActiva())return;
+    origen={f:el.getAttribute('data-f'),c:el.getAttribute('data-c')||el.getAttribute('data-calc'),v:valorCtl(el)};
+    if(navegando)return;
+    /* Llegar de otro lado (un clic, Tab desde fuera de la tabla): empieza de nuevo, sin rango */
+    colTab=null;quitarRango();
+    if(porPuntero)return;
+    modo='nav';
+    if(esTexto(el))try{el.setSelectionRange(0,el.value.length)}catch(x){}
+    mostrar(el);
+  });
+  raiz.addEventListener('focusout',function(e){
+    if(restaurando||pintando)return;
+    if(!e.relatedTarget||!raiz.contains(e.relatedTarget)){colTab=null}
+  });
+
+  /* ---------- El rango ---------- */
+  function celdasRango(){
+    if(!rango)return null;
+    var fs=filasT(),cs=colsT(),ids=idsT();
+    var i1=fs.indexOf(rango.a.f),i2=fs.indexOf(rango.z.f),j1=ids.indexOf(rango.a.c),j2=ids.indexOf(rango.z.c);
+    if(i1<0||i2<0||j1<0||j2<0)return null;
+    return {filas:fs.slice(Math.min(i1,i2),Math.max(i1,i2)+1),cols:cs.slice(Math.min(j1,j2),Math.max(j1,j2)+1)};
+  }
+  function pintarRango(){
+    $$('.bd-rango',raiz).forEach(function(td){td.classList.remove('bd-rango')});
+    if(!rango)return;
+    var r=celdasRango();
+    if(!r||!hojaActiva()){rango=null;return}
+    if(r.filas.length*r.cols.length<2)return;
+    r.filas.forEach(function(f){r.cols.forEach(function(c){var td=celdaTd(f,c.id);if(td)td.classList.add('bd-rango')})});
+  }
+  function quitarRango(){if(rango){rango=null;pintarRango()}}
+  function extender(p,df,dc){
+    var fs=filasT(),ids=idsT();
+    if(!rango)rango={a:{f:p.f,c:p.c},z:{f:p.f,c:p.c}};
+    var i=Math.max(0,Math.min(fs.length-1,fs.indexOf(rango.z.f)+df)),j=Math.max(0,Math.min(ids.length-1,ids.indexOf(rango.z.c)+dc));
+    rango.z={f:fs[i],c:ids[j]};colTab=null;
+    pintarRango();resumirRango();
+    var td=celdaTd(rango.z.f,rango.z.c);if(td)mostrar(td);
+  }
+  function esDinero(c){return c.tipo==='moneda'||c.tipo==='saldo'||!!c.moneda}
+  /* Como la barra de Excel: cuántas celdas, y la suma, el promedio y la cuenta */
+  function resumirRango(){
+    var r=celdasRango();if(!r)return;
+    if(r.filas.length*r.cols.length<2){decir('');return}
+    var n=0,cuenta=0,suma=0,dinero=true;
+    r.filas.forEach(function(fid){var f=fila(fid);if(!f)return;r.cols.forEach(function(c){
+      var v=B.valor(b,f,c),t=B.texto(b,f,c);
+      if(t!==''&&t!=null&&v!==false)cuenta++;
+      if(typeof v==='number'&&isFinite(v)&&B.esNumerica(b,c)){n++;suma+=v;if(!esDinero(c))dinero=false}
+    })});
+    var fmt=function(x){return dinero?B.dinero(x):B.numero(Math.round(x*100)/100)};
+    decir(r.filas.length+' × '+r.cols.length+' celdas. '+(n?'Suma: '+fmt(suma)+' · Promedio: '+fmt(suma/n)+' · ':'')+'Cuenta: '+cuenta+'.');
+  }
+  raiz.addEventListener('mousedown',function(e){
+    if(!hojaActiva()||e.button!==0)return;
+    var td=e.target.closest&&e.target.closest('.bd-tabla tbody td');if(!td||!raiz.contains(td))return;
+    var x=td.querySelector('[data-f]');if(!x||!(x.getAttribute('data-c')||x.getAttribute('data-calc'))){arrastre=null;return}
+    var p=posDe(x),act=document.activeElement;
+    if(e.shiftKey&&esCelda(act)){
+      e.preventDefault();
+      rango={a:rango?rango.a:posDe(act),z:p};pintarRango();resumirRango();return;
+    }
+    quitarRango();colTab=null;arrastre=p;
+    modo='editar';porPuntero=true;setTimeout(function(){porPuntero=false},0);
+  });
+  /* Arrastrar con el botón apretado selecciona un rango */
+  raiz.addEventListener('mouseover',function(e){
+    if(!arrastre)return;
+    if(!(e.buttons&1)){arrastre=null;return}
+    var td=e.target.closest&&e.target.closest('.bd-tabla tbody td');if(!td)return;
+    var x=td.querySelector('[data-f]');if(!x||!(x.getAttribute('data-c')||x.getAttribute('data-calc')))return;
+    var p=posDe(x);
+    if(!rango&&p.f===arrastre.f&&p.c===arrastre.c)return;
+    rango={a:arrastre,z:p};pintarRango();resumirRango();
+  });
+
+  /* ---------- Copiar, cortar y pegar (con Excel) ---------- */
+  function tsv(t){t=String(t==null?'':t);return /[\t\n\r"]/.test(t)?'"'+t.replace(/"/g,'""')+'"':t}
+  function textoRango(r){
+    return r.filas.map(function(fid){var f=fila(fid);return r.cols.map(function(c){return tsv(f?B.texto(b,f,c):'')}).join('\t')}).join('\r\n');
+  }
+  function alCopiar(e,cortar){
+    var el=document.activeElement;
+    if(!hojaActiva()||!esCelda(el)||!e.clipboardData)return;
+    var r=celdasRango(),t=null;
+    if(r&&r.filas.length*r.cols.length>1)t=textoRango(r);
+    else if(!esTexto(el))t=B.texto(b,fila(posDe(el).f),B.col(b,posDe(el).c));
+    else if(el.selectionStart===el.selectionEnd)t=el.value;
+    if(t==null)return;   /* texto seleccionado dentro de la celda: lo copia el navegador */
+    e.preventDefault();e.clipboardData.setData('text/plain',t);
+    if(r&&r.filas.length*r.cols.length>1){if(cortar)borrarRango();else decir('Se copiaron '+r.filas.length*r.cols.length+' celdas. Pégalas aquí o en Excel.')}
+    else if(cortar&&tipoCtl(el)!=='calc'){var vacio=el.type==='checkbox'?false:'';ponerCtl(el,vacio);el.dispatchEvent(new Event('change',{bubbles:true}))}
+  }
+  raiz.addEventListener('copy',function(e){alCopiar(e,false)});
+  raiz.addEventListener('cut',function(e){alCopiar(e,true)});
+  /* Lee lo que se copió de Excel: columnas con tabulador, filas con salto de línea, comillas para lo que los trae */
+  function leerTSV(txt){
+    txt=String(txt).replace(/\r\n?/g,'\n');
+    if(txt.slice(-1)==='\n')txt=txt.slice(0,-1);
+    var filas=[],f=[],c='',dentro=false;
+    for(var i=0;i<txt.length;i++){
+      var ch=txt.charAt(i);
+      if(dentro){if(ch==='"'){if(txt.charAt(i+1)==='"'){c+='"';i++}else dentro=false}else c+=ch}
+      else if(ch==='"'&&c==='')dentro=true;
+      else if(ch==='\t'){f.push(c);c=''}
+      else if(ch==='\n'){f.push(c);filas.push(f);f=[];c=''}
+      else c+=ch;
+    }
+    f.push(c);filas.push(f);
+    return filas;
+  }
+  /* El valor de un texto pegado para una columna (undefined: no es de ese tipo y no se pega) */
+  function valorPegado(c,t){
+    t=String(t==null?'':t).trim();
+    if(t==='')return '';
+    if(c.tipo==='relacion'){
+      var tb=B.base(c.base);if(!tb)return undefined;
+      var s=B.sinAcentos(t),x=B.filas(tb.id).filter(function(r){return B.sinAcentos(B.titulo(tb,r)||'')===s})[0];
+      return x?x.id:undefined;
+    }
+    var v=B.capturar(c,t);
+    if((c.tipo==='numero'||c.tipo==='moneda')&&typeof v!=='number')return undefined;
+    if(c.tipo==='fecha'&&!v)return undefined;
+    return v;
+  }
+  function vacioV(v){return v===''||v==null||(Array.isArray(v)&&!v.length)}
+  /* Lo que se escribió y aún no se guarda (se guarda solo en un momento) se guarda ya, antes de cambiar varias celdas */
+  function sinPendientes(){
+    var l=[];
+    Object.keys(esperaTexto).forEach(function(k){
+      clearTimeout(esperaTexto[k]);delete esperaTexto[k];
+      var pz=k.split('|'),el=ctl(pz[0],pz[1]),f=fila(pz[0]),c=B.col(b,pz[1]);
+      if(el&&f&&c&&esTexto(el))l.push(ponerValor(f,c,B.capturar(c,el.value),false));
+    });
+    return Promise.all(l);
+  }
+  /* Guarda varias filas de una vez, con un solo paso de deshacer */
+  function guardarVarias(antes,despues,que,listo){
+    if(!despues.length)return Promise.resolve(false);
+    registrar({tipo:'filas',antes:antes,despues:despues.map(B.clonar),que:que});
+    return B.guardarFilas(despues).then(function(){if(listo)listo();pintar(marca());return true});
+  }
+  function pegarEn(p,m){
+    var fs=filasT(),cs=colsT(),i0=fs.indexOf(p.f),j0=idsT().indexOf(p.c);
+    if(i0<0||j0<0)return;
+    sinPendientes().then(function(){
+      var antes=[],despues=[],nuevas=0,celdas=0,omitidas=0,ultima=null,ancho=0;
+      m.forEach(function(linea,di){
+        var fid=fs[i0+di],f=fid?fila(fid):null,nf=f?B.clonar(f):B.nuevaFila(b.id,{}),toco=false;
+        linea.forEach(function(t,dj){
+          var c=cs[j0+dj];if(!c)return;
+          ancho=Math.max(ancho,dj+1);
+          if(!editable(c)){if(String(t).trim()!=='')omitidas++;return}
+          var v=valorPegado(c,t);
+          if(v===undefined){omitidas++;return}
+          if(vacioV(v))delete nf.v[c.id];else nf.v[c.id]=v;
+          celdas++;toco=true;
+        });
+        if(f){antes.push(B.clonar(f));despues.push(nf);ultima=nf.id}
+        else if(toco){despues.push(nf);nuevas++;ultima=nf.id}
+      });
+      guardarVarias(antes,despues,'lo pegado',function(){
+        var z=Math.min(cs.length-1,j0+Math.max(ancho,1)-1);
+        rango=ultima?{a:{f:fs[i0],c:cs[j0].id},z:{f:ultima,c:cs[z].id}}:null;
+      }).then(function(){
+        decir('Se pegaron '+celdas+(celdas===1?' celda':' celdas')+(nuevas?' y se agregaron '+nuevas+(nuevas===1?' fila':' filas'):'')+'.'+
+          (omitidas?' '+omitidas+(omitidas===1?' no se pegó':' no se pegaron')+' (columnas calculadas o datos que no son del tipo de la columna).':''));
+      });
+    });
+  }
+  /* Un solo valor en un rango: llena todas sus celdas editables */
+  function llenarRango(r,t){
+    sinPendientes().then(function(){
+      var antes=[],despues=[],n=0;
+      r.filas.forEach(function(fid){var f=fila(fid);if(!f)return;var nf=B.clonar(f),toco=false;
+        r.cols.filter(editable).forEach(function(c){var v=valorPegado(c,t);if(v===undefined)return;if(vacioV(v))delete nf.v[c.id];else nf.v[c.id]=v;toco=true;n++});
+        if(toco){antes.push(B.clonar(f));despues.push(nf)}});
+      guardarVarias(antes,despues,'lo pegado').then(function(si){decir(si?'Se llenaron '+n+' celdas.':'Ese valor no va en las columnas elegidas.')});
+    });
+  }
+  raiz.addEventListener('paste',function(e){
+    var el=document.activeElement;
+    if(!hojaActiva()||!esCelda(el)||!e.clipboardData)return;
+    var txt=e.clipboardData.getData('text/plain');if(txt==null||txt==='')return;
+    var m=leerTSV(txt),uno=m.length===1&&m[0].length===1,r=celdasRango(),varias=r&&r.filas.length*r.cols.length>1;
+    if(uno&&!varias){
+      if(tipoCtl(el)==='calc'){e.preventDefault();decir('Esa columna se calcula sola: no se puede pegar en ella.');return}
+      if(esTexto(el)){
+        /* Excel agrega un salto de línea al final de lo copiado: se pega sin él */
+        if(txt!==m[0][0]){e.preventDefault();try{el.setRangeText(m[0][0],el.selectionStart,el.selectionEnd,'end')}catch(x){el.value=m[0][0]}el.dispatchEvent(new Event('input',{bubbles:true}))}
+        if(modo==='nav')modo='escribir';
+        return;
+      }
+      e.preventDefault();pegarEn(posDe(el),m);return;
+    }
+    e.preventDefault();
+    if(uno&&varias){llenarRango(r,m[0][0]);return}
+    pegarEn(varias?{f:r.filas[0],c:r.cols[0].id}:posDe(el),m);
+  });
+  function borrarRango(){
+    var r=celdasRango();if(!r)return;
+    sinPendientes().then(function(){
+      var cols=r.cols.filter(editable),antes=[],despues=[],n=0;
+      r.filas.forEach(function(fid){var f=fila(fid);if(!f)return;var nf=B.clonar(f),toco=false;
+        cols.forEach(function(c){if(c.id in nf.v){delete nf.v[c.id];toco=true;n++}});
+        if(toco){antes.push(B.clonar(f));despues.push(nf)}});
+      if(!despues.length){decir('No hay nada que borrar en la selección.');return}
+      guardarVarias(antes,despues,'lo borrado').then(function(){decir('Se borraron '+n+(n===1?' celda':' celdas')+'. Ctrl+Z lo regresa.')});
+    });
+  }
+  /* Ctrl+D: con un rango, la primera fila llena las de abajo; en una celda, copia la de arriba */
+  function rellenar(p){
+    sinPendientes().then(function(){
+      var r=celdasRango(),antes=[],despues=[];
+      function copiar(de,a,cols){
+        var nf=B.clonar(a),toco=false;
+        cols.forEach(function(c){var v=de.v[c.id];if(JSON.stringify(v)===JSON.stringify(nf.v[c.id]))return;if(v===undefined)delete nf.v[c.id];else nf.v[c.id]=JSON.parse(JSON.stringify(v));toco=true});
+        if(toco){antes.push(B.clonar(a));despues.push(nf)}
+      }
+      if(r&&r.filas.length>1){
+        var top=fila(r.filas[0]),cols=r.cols.filter(editable);
+        if(top)r.filas.slice(1).forEach(function(fid){var f=fila(fid);if(f)copiar(top,f,cols)});
+      }else{
+        var fs=filasT(),i=fs.indexOf(p.f),c=B.col(b,p.c);
+        if(i<1||!editable(c)){decir(i<1?'Ctrl+D copia la celda de arriba, y esta es la primera fila.':'Esa columna se calcula sola.');return}
+        var arriba=fila(fs[i-1]),f=fila(p.f);if(arriba&&f)copiar(arriba,f,[c]);
+      }
+      if(!despues.length){decir('Nada que rellenar: ya es igual.');return}
+      guardarVarias(antes,despues,'el relleno hacia abajo').then(function(){decir('Se rellenó hacia abajo.')});
+    });
+  }
+
   /* Una fila nueva: con el valor del filtro o del grupo, para que se vea donde la creaste */
-  function nuevaFila(colId,valorGrupo){
+  function nuevaFila(colId,valorGrupo,focoCol){
     var v=vista(),val={},gc=colId&&B.col(b,colId);
     if(gc&&valorGrupo)val[gc.id]=B.capturar(gc,valorGrupo);
     var fc=v.f&&B.col(b,v.f.col);
@@ -401,7 +808,8 @@ function montar(raiz,op){
     registrar({tipo:'filas',antes:[],despues:[B.clonar(f)],que:'la fila nueva'});
     B.guardarFila(f).then(function(){
       busca='';
-      pintar({sel:'[data-c="'+b.columnas[0].id+'"][data-f="'+f.id+'"]'});
+      modo='nav';
+      pintar({sel:'[data-c="'+(focoCol||b.columnas[0].id)+'"][data-f="'+f.id+'"]',ini:0,fin:99999});
       if(v.tipo!=='tabla')ficha(f.id,null,true);
       decir('Fila nueva.');
     });
