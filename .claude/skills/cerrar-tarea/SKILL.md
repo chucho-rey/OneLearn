@@ -39,7 +39,7 @@ node todas.js                 # en una máquina propia (npm install y npx playwr
 NODE_PATH=/opt/node-tools/node_modules node todas.js   # en el contenedor de Claude Code
 ```
 
-Tarda unos 8 minutos. Tiene que terminar en «Las N pruebas pasan». Si una prueba que no tocaste falla, revisa si tu
+Tarda unos 10 minutos. Tiene que terminar en «Las N pruebas pasan». Si una prueba que no tocaste falla, revisa si tu
 cambio la afectó (por ejemplo, un texto o un orden que cambió). Nunca la borres ni la desactives. Anota cuántos archivos
 y comprobaciones pasaron (suma de «comprobaciones bien»).
 

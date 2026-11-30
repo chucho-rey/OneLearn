@@ -1,16 +1,17 @@
 # Estructura y funciones
 
-OneBook es un sitio estático: no necesita servidor propio ni dependencias para funcionar. La única pieza compilada es el
-editor (Tiptap), y el resultado ya está guardado en `assets/vendor/`.
+OneBook es un sitio sin compilación que siempre corre con su servidor (`servidor/servidor.js`, Node sin paquetes): el
+servidor guarda los datos, las cuentas y los permisos; cada dispositivo guarda una copia de lo que puede ver. La única
+pieza compilada es el editor (Tiptap), y el resultado ya está guardado en `assets/vendor/`.
 
 ## Archivos
 
 ```
 index.html            Solo lleva al Inicio
 app.html              Pestañas dentro de la app (cada pestaña es una página en un iframe); la app instalada abre aquí
-entrar.html           «Crea tu empresa»: empresa, departamentos y páginas para empezar; ?editar cambia los módulos;
-                      también restaura un respaldo
-empresa.html          «Tu empresa»: personas (rol, departamentos, PIN), departamentos y salas (tuempresa.js)
+entrar.html           «Iniciar sesión» o, si el servidor no tiene empresa, «Crea tu empresa» (empresa, departamentos,
+                      páginas para empezar y tu cuenta); sin servidor, lo explica; ?editar cambia los módulos
+empresa.html          «Tu empresa»: personas (rol, departamentos y cuenta), departamentos y salas (tuempresa.js)
 sala.html             Una sala (?id=sa-… o ?id=privado; ?nueva crea una): portada, quién entra, páginas, herramientas
 inicio.html           Inicio: avisos; en la computadora, «Crear nuevo» y «Usar una plantilla»; «Tus páginas» (explorador;
                       en el celular, carpetas); tableros «De tu empresa» y «Lo tuyo», «Prepara tu negocio» y páginas
@@ -24,12 +25,14 @@ assets/css/           base.css (identidad, tokens, barra lateral y su árbol, p�
                       bases.css, empresa.css, tablero.css, explorador.css, archivos.css, permisos.css,
                       versiones.css, entrar.css, pestanas.css, ayuda.css, imprimir.css
 assets/js/ajustes.js  Ajustes de lectura (tema, contraste, tamaño, fuente, espacios, ancho, barra) en el head
-assets/js/perfil.js   Perfil del espacio y sus módulos (negocio, rh); en el head, después de ajustes.js
+assets/js/sesion.js   La sesión de este dispositivo (AT.sesion): sin ella, a entrar.html; entrar, cerrar sesión, cuentas;
+                      en el head, después de ajustes.js
+assets/js/perfil.js   Perfil del espacio y sus módulos (negocio, rh); en el head, después de sesion.js
 assets/js/base.js     Utilidades (AT.$, AT.esc, AT.ico…), íconos, la página actual y folios
 assets/js/datos.js    IndexedDB: páginas, plantillas, papelera, bases y filas, historial, quién eres, permisos,
                       presencia; respaldo, importación (también de Bases unificadas) y borrarTodo
-assets/js/empresa.js  La empresa: personas, departamentos, salas, tableros, PIN, respaldo (AT.empresa)
-assets/js/persona.js  «¿Quién usa OneBook?» (cambiar de persona, con PIN)
+assets/js/empresa.js  La empresa: personas, departamentos, salas, tableros, respaldo (AT.empresa)
+assets/js/persona.js  «Tu cuenta»: cambiar tu contraseña y cerrar sesión
 assets/js/barra.js    Barra lateral («Tus páginas» como explorador, AT.ubicaciones), barra superior y menú en celular
 assets/js/explorador.js  «Tus páginas» del Inicio: columnas, ordenar, buscar, selección, menú y teclado
 assets/js/archivos.js El Inicio en el celular: carpetas, lista, ruta, «+» y navegación inferior (archivos.css)
@@ -45,7 +48,7 @@ assets/js/pagos.js, negocio.js, caja.js, fiado.js, gastos.js, venta.js, precio.j
                       Plan de pagos y bloques de la tienda
 assets/js/bases.js, basedatos.js  Motor y bloque de las bases de datos (la tabla se llena como en Excel)
 assets/js/inventario.js, factura.js, reporte.js, indicadores.js  Inventario, factura XML, reportes, indicadores
-assets/js/sincro.js   Sincronización con el servidor de la oficina: conectar, subir, bajar, presencia y el estado
+assets/js/sincro.js   Sincronización con el servidor: subir, bajar (con lo que cada quien puede ver), presencia y el estado
 assets/js/nomina.js, rh.js, equipo.js  Recursos humanos: motor 2026, calculadoras y tu equipo
 assets/js/versiones.js  Ventana «Historial de versiones» (el motor está en datos.js)
 assets/js/exportar.js, imprimir.js, exportar-docx.js  Imprimir o exportar: PDF (Paged.js) y Word (docx)
@@ -60,14 +63,15 @@ assets/icons/         Ícono de OneBook (SVG y PNG de 32, 180, 192 y 512 px, y m
 assets/vendor/        tiptap.min.js, paged.min.js y docx.min.js (MIT; no se editan a mano)
 herramientas/         tiptap/ y exportar/ (cómo se compilan los vendor) y ayuda/generar.py (escribe ayuda.html)
 pruebas/              Pruebas automáticas con Playwright (ver docs/pruebas.md)
-servidor/             Servidor de la oficina (servidor.js), scripts para Windows y, sin subir a git, datos/ y certificado/
+servidor/             El servidor de la empresa (servidor.js: sitio, API, cuentas y sesiones; permisos.js: qué ve y qué
+                      cambia cada quien), scripts para Windows y, sin subir a git, datos/ y certificado/
 docs/                 Esta documentación y el estado del trabajo (ESTADO.md)
 .claude/skills/       Procedimientos para agentes (correr el sitio, retomar, cerrar una tarea, revisar una rama)
 ```
 
 ## Orden de los scripts
 
-Los scripts son clásicos y comparten `window.AT`. Orden: `ajustes.js` y `perfil.js` (en el head), `base.js`, `datos.js`,
+Los scripts son clásicos y comparten `window.AT`. Orden: `ajustes.js`, `sesion.js` y `perfil.js` (en el head), `base.js`, `datos.js`,
 `sincro.js` (en las páginas de la app; no en `imprimir.html`), `empresa.js`, `barra.js`, `persona.js`, `lectura.js`, `app.js`, `respaldo.js`, `crear.js`, `buscar.js` y después los de
 cada página (`entrar.html` e `imprimir.html` cargan `empresa.js` sin la barra).
 
@@ -101,22 +105,25 @@ datos, reportes, recursos humanos). El texto admite negrita, cursiva, subrayado,
 subíndice y superíndice, y el enlace a otra página («@», nodo `cita`). El dibujo nunca interpreta el texto como HTML y
 descarta enlaces `javascript:`.
 
-## Empresa, personas y departamentos (E2)
+## Empresa, personas, departamentos y cuentas (E2 y T-12)
 
-- **Empresa**: una por espacio, en `localStorage` (`aprende-tecnologia:empresa`, entra en el respaldo). «Crea tu empresa»
-  la crea con quien usa el navegador como propietario. Un espacio sin empresa recibe una automática (`auto`).
+- **Empresa**: una por servidor (`aprende-tecnologia:empresa` en cada dispositivo, copia de la del servidor; entra en el
+  respaldo). «Crea tu empresa» la crea en el servidor con la cuenta de quien la crea, que queda como propietario.
 - **Personas**: roles de la empresa propietario (uno; puede pasar la empresa), administrador y miembro. En cada
-  departamento: responsable, miembro y consulta. El PIN (4 a 8 números) se guarda como huella (cyrb53 con el id).
-- **Quién eres**: `AT.datos.yo`. «Cambiar de persona» pide el PIN si hay uno, guarda lo pendiente y recarga como la persona
-  nueva (otras pestañas también).
-- **«Tu empresa»**: quien administra agrega, cambia y quita personas y departamentos; el responsable de un departamento
-  cambia su nombre, color y gente; un miembro cambia solo sus datos. El modelo revisa los mismos permisos.
+  departamento: responsable, miembro y consulta.
+- **Cuentas**: usuario y contraseña de cada persona, solo en el servidor (`servidor/datos/cuentas.json`, con scrypt).
+  Quien administra las crea, les pone una contraseña nueva y las desactiva o activa en «Tu empresa»; cada quien cambia la
+  suya en «Tu cuenta». La sesión es una cookie de 30 días; cerrar sesión borra los datos del dispositivo.
+- **Quién eres**: `AT.datos.yo`, la persona de la cuenta con la que entraste (`aprende-tecnologia:sesion`). Entrar con
+  otra cuenta en el mismo dispositivo borra antes lo de la anterior.
+- **«Tu empresa»**: quien administra agrega, cambia y quita personas (con su cuenta) y departamentos; el responsable de un
+  departamento cambia su nombre, color y gente; un miembro cambia solo sus datos. El modelo y el servidor revisan los
+  mismos permisos.
 - **Recursos humanos**: la base Empleados tiene la columna Departamento (`em-depto`, `origen:'departamentos'`); renombrar
-  un departamento cambia sus filas.
+  un departamento cambia sus filas (lo hace el servidor).
 - **Respaldo**: la misma empresa se junta persona por persona y departamento por departamento (gana el cambio más
   reciente; lo quitado no revive); la de otra empresa no se junta.
-- **No es seguridad todavía**: sin servidor, quien tiene el navegador tiene los datos. Con la nube (F9), las cuentas y los
-  permisos por fila harán cumplir este modelo.
+- **Es seguridad de verdad**: el servidor solo manda a cada quien lo que puede ver y rechaza lo que no puede cambiar.
 
 ## Salas (E3)
 
@@ -174,25 +181,27 @@ equipo» no cuentan como páginas (están en el tablero).
 
 ## Tus datos
 
-- Todo se guarda solo en el navegador; la sincronización llegará con las cuentas (F9).
+- Todo se guarda en el servidor de la empresa; cada dispositivo guarda una copia de lo que su persona puede ver (para
+  trabajar sin conexión) y la sincroniza (`sincro.js`).
 - IndexedDB (base `onelearn`, versión 6): páginas, plantillas (en el respaldo), papelera (30 días; no va en el
   respaldo), bases y filas, historial de versiones de las páginas e historial de las filas (90 días y los últimos 50
   cambios de cada fila; no va en el respaldo).
 - **Historial de las filas**: en la ficha de cada fila (quién, cuándo, valor de antes y «Volver a…») y en «⋯ › Actividad»
   de cada base (filtro por persona y «Recuperar fila»). Sin IndexedDB se usa `localStorage`.
-- Ajustes, perfil, empresa, folios y quién eres van en `localStorage`.
-- «Tus datos» muestra cuánto hay guardado y el espacio, si el navegador protege los datos, y permite descargar e importar
-  un respaldo en JSON (importar combina: entra lo que no existe y lo más reciente; nunca borra). «Empezar de cero ›
-  Eliminar todos los datos» (con confirmación y la opción de descargar antes un respaldo) borra todo del navegador y abre
-  «Crea tu empresa».
+- Ajustes, perfil, empresa, folios, quién eres, la sesión y el estado de la sincronización van en `localStorage`.
+- «Tus datos» muestra con qué cuenta entraste y cómo va la sincronización, cuánto hay guardado y el espacio, si el
+  navegador protege los datos, y permite descargar un respaldo en JSON (quien administra también importarlo: combina,
+  entra lo que no existe y lo más reciente; nunca borra). «Borrar este dispositivo» (con confirmación) borra la copia
+  de este dispositivo y cierra la sesión; en el servidor no se borra nada.
 
-## Servidor de la oficina
+## El servidor
 
-Una oficina puede correr `servidor/servidor.js` en un equipo siempre prendido (guía: `docs/servidor-local.md`). Cada
-dispositivo abre OneBook desde ahí, se conecta una vez con la clave de la oficina y se sincroniza: lo que cambia uno les
-llega a los demás en segundos, sin conexión se sigue trabajando y se sube al volver, una página que otro edita se abre
-para leer y se actualiza sola, y «Trabajando ahora» muestra a los demás dispositivos. Los datos del servidor se guardan en
-archivos con respaldo diario.
+Cada empresa corre `servidor/servidor.js` en un equipo siempre prendido o en la nube (guía: `docs/servidor-local.md`).
+Cada dispositivo abre OneBook desde ahí, inicia sesión y se sincroniza: lo que cambia uno les llega a los demás en
+segundos (a cada quien, solo lo que puede ver), sin conexión se sigue trabajando y se sube al volver, una página que otro
+edita se abre para leer y se actualiza sola, y «Trabajando ahora» muestra a los demás dispositivos. Los datos del
+servidor se guardan en archivos con respaldo diario. Sin el servidor (por ejemplo, en GitHub Pages), `entrar.html`
+explica que hace falta.
 
 ## App instalable y sin conexión
 

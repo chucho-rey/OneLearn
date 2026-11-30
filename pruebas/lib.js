@@ -45,11 +45,12 @@ function nuevoServidor(){
   return lanzar(s);
 }
 /* Detiene el servidor de una página y lo vuelve a arrancar con la misma carpeta de datos (la dirección de la prueba
-   no cambia) */
-async function reiniciar(p){
+   no cambia). entre(s): lo que se hace mientras está detenido */
+async function reiniciar(p,entre){
   const s=p.servidorPrueba||p;
   await new Promise(function(ok){s.proc.once('exit',function(){ok()});s.proc.kill()});
   s.vivo=false;
+  if(entre)await entre(s);
   return lanzar(s);
 }
 async function detenerServidores(){

@@ -6,9 +6,12 @@ código. Lo demás está en `docs/` (ver «Dónde está cada cosa»).
 ## El proyecto en una línea
 
 **OneBook** (antes OneLearn): espacio de trabajo de bloques y plantillas para **empresas mexicanas de 5 a 100 personas**
-(ventas, cobros, inventario, gastos, caja chica, recursos humanos, salas por departamento e Inicio armable). Sitio estático en español (es-MX): **todo se guarda en el navegador** (IndexedDB y localStorage). Se publica
-con GitHub Pages desde `main` en <https://chucho-rey.github.io/OneLearn/>. Opcionalmente, una oficina corre su propio
-servidor local (`servidor/`, Node sin dependencias) y sus dispositivos se sincronizan con él (`docs/servidor-local.md`).
+(ventas, cobros, inventario, gastos, caja chica, recursos humanos, salas por departamento e Inicio armable), en español
+(es-MX). **Siempre corre con su servidor** (`servidor/servidor.js`, Node sin dependencias; en la oficina o en la nube):
+ahí viven los datos, las cuentas (usuario y contraseña de cada persona) y los permisos, que el servidor hace cumplir.
+Cada dispositivo guarda una copia de lo que su persona puede ver (IndexedDB y localStorage) y se sincroniza
+(`docs/servidor-local.md`). GitHub Pages publica `main` en <https://chucho-rey.github.io/OneLearn/>, pero ahí solo se
+explica que hace falta el servidor.
 
 ## Antes de empezar (siempre)
 
@@ -20,10 +23,10 @@ servidor local (`servidor/`, Node sin dependencias) y sus dispositivos se sincro
 ## Reglas indispensables
 
 - **Todo en español**: interfaz, comentarios del código, mensajes de commit y documentación.
-- **Local primero**, solo pesos mexicanos (MXN), una empresa por espacio. Lo académico de OneLearn salió por completo: no
+- Solo pesos mexicanos (MXN), una empresa por servidor. Lo académico de OneLearn salió por completo: no
   lo vuelvas a agregar.
-- **Scripts clásicos** con un espacio global `window.AT`, **sin módulos ES ni bundler ni framework** (debe funcionar con
-  `file://`). El orden de los `<script>` de cada página importa.
+- **Scripts clásicos** con un espacio global `window.AT`, **sin módulos ES ni bundler ni framework**. El orden de los
+  `<script>` de cada página importa (`sesion.js` va en el `<head>` de todas, antes de `perfil.js`).
 - **No cambies las claves internas** aunque tengan el nombre viejo: prefijo `aprende-tecnologia:` en localStorage, base
   IndexedDB `onelearn`, cachés `onelearn-`. Cambiarlas borraría los datos de quien ya usa la app.
 - **Nada se pierde:** el editor envuelve todo nodo que no conoce en `legado`/`legadoLinea` y lo devuelve idéntico al guardar.
@@ -40,18 +43,22 @@ servidor local (`servidor/`, Node sin dependencias) y sus dispositivos se sincro
 - **Privacidad:** nada de datos reales de personas o empresas en el repositorio (es público). Ejemplos inventados.
 - **No edites a mano** `assets/vendor/*.min.js` ni `ayuda.html`.
 - **Sincronización:** todo lo que se guarda pasa por `AT.datos` (o por las claves compartidas de localStorage: empresa,
-  perfil y folios) para que el servidor de la oficina lo reciba. No escribas IndexedDB por otro camino.
+  perfil y folios) para que el servidor lo reciba. No escribas IndexedDB por otro camino.
+- **Permisos en dos lados:** lo que el navegador no deja hacer (`empresa.js`, `datos.js`), el servidor tampoco lo acepta
+  (`servidor/permisos.js`). Si cambias una regla de permisos, cámbiala en los dos y en `pruebas/51-cuentas.js`.
+- **Cuentas:** nunca guardes contraseñas en el navegador ni las mandes fuera del servidor; las cuentas viven solo en
+  `servidor/datos/cuentas.json` (con su huella).
 
 ## Comandos
 
 ```bash
-# Ver el sitio (no hay compilación)
-python3 -m http.server 8123 --bind 127.0.0.1      # y abre http://127.0.0.1:8123/
+# Ver el sitio (no hay compilación; la primera vez, «Crea tu empresa»)
+node servidor/servidor.js --http --puerto 8123 --datos /tmp/onebook-datos   # y abre http://127.0.0.1:8123/
 
 # Pruebas (Playwright, carpeta pruebas/)
 cd pruebas
 npm install && npx playwright install chromium     # la primera vez, en una máquina propia
-npm test                                           # todas: ~37 archivos, unos 9 minutos
+npm test                                           # todas: 38 archivos, unos 10 minutos (cada página con su servidor)
 node todas.js 22 46                                # solo 22-*.js y 46-*.js
 DETALLE=1 node todas.js 46                         # muestra cada comprobación
 

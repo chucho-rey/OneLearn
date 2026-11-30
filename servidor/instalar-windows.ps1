@@ -1,4 +1,4 @@
-# OneBook: deja el servidor de la oficina corriendo solo en un PC con Windows 10 u 11.
+# OneBook: deja el servidor de la empresa corriendo solo en un PC con Windows 10 u 11.
 # - Crea la tarea programada «OneBook servidor», que arranca al prender el PC (aunque nadie inicie sesión) y se
 #   vuelve a levantar si se cae.
 # - Abre el puerto en el Firewall de Windows solo para redes privadas o de dominio (la red de la oficina).
@@ -31,10 +31,9 @@ if (-not (Get-NetFirewallRule -DisplayName 'OneBook servidor' -ErrorAction Silen
 
 Start-ScheduledTask -TaskName 'OneBook servidor'
 Start-Sleep -Seconds 3
-$estado = Join-Path $PSScriptRoot 'datos\estado.json'
 Write-Host ''
 Write-Host 'Listo: OneBook queda corriendo y arranca solo al prender este PC.'
-if (Test-Path $estado) { Write-Host ('Clave de la oficina: ' + ((Get-Content $estado -Raw | ConvertFrom-Json).clave)) }
+Write-Host 'La primera vez, ábrelo en el navegador y crea tu empresa (con tu usuario y tu contraseña).'
 $ips = Get-NetIPAddress -AddressFamily IPv4 | Where-Object { $_.IPAddress -notlike '127.*' -and $_.IPAddress -notlike '169.254.*' } | Select-Object -ExpandProperty IPAddress
 foreach ($ip in $ips) { Write-Host ("Ábrelo en los demás dispositivos: https://{0}:{1}/" -f $ip, $Puerto) }
 Write-Host 'Si la red de la oficina aparece como «Pública» en Windows, cámbiala a «Privada» para que el firewall deje entrar.'

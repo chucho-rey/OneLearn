@@ -9,32 +9,23 @@ Cada tarea tiene un número (`T-NN`) para pedirla por nombre: «Haz la T-03».
 
 ## En curso
 
-- T-12 · Cuentas con usuario y contraseña; OneBook siempre con su servidor — IA: Claude · rama: ia/claude/cuentas · desde: 2026-11-30
+_(nada)_
 
 Formato para tomar una: `- T-NN · Nombre — IA: <herramienta> · rama: ia/<herramienta>/<tarea> · desde: AAAA-MM-DD`
 
 ## Siguiente (en orden)
 
-### T-12 · Cuentas con usuario y contraseña; OneBook siempre con su servidor — prioridad máxima, L
-Decidido por el usuario el 30 de noviembre de 2026: OneBook funciona **siempre con su servidor** (`servidor/servidor.js`,
-en la oficina o en la nube, por ejemplo Seenode); ya no hay versión sin servidor ni bienvenida. Al abrir OneBook: «Crear
-tu empresa» la primera vez (empresa y cuenta del administrador) y después «Iniciar sesión» con **usuario y contraseña**.
-El administrador crea las cuentas de sus colaboradores (usuario y contraseña que él pone y puede cambiar), sus
-departamentos y su rol; las desactiva. **El servidor revisa las contraseñas (hash scrypt) y los permisos**: cada quien
-recibe solo lo que puede ver (salas por departamento, Privado, lista de cada página) y solo puede escribir lo que puede
-editar. Sesión con cookie HttpOnly; cerrar sesión borra la copia del dispositivo. Reemplaza la clave de la oficina,
-«Cambiar de persona» y el PIN. Puerto y carpeta de datos por variables de entorno (para Seenode).
-Listo cuando: dos personas en dos dispositivos inician sesión, cada una ve solo lo suyo, el administrador crea y
-cambia cuentas, y la suite completa corre contra el servidor.
-
-### T-08 · Prueba real del servidor de la oficina — prioridad alta (la hace el usuario; las IA corrigen)
-Primero la Mac mini de servidor con el Nothing Phone 2; después el PC de la oficina (Windows) con varias personas. Guía:
-`docs/servidor-local.md`. Cada fallo que aparezca va a «Encontrado» con cómo reproducirlo. Ojo: los scripts de Windows
-(`servidor/instalar-windows.ps1`) no se han probado en un Windows real.
+### T-08 · Prueba real del servidor con cuentas — prioridad alta (la hace el usuario; las IA corrigen)
+Primero la Mac mini de servidor con el Nothing Phone 2: crear la empresa, crear cuentas para dos o tres colaboradores de
+distintos departamentos y entrar con cada una (cada quien debe ver solo lo suyo). Después el PC de la oficina (Windows)
+con varias personas, o la nube (Seenode u otra; el usuario decide). Guía: `docs/servidor-local.md`. Cada fallo que
+aparezca va a «Encontrado» con cómo reproducirlo. Ojo: los scripts de Windows (`servidor/instalar-windows.ps1`) no se
+han probado en un Windows real. Si ya había un servidor de antes (con «clave de la oficina»): `--propietario`.
 
 ### T-01 · Aviso de privacidad y términos de uso — prioridad alta, tamaño S
-Páginas `privacidad.html` y `terminos.html` para empresas: qué datos se guardan y dónde (hoy, solo en el navegador), qué
-se mide, cómo borrar todo (Tus datos › Eliminar todos los datos) y qué cambia con la nube (F9). Enlazadas desde
+Páginas `privacidad.html` y `terminos.html` para empresas: qué datos se guardan y dónde (en el servidor de la empresa y
+una copia en cada dispositivo), las cuentas y contraseñas, qué se mide, cómo borrar la copia de un dispositivo (Tus
+datos › Borrar este dispositivo) y qué cambia con la nube (F9). Enlazadas desde
 «Iniciar sesión», «Tus datos» y la Ayuda. **El texto legal lo aprueba el usuario** (no inventes datos de la empresa: razón social,
 domicilio o correo de contacto se le piden).
 Listo cuando: las páginas están publicadas, enlazadas y con su prueba.
@@ -55,7 +46,7 @@ personas, cada una con su cuenta, en sus dispositivos. Lo hace el usuario; las
 IA corrigen la lista de fallos (cada fallo, una tarea en «Encontrado»).
 
 ### T-07 · F9 · La nube de pago para clientes — media, L (grande: planearlo antes con el usuario)
-Después de T-12 (que ya trae cuentas y permisos en el servidor): varias empresas en un mismo servidor, cada una aislada,
+Ya hay cuentas y permisos en el servidor (T-12, una empresa por servidor). Falta: varias empresas en un mismo servidor, cada una aislada,
 en la nube (Seenode u otro; el usuario decide), aviso de privacidad (LFPDPPP) y cobro. **Antes de programar: un plan por
 etapas aprobado por el usuario** (proveedor, costos, región de los datos, respaldos).
 Listo cuando: una empresa cliente usa OneBook en la nube y paga.
@@ -84,10 +75,26 @@ hoja no van al repositorio: la plantilla lleva ejemplos inventados.
 
 ## Encontrado (problemas vistos de pasada)
 
-_(nada por ahora)_ Formato: `- AAAA-MM-DD · qué pasa, dónde y cómo reproducirlo — visto por <IA>`
+Formato: `- AAAA-MM-DD · qué pasa, dónde y cómo reproducirlo — visto por <IA>`
+- 2026-11-30 · Si un dispositivo se cierra sin «Cerrar sesión» con una página abierta para editar, los demás la ven
+  «editando» hasta 45 segundos (la presencia caduca sola). Al cerrar sesión o entrar con otra cuenta ya no pasa — visto
+  por Claude.
+- 2026-11-30 · Una base de un rol único (Empleados, Incidencias) que una persona no puede ver: si esa persona abre un
+  bloque que la necesita, su dispositivo podría crear otra igual (inventario.js `asegurar` busca solo entre las suyas) —
+  visto por Claude al revisar permisos; no reproducido.
 
 ## Hecho recientemente
 
+- 2026-11-30 · T-12 · Cuentas con usuario y contraseña; OneBook siempre con su servidor (rama `ia/claude/cuentas`) —
+  Claude. «Crea tu empresa» la primera vez (con la cuenta del propietario) y después «Iniciar sesión»; quien administra
+  crea las cuentas de su gente en «Tu empresa» (usuario y contraseña, contraseña nueva, desactivar); «Tu cuenta»
+  (cambiar contraseña, cerrar sesión). El servidor guarda las contraseñas con scrypt, da sesiones con cookie HttpOnly y
+  **hace cumplir los permisos** (`servidor/permisos.js`): a cada quien solo le llega lo que puede ver y se le rechaza lo
+  que no puede escribir. Fuera: la clave de la oficina, «Conectar con la oficina», «Cambiar de persona», el PIN, la
+  invitación por correo, el recordatorio de respaldo y el paso «Descarga un respaldo». Nuevo: `--propietario` (cuenta
+  del propietario desde la consola). Las pruebas corren contra el servidor real (cada página con el suyo); prueba nueva
+  `51-cuentas.js`. Suite: SUITE_PENDIENTE. Pendiente: GitHub Pages ya no corre la app (solo explica que necesita su
+  servidor); una página que no te llega no se puede «pedir» desde la app.
 - 2026-11-30 · T-11 · Limpieza (rama `ia/claude/limpieza`) — Claude. Fuera: la empresa de ejemplo (sus datos siguen solo
   para las pruebas en `pruebas/empresa-prueba.js`), la bienvenida (`index.html` solo lleva al Inicio), la migración de
   OneLearn (almacenes y claves de las lecciones, claves sueltas de ajustes, perfil automático) y los pedidos al Cedis por
@@ -116,8 +123,10 @@ _(nada por ahora)_ Formato: `- AAAA-MM-DD · qué pasa, dónde y cómo reproduci
 
 ## Decisiones vigentes (no las cambies sin preguntar)
 
-- Local primero y gratis siempre; la nube (F9) será de pago. Solo MXN. Una empresa por espacio.
-- Sin empleados con cuentas propias por ahora (plan Equipo, roles en el servidor y cuentas para clientes, después).
+- OneBook siempre funciona con su servidor (en la oficina o en la nube); no hay versión sin servidor. La nube para
+  clientes (F9) será de pago. Solo MXN. Una empresa por servidor.
+- Cada persona entra con su cuenta (usuario y contraseña que le pone quien administra la empresa); el servidor hace
+  cumplir los permisos.
 - Lo académico (lecciones, tesis) no vuelve a OneBook.
-- Pedidos al Cedis: etapa A sin servidor con enlaces firmados; la etapa B (envío automático) va con F9.
+- Pedidos al Cedis: se rehacen con cuentas (ver «Después»).
 - Sin frameworks ni bundler: scripts clásicos con `window.AT`.

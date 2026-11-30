@@ -10,11 +10,12 @@
    - Sin conexión: el celular sigue trabajando y su cambio se sube al volver.
    - «Tus datos» dice con qué cuenta entraste; «Borrar este dispositivo» no toca el servidor.
    - Al reiniciar el servidor los datos y las sesiones siguen; gana el cambio más reciente.
+   - Con el servidor detenido, --propietario restablece la cuenta del propietario con una contraseña temporal.
    - Demasiados intentos de entrar con una contraseña equivocada esperan.
    - Contraste y desbordes del estado y de «Tus datos». */
 'use strict';
 const {prueba,pagina,cerrar,listo,revisar,subido,cuenta,iniciarSesion,reiniciar,api}=require('./lib');
-const path=require('path'),fs=require('fs');
+const path=require('path'),fs=require('fs'),{execFileSync}=require('child_process');
 
 const PF={perfil:'negocio',modulos:['negocio'],nombre:'Ana López',negocio:{nombre:'Taquería La Oficina',giro:'comida',telefono:''},creado:'2026-01-01'};
 async function esperar(p,fn,arg,ms){return p.waitForFunction(fn,arg,{timeout:ms||12000,polling:200})}
@@ -121,6 +122,16 @@ prueba('Servidor de la empresa y sincronización',async function({browser,base,r
   const d0=despues.filter(function(x){return x.id===docClientes})[0],viejo=Object.assign({},d0.d,{titulo:'Versión vieja'});
   const rv=(await api(S,'POST','cambios',{dispositivo:'x',cambios:[{a:'documentos',id:d0.id,d:viejo,t:'2020-01-01T00:00:00.000Z'}]},S.dueno)).json;
   r.cumple(rv.aceptados===0&&rv.rechazados.length===1&&rv.rechazados[0].d.titulo===d0.d.titulo,'un cambio más viejo que el del servidor se rechaza y vuelve lo que hay',rv);
+
+  /* ---------- La cuenta del propietario desde la consola ---------- */
+  let salida='';
+  await reiniciar(S,function(s){
+    salida=execFileSync(process.execPath,[path.join(__dirname,'..','servidor','servidor.js'),'--propietario','--datos',s.datos],{encoding:'utf8'});
+  });
+  const temporal=(/Contraseña temporal: (\S+)/.exec(salida)||[])[1];
+  r.cumple(/Usuario: dueno/.test(salida)&&/^[a-z0-9]{4}-[a-z0-9]{4}-[a-z0-9]{4}$/.test(temporal||''),'«--propietario» da el usuario del propietario y una contraseña temporal',salida);
+  r.igual((await api(S,'POST','sesion',{usuario:'dueno',contrasena:temporal})).status,200,'con ella entra el propietario');
+  r.igual((await api(S,'GET','cambios?desde=0',null,S.dueno)).status,401,'y sus sesiones de antes se cerraron');
 
   /* ---------- Demasiados intentos ---------- */
   const intentos=[];

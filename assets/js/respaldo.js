@@ -108,7 +108,7 @@ function crear(){
       /* La empresa del respaldo: nueva, juntada con la tuya o de otra empresa (no se junta) */
       var emp=r.empresa==='nueva'?' También llegó la empresa, con sus personas y departamentos.':r.empresa==='combinada'?' Tu empresa recibió los cambios de personas y departamentos.':
         r.empresa==='otra'?' La empresa del respaldo es otra: sus personas y departamentos no se juntaron con los tuyos.':'';
-      if(!n&&!r.empresa)mensaje('No había nada nuevo: todo lo del respaldo ya estaba aquí.',false);
+      if(!n&&(!r.empresa||r.empresa==='otra'))mensaje('No había nada nuevo: todo lo del respaldo ya estaba aquí.'+emp,false);
       else mensaje('Se recuperaron '+plural(r.documentos,'página','páginas')+(r.bases?', '+plural(r.bases,'base de datos','bases de datos'):'')+(r.plantillas?', '+plural(r.plantillas,'plantilla','plantillas'):'')+
         '. Lo que ya tenías y era más reciente se conservó.'+emp,false);
       pintar();

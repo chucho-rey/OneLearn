@@ -5,6 +5,8 @@
 
    node servidor/servidor.js                         https en el puerto 8443 con el certificado de servidor/certificado/
    node servidor/servidor.js --http --puerto 8080    sin certificado (para probar o detrás de un proxy con https)
+   node servidor/servidor.js --propietario [usuario]   con el servidor detenido: crea o restablece la cuenta del
+                                                     propietario con una contraseña temporal (y termina)
    Opciones: --puerto N, --datos carpeta, --cert archivo.pem, --llave archivo-key.pem, --http, --nombre "Oficina",
              --sin-respaldos. En la nube, por variables de entorno: PORT (o ONEBOOK_PUERTO), ONEBOOK_DATOS,
              ONEBOOK_HTTP=1 (sin certificado propio) y ONEBOOK_PROXY=1 (detrás de un proxy que da https: confía en
@@ -432,6 +434,33 @@ async function atender(req,res){
     else try{res.end()}catch(x){}
   }
 }
+/* ---------- La cuenta del propietario desde la consola ----------
+   node servidor/servidor.js --propietario [usuario], con el servidor detenido: crea o restablece la cuenta del
+   propietario con una contraseña temporal (que cambia al entrar, en «Tu cuenta») y termina. Para un servidor de antes
+   de las cuentas (ya con empresa) o si el propietario olvidó su contraseña. */
+async function cuentaPropietario(arg){
+  const emp=empresa(),dueno=emp&&(Array.isArray(emp.personas)?emp.personas:[]).filter(function(p){return p&&!p.borrado&&p.rol==='propietario'})[0];
+  if(!dueno){console.error('Este servidor todavía no tiene empresa: arráncalo, ábrelo en el navegador y crea la tuya.');return 1}
+  const ya=cuentas.personas[dueno.id];
+  const sugerido=String(dueno.nombre||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim().split(' ').filter(Boolean);
+  const u=typeof arg==='string'?normaUsuario(arg):ya?ya.usuario:(sugerido.length>1?sugerido[0]+'.'+sugerido[sugerido.length-1]:sugerido[0]||'propietario').slice(0,40);
+  if(!usuarioValido(u)){console.error('El usuario lleva de 3 a 40 letras sin acentos, números, punto, guion o guion bajo.');return 1}
+  const otro=cuentaPorUsuario(u);if(otro&&otro.pid!==dueno.id){console.error('Ese usuario ya es de otra persona de la empresa.');return 1}
+  const letras='abcdefghjkmnpqrstuvwxyz23456789';let temporal='';
+  crypto.randomBytes(12).forEach(function(b,i){temporal+=(i&&i%4===0?'-':'')+letras[b%letras.length]});
+  cuentas.personas[dueno.id]=Object.assign(ya||{creado:new Date().toISOString()},{usuario:u,activa:true});
+  await ponerContrasena(dueno.id,temporal);cerrarSesiones(dueno.id);guardarYa();
+  console.log('Cuenta del propietario de «'+(emp.nombre||'tu empresa')+'» ('+(dueno.nombre||'sin nombre')+'):');
+  console.log('  Usuario: '+u);
+  console.log('  Contraseña temporal: '+temporal);
+  console.log('Arranca el servidor, entra con ellos y cambia la contraseña en «Tu cuenta».');
+  return 0;
+}
+if(opcion('propietario',null)){
+  cuentaPropietario(opcion('propietario')).then(function(c){process.exit(c)},function(e){console.error(e&&e.message||e);process.exit(1)});
+}else arrancar();
+
+function arrancar(){
 const servidor=HAY_CERT?https.createServer({cert:fs.readFileSync(CERT),key:fs.readFileSync(LLAVE)},atender):http.createServer(atender);
 servidor.listen(PUERTO,'0.0.0.0',function(){
   const puerto=servidor.address().port;
@@ -442,9 +471,11 @@ servidor.listen(PUERTO,'0.0.0.0',function(){
   console.log(empresa()?'  Empresa: «'+(empresa().nombre||'sin nombre')+'» · '+Object.keys(cuentas.personas).length+' cuentas':'  Todavía no hay empresa: ábrelo y crea la tuya (quien la crea queda como propietario).');
   console.log('  Datos: '+DATOS);
   if(!HAY_CERT&&!PROXY)console.log('  Sin certificado (http): sirve para probar, pero no se puede instalar como app. Ver docs/servidor-local.md');
+  if(empresa()&&!Object.keys(cuentas.personas).length)console.log('  Esta empresa todavía no tiene cuentas: detén el servidor y corre «node servidor/servidor.js --propietario» para crear la del propietario.');
   if(process.send)process.send({listo:true,puerto:puerto});
   respaldar();
   setInterval(respaldar,24*3600e3);
 });
-function salir(){try{guardarYa()}catch(e){}process.exit(0)}
 process.on('SIGINT',salir);process.on('SIGTERM',salir);
+}
+function salir(){try{guardarYa()}catch(e){}process.exit(0)}
