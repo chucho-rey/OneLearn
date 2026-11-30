@@ -79,6 +79,22 @@ en `SOLO_LEER` (consecutivo). El bloque guarda `{base, vista}` o `{semilla}`; la
 Importador de Bases unificadas en `datos.js`. Un `.vh` dentro de una tabla con scroll necesita un ancestro posicionado.
 Prueba: `26-bases.js`.
 
+### Tabla como Excel (`basedatos.js`, sección «Tabla como Excel»; `bases.css`)
+
+Solo en la vista de tabla y al editar (`hojaActiva()`). Estado en el cierre de `montar`: `modo` (`nav` al llegar con el
+teclado: el texto queda seleccionado y escribir lo reemplaza; `escribir` después de teclear; `editar` con F2 o un clic,
+donde ← y → mueven el cursor), `colTab` (la columna donde empezó una serie de Tab, para Enter), `rango` (`{a, z}` con
+ids de fila y de columna) y `origen` (el valor al entrar, para Esc). Las celdas calculadas son `<output tabindex="-1">`:
+las flechas pasan por ellas y Tab las salta. **`pintar()` vuelve a dibujar todo el bloque**: conserva `scrollLeft` de
+`.bd-scroll`, vuelve a poner el rango (`pintarRango`) y `enfocar()` restaura el foco con su selección y llama
+`mostrar()` (la celda visible, sin quedar bajo la columna fija); `pintando`/`restaurando` evitan que el `focusout` y el
+`focusin` de ese redibujo borren `colTab` o el rango. La primera columna (`.bd-fija`) y la de abrir son `sticky` cuando
+la base mide 36 rem o más (`@container`); su `left` sale de `--bd-fija`, que `fijar()` mide al dibujar y al desplazarse.
+La tabla usa `border-collapse:separate` para que los bordes de lo fijo se muevan con ello. Pegar (`paste`) lee TSV
+(`leerTSV`), convierte con `valorPegado` (número, fecha día/mes/año, casilla, relación por su título; lo que no es del
+tipo no se pega) y guarda todo con `guardarVarias` en un solo paso de deshacer (las filas nuevas se quitan al deshacer).
+Antes de cambiar varias celdas, `sinPendientes()` guarda lo escrito que aún esperaba su turno. Prueba: `49-tablas-excel.js`.
+
 ### Historial de las filas (`AT.datos.historial` en datos.js; lo anota `bases.js`, lo muestra `basedatos.js`)
 
 Entrada `{id, base, fila, t, quien:{id, nombre}, tipo nueva|cambio|borrada|recuperada, cambios:{idColumna:{a, d}}, titulo,

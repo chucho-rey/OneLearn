@@ -23,7 +23,7 @@ globalmente). Para correr la suite completa sin que tus cambios a medias la afec
 
 ## Cómo escribir una prueba nueva
 
-- Archivo `pruebas/N-nombre.js` con el siguiente número libre (hoy el último es 48). Empieza con un comentario que diga qué
+- Archivo `pruebas/N-nombre.js` con el siguiente número libre (hoy el último es 50). Empieza con un comentario que diga qué
   comprueba, en viñetas.
 - Usa `lib.js`: `prueba(nombre, async ({browser, base, r}) => …)`, `pagina(browser, {ancho, alto, reducir, ajustes,
   perfil, local, movil})`, `listo(p, ms)`, `revisar(p, r, etiqueta)` (desbordes, contraste y errores) y `cerrar(p)`.
@@ -81,6 +81,8 @@ globalmente). Para correr la suite completa sin que tus cambios a medias la afec
 | `46-cedis.js` | Pedidos al Cedis con dos navegadores: plantilla con ejemplos, ajustes, invitación (solo su sucursal, clave aparte), la sucursal sin espacio se conecta, mínimo y múltiplo, enviar y versión 2, recibir (repetido, viejo, firma alterada, otra sucursal), qué cambió, consolidado y quién falta, confirmar con faltante, la sucursal lo ve, surtido, hojas, lista de compra y CSV, formato actualizado, repetir el último pedido, cambiar clave, respaldo; celular y alto contraste |
 | `47-servidor-local.js` | El servidor de la oficina con dos dispositivos: qué sirve y qué no, la clave, conectar a un servidor vacío y empezar, recibir todo en otro dispositivo y elegir quién eres, la página que edita otro se abre para leer y «Editar aquí» la pasa, «Trabajando ahora» entre dispositivos, una fila en vivo, sin conexión y al volver, «Tus datos», «Eliminar todos los datos» no toca el servidor, reiniciar sin perder datos, gana el cambio más reciente, «Subir lo de este dispositivo» y que sin servidor no haga nada |
 | `48-inicio-sencillo.js` | El Inicio sencillo en la computadora: el saludo, «Crear nuevo», «Usar una plantilla» (con cuántas hay según los módulos) y «Tus páginas»; los tableros no se ven ni se arman; crear en blanco (en la General y en Privado), abrir Crear y volver con Esc, teclado; «Tableros y accesos rápidos» (abrir, recordar, ocultar); el celular sin cambios; claro, oscuro, alto contraste, ×1.5 OpenDyslexic y 900 px |
+| `49-tablas-excel.js` | Las tablas de las bases como Excel: Tab sin regresar a la izquierda (la celda con el foco siempre se ve, también después de volver a dibujar) y la primera columna fija; Tab con salto de fila, Enter a la columna donde empezó el Tab y fila nueva al final, flechas también por las calculadas, Inicio, Fin y Ctrl; escribir reemplaza, F2, Esc; listas y fechas sin cambiar con flechas; rango (Mayús+flechas, Mayús+clic, arrastrar) con suma, promedio y cuenta, Ctrl+C, Supr, Ctrl+D y Ctrl+Z; pegar de Excel (números, fechas, casillas, columnas calculadas, filas nuevas, un valor en un rango); la tabla simple con Tab; celular, oscuro y alto contraste |
+| `50-todos-los-bloques.js` | Cada opción del menú «/» (todas las de un espacio con negocio y recursos humanos) se busca por su nombre, se inserta como lo haría una persona y no da errores; la página guarda todos los bloques en orden; leer, Markdown, imprimir y contraste en claro, oscuro, alto contraste y celular. Si se agrega un bloque nuevo al menú, esta prueba lo recorre sola |
 | `lib.js` | Servidor, navegador, auditoría de contraste y utilidades compartidas |
 
 Al 30 de noviembre de 2026: 38 archivos y 2,274 comprobaciones, todas pasando.
