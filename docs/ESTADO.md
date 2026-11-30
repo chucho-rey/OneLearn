@@ -9,7 +9,7 @@ Cada tarea tiene un número (`T-NN`) para pedirla por nombre: «Haz la T-03».
 
 ## En curso
 
-_(nada por ahora)_
+- T-10 · Tablas como Excel y prueba de todos los bloques — IA: Claude · rama: ia/claude/tablas-excel · desde: 2026-11-30
 
 Formato para tomar una: `- T-NN · Nombre — IA: <herramienta> · rama: ia/<herramienta>/<tarea> · desde: AAAA-MM-DD`
 
@@ -58,6 +58,18 @@ Organizaciones para cadenas: el Cedis con sus sucursales y permisos revisados en
 Sin empleados por ahora (decidido el 23 de noviembre de 2026). Local, gratis siempre. **Antes de programar: un plan por
 etapas aprobado por el usuario** (proveedor, costos, qué se sincroniza primero, migración de datos locales).
 Listo cuando: una persona usa su negocio en varios dispositivos y paga la nube.
+
+### T-09 · Plantilla «Saldos» (posición diaria de efectivo) — media, M (en pausa: el usuario la retoma)
+Una página por día con: Bancos (titular por banco, inicial y final), disponibilidad en una plataforma (titular, inicial,
+final), liquidaciones del día anterior por sucursal, recurso en operadores de pago (saldo anterior + ventas = saldo
+inicial; − retiro = saldo final), cajas (inicial y final), **Posición diaria** (Bancos + Operadores + Efectivo = Liquidez
+total, inicial y final) y un saldo aparte (saldo inicial + ingresos − entregado = saldo final). Casi todo se arma con
+bases (moneda, fórmulas y totales) y el bloque de columnas. Falta: (1) un bloque que sume los totales de varias tablas de
+la página (la posición diaria) y (2) «Crear el día de mañana», que pase cada «Final» al «Inicial» del día siguiente.
+**Dudas para el usuario antes de empezar:** ¿el inicial de cada día es el final del anterior o se captura?; ¿de dónde
+salen los ingresos del saldo aparte (a mano o calculados)?; ¿la plataforma queda fuera de la liquidez total (así está en
+su hoja)?; ¿todo a mano o algo sale de los cortes de caja?; ¿bancos y titulares cambian seguido? Los nombres reales de su
+hoja no van al repositorio: la plantilla lleva ejemplos inventados.
 
 ### Después (ideas, sin orden)
 - Piloto con dos o tres empresas durante 4 semanas (lo organiza el usuario).
