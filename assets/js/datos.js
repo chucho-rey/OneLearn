@@ -21,22 +21,16 @@
    - Historial de las filas (versión 6): almacén «historial» ({id, base, fila, t, quien, tipo, cambios, titulo,
      copia}); lo escribe bases.js al guardar o borrar filas y lo lee basedatos.js. No va en el respaldo. Se depura
      una vez al día: lo de 90 días y, más allá, los últimos 50 cambios de cada fila. AT.datos.historial.
-   - Versión 5 de la base: se quitaron los almacenes «notas» y «marcadores» (de cuando OneBook tenía lecciones);
-     también se borran las claves de entonces en localStorage (LIMPIAR).
    Expone AT.datos. Se carga después de base.js. */
 (function(){
 'use strict';
 var AT=window.AT;
 /* Versión 2 (fase F5): almacenes de plantillas y de la papelera. Versión 3 (fase F6): bases y filas (con índice
-   por base). Versión 4: historial de versiones (versiones con índice por página, y trozos). Versión 5: se quitan los
-   almacenes de las lecciones (notas y marcadores). Versión 6: historial de las filas (índices por base y por fila).
-   Lo demás no cambia */
-var NOMBRE='onelearn',VERSION_DB=6,ALMACENES=['documentos','plantillas','papelera','bases','filas','versiones','trozos','historial'],QUITADOS=['notas','marcadores'];
+   por base). Versión 4: historial de versiones (versiones con índice por página, y trozos). Versión 6: historial de
+   las filas (índices por base y por fila). El nombre «onelearn» se queda: cambiarlo dejaría los datos atrás */
+var NOMBRE='onelearn',VERSION_DB=6,ALMACENES=['documentos','plantillas','papelera','bases','filas','versiones','trozos','historial'];
 var DIAS_PAPELERA=30;
 var PREF='aprende-tecnologia:',CLAVE_RESPALDO=PREF+'ultimo-respaldo';
-/* Lo que guardaban las lecciones (avance, proyectos, terminal, notas y marcadores): se borra al cargar */
-var LIMPIAR=/^aprende-tecnologia:(avance|proyectos|terminal|marcadores|apuntes:.*|db:notas|db:marcadores)$/;
-(function(){try{var ks=[];for(var i=0;i<localStorage.length;i++){var k=String(localStorage.key(i));if(LIMPIAR.test(k))ks.push(k)}ks.forEach(function(k){localStorage.removeItem(k)})}catch(e){}})();
 
 function lsGet(k){try{return localStorage.getItem(k)}catch(e){return null}}
 function lsSet(k,v){try{localStorage.setItem(k,v);return true}catch(e){return false}}
@@ -66,7 +60,6 @@ function abrirIDB(){
     r.onupgradeneeded=function(){
       var db=r.result;
       ALMACENES.forEach(function(a){if(!db.objectStoreNames.contains(a))db.createObjectStore(a,{keyPath:'id'})});
-      QUITADOS.forEach(function(a){if(db.objectStoreNames.contains(a))db.deleteObjectStore(a)});
       var f=r.transaction.objectStore('filas');
       if(!f.indexNames.contains('base'))f.createIndex('base','base',{unique:false});
       var v=r.transaction.objectStore('versiones');

@@ -29,7 +29,6 @@
 
   function leer(k){try{return localStorage.getItem(k)}catch(e){return null}}
   function escribir(k,v){try{localStorage.setItem(k,v)}catch(e){}}
-  function borrar(k){try{localStorage.removeItem(k)}catch(e){}}
 
   var a={};
   for(var k in DEF)a[k]=DEF[k];
@@ -39,15 +38,6 @@
       var g=JSON.parse(raw);
       for(var k2 in DEF)if(g&&OK[k2].indexOf(g[k2])>=0)a[k2]=g[k2];
     }catch(e){}
-  }else{
-    /* Migra las claves sueltas de la versión anterior */
-    var t=leer('aprende-tecnologia:tema'),s=leer('aprende-tecnologia:barra');
-    if(t==='light'||t==='dark')a.tema=t;
-    if(s==='cerrada')a.barra='cerrada';
-    if(t||s){
-      escribir(KEY,JSON.stringify(a));
-      borrar('aprende-tecnologia:tema');borrar('aprende-tecnologia:barra');
-    }
   }
 
   var mqContraste=window.matchMedia?window.matchMedia('(prefers-contrast: more)'):null;

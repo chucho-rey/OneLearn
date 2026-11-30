@@ -135,7 +135,7 @@ function pintarRespaldo(){
   var ult=AT.datos.ultimoRespaldo(),hasta=0;
   try{hasta=+localStorage.getItem(CLAVE_POSPONER)||0}catch(e){}
   var dias=ult?Math.floor((Date.now()-new Date(ult).getTime())/DIA):null;
-  var pf=PER&&PER.actual(),nuevo=pf&&!pf.migrado&&(Date.now()-new Date(pf.creado+'T00:00:00').getTime())<3*DIA;
+  var pf=PER&&PER.actual(),nuevo=pf&&(Date.now()-new Date(pf.creado+'T00:00:00').getTime())<3*DIA;
   var mostrar=hayPaginas()&&(dias===null||dias>=14)&&Date.now()>=hasta&&!(nuevo&&dias===null);
   caja.hidden=!mostrar;
   if(mostrar)$('#iniRespaldoTxt').textContent=(dias===null?'Todavía no has descargado ningún respaldo.':'Tu último respaldo es de hace '+dias+' días.')+
