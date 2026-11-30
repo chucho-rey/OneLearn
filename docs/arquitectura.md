@@ -5,8 +5,8 @@ Cómo está hecho OneBook, área por área. Las reglas indispensables y los coma
 
 ## Lo general
 
-- No hay paso de compilación: `index.html` es la bienvenida (landing) y el Inicio de la app es `inicio.html`; las pruebas
-  entran por `inicio.html`. GitHub Pages publica la rama `main`.
+- No hay paso de compilación: el Inicio de la app es `inicio.html` (`index.html` solo lleva ahí); las pruebas entran por
+  `inicio.html`. GitHub Pages publica la rama `main`.
 - **Scripts clásicos con un espacio global `window.AT`**, sin módulos ES ni bundler (para que funcione con `file://`). El
   orden de los scripts importa (ver `docs/estructura.md`); cada página lista los suyos. `ajustes.js` y `perfil.js` van en el
   `<head>` y aplican tema, contraste, tamaño y módulos antes de pintar.
@@ -14,8 +14,10 @@ Cómo está hecho OneBook, área por área. Las reglas indispensables y los coma
 - Las claves internas conservan el nombre viejo a propósito (prefijo `aprende-tecnologia:`, base `onelearn`, cachés
   `onelearn-`): cambiarlas borraría los datos de quien ya usa la app. Los respaldos se escriben con `app:'OneBook'` y se
   aceptan también los de `app:'OneLearn'`.
-- Lo académico de OneLearn salió por completo (sin red de compatibilidad desde el 26 de noviembre de 2026); vive en la
-  historia de git (último commit con todo: `b0e99c5`) y en la página «Archivo OneLearn» de Notion.
+- Lo académico de OneLearn salió por completo, también su migración (30 de noviembre de 2026); vive en la historia de git
+  (último commit con todo: `b0e99c5`) y en la página «Archivo OneLearn» de Notion. Tampoco quedan la bienvenida, la
+  empresa de ejemplo (sus datos siguen en `pruebas/empresa-prueba.js`, solo para las pruebas) ni los pedidos al Cedis
+  por enlace (el Cedis se rehará con cuentas; último commit con él: `3dc564e`).
 - **Rutas:** todas las páginas viven en la raíz (`AT.rutas.raiz` es vacío); los `href` guardados son relativos a la raíz.
 - **Service worker** (`sw.js`): red primero y copia sin conexión. **Al agregar o quitar un archivo del sitio, actualiza
   `ARCHIVOS` y sube `VERSION`**; `pruebas/6-app.js` falla si falta alguno.
@@ -61,7 +63,7 @@ y `.neg`). Folios: `AT.folio(prefijo)` (`aprende-tecnologia:folios`, en el respa
 ### Plantillas, favoritas y papelera (F5; sin páginas dentro de páginas, a propósito)
 
 `crear.js` es la galería (`AT.tiposDoc` con `cat` general, negocio o rh y `trae`; el orden de la galería es `ORDEN`: un
-tipo que no está en `ORDEN` no sale, como `pedidocedis`; `PAQUETES` por giro; «Mis plantillas» en `AT.datos.plantillas`).
+tipo que no está en `ORDEN` no sale; `PAQUETES` por giro; «Mis plantillas» en `AT.datos.plantillas`).
 `armar(tipo, extra)` le pasa `extra` a la plantilla. `guardarPlantilla` usa `VACIAR` por tipo de bloque y
 `desdePlantilla` usa `AL_CREAR`: un bloque nuevo con datos del día o anotados se agrega ahí. Papelera: `AT.datos.papelera`
 (30 días) y `respaldo.js` (`AT.papelera.abrir`, `[data-papelera]`). Favorita: `doc.favorito` con `conservarFecha`.
@@ -75,7 +77,7 @@ filtra, ordena, agrupa, totaliza, lee y escribe CSV y avisa los cambios (`AT.bas
 texto (el nombre de la fila). Tipos calculados en `AT.bases.CALCULADO` (referencia, fórmula, suma, saldo); de solo lectura
 en `SOLO_LEER` (consecutivo). El bloque guarda `{base, vista}` o `{semilla}`; la base se crea al abrirlo. Una semilla con
 `rol` busca la base de ese rol del espacio: los del inventario con `AT.inventario.base`, los demás con
-`AT.bases.porRol[rol](doc)` (los registra quien los define, como `cedis.js`). `imprimir.js` llama `AT.bases.precargar`.
+`AT.bases.porRol[rol](doc)` (los registra quien los define). `imprimir.js` llama `AT.bases.precargar`.
 Importador de Bases unificadas en `datos.js`. Un `.vh` dentro de una tabla con scroll necesita un ancestro posicionado.
 Prueba: `26-bases.js`.
 
@@ -99,7 +101,7 @@ Antes de cambiar varias celdas, `sinPendientes()` guarda lo escrito que aún esp
 
 Entrada `{id, base, fila, t, quien:{id, nombre}, tipo nueva|cambio|borrada|recuperada, cambios:{idColumna:{a, d}}, titulo,
 copia:{v, orden}}` (copia solo en las borradas). `guardarFila(f, op)`, `guardarFilas(lista, op)` y `borrarFila(f, op)`
-anotan solos: `op.historial===false` no anota (la empresa de ejemplo, procesos automáticos), `op.juntar===false` no junta
+anotan solos: `op.historial===false` no anota (datos armados de una vez, procesos automáticos), `op.juntar===false` no junta
 («Volver a») y `op.motivo==='recuperada'`. Junta los cambios seguidos de la misma persona en la misma fila
 (`AT.bases.HISTORIAL.juntar`, 2 min; las pruebas lo cambian) y lo que se escribe enseguida en una fila nueva va en su
 creación. Si la base no estaba leída en memoria, no se anota. Depuración diaria (`aprende-tecnologia:historial-depurado`):
@@ -128,29 +130,6 @@ de venta liga conceptos a productos e `inventario.js` sincroniza sus movimientos
 (`AT.bases.precargas`). Para abrir una ventana desde un clic en un bloque usa `setTimeout`. «Mi negocio» =
 `d-minegocio`. Pruebas: 28 a 31.
 
-### Pedidos al Cedis (F8, etapa A sin servidor: `cedis.js`, `pedidos.js`, `recibir.html` + `recibir.js`, `cedis.css`)
-
-- **Bases con rol** `insumos` (`i-*`), `sucursales` (`s-*`), `pedidos` (`e-*`: folio, sucursal como relación, entrega,
-  versión, enviado, estado Recibido, Confirmado o Surtido, llegó tarde, notas, confirmación) y `renglones` (`l-*`: pedido,
-  código, pidió, surte, nota); las crea `AT.cedis.asegurar` (con 25 insumos y 3 sucursales de ejemplo) y los bloques Base
-  de datos las encuentran con `AT.bases.porRol`.
-- **Lo que no va en bases** vive en `aprende-tecnologia:cedis` = `{yo (este espacio como Cedis: id, nombre, corte, dias,
-  doc), claves (por fila de sucursal: k, kv, fmt), conexiones (por Cedis: cedis, suc, k, kv, formato, doc, actual,
-  historial)}`; entra en el respaldo y al importar solo se agrega lo que falta (nunca se pisa una clave). Las claves no
-  van en ninguna base ni en el CSV.
-- **Enlaces** `recibir.html#tipo.datos.firma` (inv, ped, con, fmt): JSON corto, `deflate-raw` en base64url («z»; sin
-  comprimir «j»), firma HMAC-SHA256 (WebCrypto) con la clave de 32 bytes de la sucursal, que cubre el tipo y los datos.
-  Desde `file://` el enlace usa la dirección pública. Si pasa de 6,000 caracteres se ofrece como archivo `.onebook`.
-- **Revisión** (`revisarPedido`): rechaza otro Cedis, sucursal sin clave, firma alterada, clave vieja (`kv`) y versión
-  vieja o repetida; al reemplazar dice qué cambió. Llegó tarde = mandado después de la hora de corte del día anterior.
-- **El pedido de la sucursal no va en la página**: el bloque `pedidocedis` guarda solo `cedis` y lee
-  `conexiones[cedis].actual` (así una confirmación que llega por enlace no choca con la página abierta).
-- Bloques: `cedis` (panel del Cedis) y `pedidocedis` (vivos en documento.html; en papel al imprimir). `AT.pedidos.compartir`
-  (WhatsApp, correo, compartir, copiar, archivo) e `AT.pedidos.imprimir` (hojas con `html.cd-imprimiendo` y
-  `#cdImprimir`, sin el resto de la página). `recibir.js` también escucha `hashchange`.
-- Prueba: `46-cedis.js` (dos navegadores: Cedis y sucursal). Pendiente: indicadores del Cedis en «Mi negocio» y
-  descontar inventario al surtir. La etapa B (con servidor) va en F9.
-
 ### Servidor de la oficina y sincronización (`servidor/servidor.js`, `assets/js/sincro.js`)
 
 - **Servidor** (Node sin paquetes; corre igual en Mac, Windows y Linux): sirve solo el sitio (páginas de la raíz,
@@ -165,7 +144,7 @@ de venta liga conceptos a productos e `inventario.js` sincroniza sus movimientos
   dispositivo (clave y nombre; servidor vacío: empezar o «Subir lo de este dispositivo»; con datos: los recibe, con
   `cfg.inicial` y recarga). Se comparten los almacenes `documentos`, `plantillas`, `papelera`, `bases`, `filas` e
   `historial` (gancho `AT.datos.sincro.alCambiar` en datos.js, que envuelve los métodos de escritura del motor) y las claves
-  `empresa`, `perfil`, `folios` (se queda el mayor de cada prefijo) y `cedis` de localStorage (se intercepta
+  `empresa`, `perfil` y `folios` (se queda el mayor de cada prefijo) de localStorage (se intercepta
   `Storage.prototype.setItem`). No se comparten `versiones`/`trozos`, quién eres, ajustes ni lo de cada pestaña.
 - **Cola** por pestaña (`aprende-tecnologia:sincro-cola:<pestaña>` = `{almacén|id: fecha}`); al subir se lee el valor
   actual. Una sola pestaña sincroniza (Web Locks `onebook-sincro`); lo que llega se escribe con `AT.datos.sincro.aplicarRemoto`
@@ -196,12 +175,11 @@ centavos y el último pago absorbe el redondeo. Prueba: `21-pagos.js`.
 ### Datos (`datos.js`, `AT.datos`)
 
 Páginas, plantillas, papelera, bases, filas e historial en IndexedDB (base `onelearn`, **versión 6**: almacenes
-`documentos`, `plantillas`, `papelera`, `bases`, `filas`, `versiones`, `trozos` e `historial`; la 5 borró los viejos
-`notas` y `marcadores`), con `localStorage` como respaldo si no hay IndexedDB. Ajustes, perfil, empresa, folios, quién eres
-y el Cedis en `localStorage` (prefijo `aprende-tecnologia:`); al cargar se borran las claves de las lecciones de antes
-(`LIMPIAR`). Cambios con `AT.datos.on` y entre pestañas con BroadcastChannel. Respaldo: `exportar`/`importar` (importar
-combina: entra lo que no existe y lo más reciente; nunca borra). `AT.datos.borrarTodo()` vacía todo (lo usan «Crear mi
-empresa» y «Tus datos › Eliminar todos los datos») y luego bloquea las escrituras de esa pestaña hasta recargar, para que
+`documentos`, `plantillas`, `papelera`, `bases`, `filas`, `versiones`, `trozos` e `historial`), con `localStorage` como
+respaldo si no hay IndexedDB. Ajustes, perfil, empresa, folios y quién eres en `localStorage` (prefijo
+`aprende-tecnologia:`). Cambios con `AT.datos.on` y entre pestañas con BroadcastChannel. Respaldo: `exportar`/`importar` (importar
+combina: entra lo que no existe y lo más reciente; nunca borra). `AT.datos.borrarTodo()` vacía todo (lo usa «Tus datos ›
+Eliminar todos los datos») y luego bloquea las escrituras de esa pestaña hasta recargar, para que
 lo abierto (el Inicio recrea «Mi negocio») no se vuelva a crear; las otras pestañas reciben el aviso `todo`, se bloquean
 y se recargan.
 
@@ -273,18 +251,10 @@ deben estar a la vista).
 
 ### Perfiles y módulos (`perfil.js`, `entrar.html`/`entrar.js`)
 
-`aprende-tecnologia:perfil` = `{perfil negocio, modulos, nombre, negocio (nombre, giro, telefono), creado, migrado,
-ejemplo}`. `AT.perfil.tiene(modulo)` decide qué se ve; módulos `negocio` y `rh` (el núcleo siempre). Lo de un módulo lleva
-su marca (`modulo` en `crear.js` y en `AT.editorInsertar`, clases `.m-negocio`/`.m-rh`). Con datos y sin un perfil válido,
-el espacio recibe uno de negocio. **Sin perfil, `inicio.html` manda a `entrar.html`.** En las pruebas, `pagina()` siembra
+`aprende-tecnologia:perfil` = `{perfil negocio, modulos, nombre, negocio (nombre, giro, telefono), creado}`. `AT.perfil.tiene(modulo)` decide qué se ve; módulos `negocio` y `rh` (el núcleo siempre). Lo de un módulo lleva
+su marca (`modulo` en `crear.js` y en `AT.editorInsertar`, clases `.m-negocio`/`.m-rh`). **Sin perfil, `inicio.html` manda a
+`entrar.html`.** En las pruebas, `pagina()` siembra
 un negocio; `perfil:false` deja el navegador sin espacio. Prueba: `22-entrar.js`.
-
-### Bienvenida y empresa de ejemplo (E5: `landing.js`, `ejemplo.html` + `ejemplo.js`)
-
-`index.html` carga `base.js`, `bloques.js`, `negocio.js` y `precio.js` solo para la calculadora; si el navegador ya tiene
-datos, manda a `inicio.html` (salvo `?conoce`). `AT.ejemplo.armar` arma Ferretería El Clavo en un navegador sin perfil
-(`ejemplo:true`); «Crear mi empresa» (`#iniEjemplo`) llama `AT.datos.borrarTodo()`. Pruebas: `19-landing.js`,
-`42-ejemplo.js`.
 
 ### Pestañas (F3: `app.html`, `pestanas.js`)
 
@@ -305,7 +275,7 @@ plantilla («Crear …»). Prueba: `35-ayuda.js`.
   (también OpenDyslexic).
 - Accesibilidad: patrones ARIA (pestañas, barra de herramientas con flechas, combobox, árbol), `aria-disabled` en lugar
   de `disabled`, manejo explícito del foco y atajos que se ignoran mientras se escribe.
-- Textos de la interfaz: español de México, frases cortas, verbos claros («Enviar al Cedis», no «Procesar»); un error dice
+- Textos de la interfaz: español de México, frases cortas, verbos claros («Enviar», no «Procesar»); un error dice
   qué pasó y qué hacer.
 - En pruebas del editor, deja una pausa breve después de teclas de movimiento o selección antes de un atajo.
 

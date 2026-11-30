@@ -35,7 +35,9 @@ globalmente). Para correr la suite completa sin que tus cambios a medias la afec
   si usas los tableros, toca antes `.cn-b[data-seccion="inicio"]`; el botón para crear es `#celNuevo`. En la computadora,
   el Inicio es sencillo: crear es `#iniNuevo` (en blanco) o `#iniUsar` (Crear), y si usas los tableros, las acciones
   rápidas, «Prepara tu negocio» o «Instalar», pasa `local:{'aprende-tecnologia:inicio-tableros':'si'}` a `pagina()`.
-- Para dos personas o dispositivos (Cedis y sucursal), abre dos `pagina()`: cada una tiene su almacenamiento.
+- Para dos personas o dispositivos, abre dos `pagina()`: cada una tiene su almacenamiento.
+- Para una empresa con personas, departamentos, salas, inventario y equipo, usa `empresaDePrueba(p, base)` (arma
+  «Ferretería El Clavo», inventada, con `pruebas/empresa-prueba.js` y deja la página en el Inicio).
 - Nunca borres ni desactives una prueba que falla para subir a `main`: arregla el código o, si el cambio de
   comportamiento es a propósito, actualiza la prueba y explícalo en el commit.
 
@@ -43,19 +45,18 @@ globalmente). Para correr la suite completa sin que tus cambios a medias la afec
 
 | Archivo | Qué comprueba |
 | --- | --- |
-| `1-identidad.js` | Las cuatro variantes de color en el Inicio y la Ayuda, el contraste, los tamaños de texto, la migración de preferencias anteriores y que se borren las claves de las lecciones de antes |
+| `1-identidad.js` | Las cuatro variantes de color en el Inicio y la Ayuda, el contraste, los tamaños de texto, y que los ajustes se guarden y se conserven |
 | `2-lectura.js` | El panel Lectura: cada opción, el teclado, Restablecer, el contraste del sistema y las fuentes para dislexia |
 | `3-barra.js` | La barra lateral: «Tus páginas» como explorador (ubicaciones con su cuenta, salas como carpetas, teclado como árbol, la página abierta marcada, papelera), menú en celular con trampa de foco y variantes sin desbordes |
 | `5-zen.js` | Modo zen y atajos: Z, J y K, tamaño y ancho, ?, Esc y E; nada se activa mientras escribes |
 | `6-app.js` | App instalable: manifiesto, íconos, que `sw.js` guarde todo el sitio, uso sin conexión e «Instalar» |
 | `7-bloques.js` | El formato de bloques: la Ayuda y tus páginas desde su JSON, que un documento no pueda inyectar código y que un tipo desconocido se ignore |
-| `8-datos.js` | Tus datos: la base sube de versión sin los almacenes de las lecciones, guardado y otras pestañas, respaldo (descargar, navegador limpio, importar) y uso sin IndexedDB |
+| `8-datos.js` | Tus datos: los almacenes de la base, guardado y otras pestañas, respaldo (descargar, navegador limpio, importar) y uso sin IndexedDB |
 | `9-editor.js` | «Crear» y el editor: secciones, callout, tabla, resumen e índice; autoguardado, deshacer, mover, duplicar y arrastrar bloques, «/», asa, barra con teclado, Markdown, eliminar con «Deshacer», propiedades y zen |
 | `18-piezas.js` | Imágenes que se comprimen, tablas numeradas, notas al pie y referencias cruzadas; al leer, Markdown, celular y que no se carguen imágenes externas |
-| `19-landing.js` | La bienvenida para empresas: portada, empresa de ejemplo, herramientas por área, calculadora de precio, precios sin cifra, preguntas, `?conoce` y variantes |
 | `20-exportar.js` | «Imprimir o exportar»: papel y orientación, el PDF con Paged.js y el Word (leído del ZIP) |
 | `21-pagos.js` | El plan de pagos: cálculo, fechas, pago fijo, marcar al editar y al leer, Markdown y celular |
-| `22-entrar.js` | Perfiles y «Crea tu empresa»: los tres pasos, departamentos y páginas sugeridas, solo lo de la empresa en barra, Crear (lista completa de plantillas), «/» y búsqueda; «Cambiar tu espacio»; con datos y un perfil que ya no existe, un espacio de negocio; restaurar respaldos |
+| `22-entrar.js` | Perfiles y «Crea tu empresa»: los tres pasos, departamentos y páginas sugeridas, solo lo de la empresa en barra, Crear (lista completa de plantillas), «/» y búsqueda; «Cambiar tu espacio»; restaurar respaldos |
 | `23-pestanas.js` | Pestañas dentro de la app: abrir, título, la misma página en dos pestañas, atajos, recordar, descargar, hasta 12, Atrás y celular |
 | `24-tienda.js` | Bloques de la tienda: corte de caja, fiado, gastos con «Generar mes», nota de venta, precio de venta y cuentas por pagar; leer, guardar, Markdown, búsqueda, imprimir y folios |
 | `25-plantillas.js` | Inicio de negocio, galería de plantillas, paquetes por giro, «Guardar como plantilla», favoritas y papelera |
@@ -74,11 +75,9 @@ globalmente). Para correr la suite completa sin que tus cambios a medias la afec
 | `39-empresa.js` | Empresa, personas y departamentos: «Tu empresa», PIN, cambiar de persona, permisos de miembro y responsable, columna Departamento y respaldo |
 | `40-salas.js` | Salas: General y por departamento, la página de una sala, «¿Dónde?», lo que ve cada quien, administrar, mover y respaldo |
 | `41-tablero.js` | Inicio armable: tableros por omisión, editar, arrastrar, catálogo, nota, gráfica, portada de sala, permisos y respaldo |
-| `42-ejemplo.js` | La empresa de ejemplo: se arma con cifras fijas, lo que ve cada persona, «Crear mi empresa» y que no toque una empresa propia |
 | `43-historial-filas.js` | Historial de las filas: fila nueva y lo escrito enseguida como su creación, cambios juntados, la ficha con «Volver a», otra persona, «Actividad» con filtro, eliminar y «Recuperar fila», depuración (90 días y 50 por fila), no va en el respaldo, versión 6 y borrar la base; celular oscuro y alto contraste |
 | `44-caja-chica.js` | Caja chica: color con celda vacía, la plantilla y sus columnas, número consecutivo (no se escribe, no se reusa, numera lo que había), saldo acumulado (orden del número, no de la vista; saldo inicial en la franja; la caja siguiente lo arrastra) y «Eliminar todos los datos» con confirmación; celular oscuro y alto contraste |
 | `45-archivos-celular.js` | El Inicio en el celular: escritorio sin cambios; Páginas con carpetas y su cuenta, color de la sala, recientes, entrar a una carpeta (dirección, foco, ruta, páginas de la sala), orden, «+» en la sala, menú «⋯» y permisos, Atrás y el chip suben, buscar, barra lateral, abrir una página sin navegación inferior; secciones Inicio y Empresa, recordar la sección; variantes oscuro y alto contraste, ×1.5 OpenDyslexic y 320 px |
-| `46-cedis.js` | Pedidos al Cedis con dos navegadores: plantilla con ejemplos, ajustes, invitación (solo su sucursal, clave aparte), la sucursal sin espacio se conecta, mínimo y múltiplo, enviar y versión 2, recibir (repetido, viejo, firma alterada, otra sucursal), qué cambió, consolidado y quién falta, confirmar con faltante, la sucursal lo ve, surtido, hojas, lista de compra y CSV, formato actualizado, repetir el último pedido, cambiar clave, respaldo; celular y alto contraste |
 | `47-servidor-local.js` | El servidor de la oficina con dos dispositivos: qué sirve y qué no, la clave, conectar a un servidor vacío y empezar, recibir todo en otro dispositivo y elegir quién eres, la página que edita otro se abre para leer y «Editar aquí» la pasa, «Trabajando ahora» entre dispositivos, una fila en vivo, sin conexión y al volver, «Tus datos», «Eliminar todos los datos» no toca el servidor, reiniciar sin perder datos, gana el cambio más reciente, «Subir lo de este dispositivo» y que sin servidor no haga nada |
 | `48-inicio-sencillo.js` | El Inicio sencillo en la computadora: el saludo, «Crear nuevo», «Usar una plantilla» (con cuántas hay según los módulos) y «Tus páginas»; los tableros no se ven ni se arman; crear en blanco (en la General y en Privado), abrir Crear y volver con Esc, teclado; «Tableros y accesos rápidos» (abrir, recordar, ocultar); el celular sin cambios; claro, oscuro, alto contraste, ×1.5 OpenDyslexic y 900 px |
 | `49-tablas-excel.js` | Las tablas de las bases como Excel: Tab sin regresar a la izquierda (la celda con el foco siempre se ve, también después de volver a dibujar) y la primera columna fija; Tab con salto de fila, Enter a la columna donde empezó el Tab y fila nueva al final, flechas también por las calculadas, Inicio, Fin y Ctrl; escribir reemplaza, F2, Esc; listas y fechas sin cambiar con flechas; rango (Mayús+flechas, Mayús+clic, arrastrar) con suma, promedio y cuenta, Ctrl+C, Supr, Ctrl+D y Ctrl+Z; pegar de Excel (números, fechas, casillas, columnas calculadas, filas nuevas, un valor en un rango); la tabla simple con Tab; celular, oscuro y alto contraste |

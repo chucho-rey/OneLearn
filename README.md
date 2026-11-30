@@ -1,7 +1,7 @@
 # OneBook
 
 Espacio de trabajo de **bloques y plantillas** para empresas de 5 a 100 personas: ventas, cobros, inventario, gastos, caja
-chica, recursos humanos y pedidos al Cedis, en páginas que cada departamento arma a su medida, con salas por departamento
+chica y recursos humanos, en páginas que cada departamento arma a su medida, con salas por departamento
 y un Inicio que cada quien arma. Todo se guarda en el navegador; lo local es gratis.
 
 - Sitio: <https://chucho-rey.github.io/OneLearn/> (la rama `main` se publica sola con GitHub Pages).

@@ -96,7 +96,7 @@ var SEMILLAS={
     {id:'k-concepto',nombre:'Concepto',tipo:'texto'},
     {id:'k-num',nombre:'Número de movimiento',tipo:'consecutivo'},
     {id:'k-fecha',nombre:'Fecha',tipo:'fecha'},
-    {id:'k-suc',nombre:'Sucursal',tipo:'seleccion',opciones:['HM Montejo']},
+    {id:'k-suc',nombre:'Sucursal',tipo:'seleccion',opciones:['Sucursal Centro']},
     {id:'k-prov',nombre:'Proveedor',tipo:'texto'},
     {id:'k-tipo',nombre:'Ingreso/Egreso',tipo:'seleccion',opciones:['Ingreso','Egreso'],colores:[{op:'igual',val:'Ingreso',tono:'bien'},{op:'igual',val:'Egreso',tono:'mal'}]},
     {id:'k-monto',nombre:'Monto',tipo:'moneda',pie:'suma'},

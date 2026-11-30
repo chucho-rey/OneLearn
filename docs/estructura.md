@@ -6,16 +6,12 @@ editor (Tiptap), y el resultado ya está guardado en `assets/vendor/`.
 ## Archivos
 
 ```
-index.html            Bienvenida para empresas: Inicio de ejemplo dibujado, la empresa de ejemplo, cómo se organiza,
-                      herramientas por área, calculadora de precio, precios y preguntas. Con datos, va a inicio.html
-                      (con ?conoce se queda)
-ejemplo.html          Arma la empresa de ejemplo (Ferretería El Clavo) en un navegador sin empresa (ejemplo.js)
+index.html            Solo lleva al Inicio
 app.html              Pestañas dentro de la app (cada pestaña es una página en un iframe); la app instalada abre aquí
 entrar.html           «Crea tu empresa»: empresa, departamentos y páginas para empezar; ?editar cambia los módulos;
                       también restaura un respaldo
 empresa.html          «Tu empresa»: personas (rol, departamentos, PIN), departamentos y salas (tuempresa.js)
 sala.html             Una sala (?id=sa-… o ?id=privado; ?nueva crea una): portada, quién entra, páginas, herramientas
-recibir.html          Abre los enlaces entre un Cedis y sus sucursales: invitación, pedido, confirmación y formato (recibir.js)
 inicio.html           Inicio: avisos; en la computadora, «Crear nuevo» y «Usar una plantilla»; «Tus páginas» (explorador;
                       en el celular, carpetas); tableros «De tu empresa» y «Lo tuyo», «Prepara tu negocio» y páginas
                       listas para usar (en la computadora, con «Tableros y accesos rápidos»)
@@ -25,8 +21,8 @@ ayuda.html            Ayuda: cada herramienta paso a paso (se genera; ayuda.js y
 manifest.webmanifest  Datos para instalar OneBook como app
 sw.js                 Service worker: guarda el sitio para usarlo sin conexión
 assets/css/           base.css (identidad, tokens, barra lateral y su árbol, página y bloques), editor.css, negocio.css,
-                      bases.css, cedis.css, empresa.css, tablero.css, explorador.css, archivos.css, permisos.css,
-                      versiones.css, landing.css, entrar.css, pestanas.css, ayuda.css, imprimir.css
+                      bases.css, empresa.css, tablero.css, explorador.css, archivos.css, permisos.css,
+                      versiones.css, entrar.css, pestanas.css, ayuda.css, imprimir.css
 assets/js/ajustes.js  Ajustes de lectura (tema, contraste, tamaño, fuente, espacios, ancho, barra) en el head
 assets/js/perfil.js   Perfil del espacio y sus módulos (negocio, rh); en el head, después de ajustes.js
 assets/js/base.js     Utilidades (AT.$, AT.esc, AT.ico…), íconos, la página actual y folios
@@ -49,8 +45,6 @@ assets/js/pagos.js, negocio.js, caja.js, fiado.js, gastos.js, venta.js, precio.j
                       Plan de pagos y bloques de la tienda
 assets/js/bases.js, basedatos.js  Motor y bloque de las bases de datos (la tabla se llena como en Excel)
 assets/js/inventario.js, factura.js, reporte.js, indicadores.js  Inventario, factura XML, reportes, indicadores
-assets/js/cedis.js, pedidos.js  Pedidos al Cedis: bases, claves, enlaces firmados y los bloques del Cedis y del pedido
-assets/js/recibir.js  La página que abre los enlaces del Cedis (recibir.html)
 assets/js/sincro.js   Sincronización con el servidor de la oficina: conectar, subir, bajar, presencia y el estado
 assets/js/nomina.js, rh.js, equipo.js  Recursos humanos: motor 2026, calculadoras y tu equipo
 assets/js/versiones.js  Ventana «Historial de versiones» (el motor está en datos.js)
@@ -58,7 +52,6 @@ assets/js/exportar.js, imprimir.js, exportar-docx.js  Imprimir o exportar: PDF (
 assets/js/buscar.js   Búsqueda Ctrl K en tus páginas y en la Ayuda
 assets/js/inicio.js   El Inicio: los dos recuadros, tableros por omisión (se montan al verse), accesos rápidos,
                       «Mi negocio», «Tu equipo», avisos
-assets/js/landing.js, ejemplo.js  Bienvenida y empresa de ejemplo
 assets/js/entrar.js, pestanas.js, lectura.js, app.js, respaldo.js, ayuda.js, zen.js
                       Crea tu empresa, pestañas, panel Lectura, app instalable, Tus datos y papelera,
                       Ayuda, modo zen y atajos
@@ -75,15 +68,14 @@ docs/                 Esta documentación y el estado del trabajo (ESTADO.md)
 ## Orden de los scripts
 
 Los scripts son clásicos y comparten `window.AT`. Orden: `ajustes.js` y `perfil.js` (en el head), `base.js`, `datos.js`,
-`sincro.js` (en las páginas de la app; no en `imprimir.html` ni `ejemplo.html`), `empresa.js`, `barra.js`, `persona.js`, `lectura.js`, `app.js`, `respaldo.js`, `crear.js`, `buscar.js` y después los de
+`sincro.js` (en las páginas de la app; no en `imprimir.html`), `empresa.js`, `barra.js`, `persona.js`, `lectura.js`, `app.js`, `respaldo.js`, `crear.js`, `buscar.js` y después los de
 cada página (`entrar.html` e `imprimir.html` cargan `empresa.js` sin la barra).
 
 - `documento.html`: `bloques.js`, `vendor/tiptap.min.js`, `editor.js`, `piezas.js`, los bloques de negocio y de recursos
   humanos, `bases.js`, `basedatos.js`, `inventario.js`, `reporte.js`, `indicadores.js`, `equipo.js`, `factura.js`,
-  `cedis.js`, `pedidos.js`, `exportar.js`, `exportar-docx.js`, `documento.js`, `versiones.js`, `permisos.js` y `zen.js`.
+  `exportar.js`, `exportar-docx.js`, `documento.js`, `versiones.js`, `permisos.js` y `zen.js`.
 - `inicio.html`: los bloques que se dibujan vivos en los tableros, `explorador.js`, `tablero.js`, `archivos.js` e
   `inicio.js` (en ese orden).
-- `recibir.html`: `bloques.js`, `bases.js`, `cedis.js` y `recibir.js`.
 - `ayuda.html`: `bloques.js`, `zen.js` y `ayuda.js`.
 
 Un bloque nuevo que deba verse en el editor, al leer y al imprimir se carga en `documento.html` e `imprimir.html` (y en
@@ -105,7 +97,7 @@ Un bloque nuevo que deba verse en el editor, al leer y al imprimir se carga en `
 Tipos de bloque: `paragraph`, `heading` (niveles 2 y 3; los de nivel 2 son las secciones), listas (`bulletList`,
 `orderedList`, `taskList`), `blockquote`, `codeBlock`, `horizontalRule`, `table`, `callout` (`info`, `aviso`, `idea`),
 `columnas`, `desplegable`, `indice` y `resumen`, más los que registran otros archivos (piezas, bloques de negocio, base de
-datos, reportes, recursos humanos, Cedis). El texto admite negrita, cursiva, subrayado, tachado, código, enlace, resaltado,
+datos, reportes, recursos humanos). El texto admite negrita, cursiva, subrayado, tachado, código, enlace, resaltado,
 subíndice y superíndice, y el enlace a otra página («@», nodo `cita`). El dibujo nunca interpreta el texto como HTML y
 descarta enlaces `javascript:`.
 
@@ -164,13 +156,6 @@ departamento; se recuerdan abiertas), por tipo y la papelera. Se recorre con fle
 ubicación cambia el explorador (en el celular, abre la carpeta); desde otra página abre el Inicio ahí. «Mi negocio» y «Tu
 equipo» no cuentan como páginas (están en el tablero).
 
-## Bienvenida y empresa de ejemplo (E5)
-
-`index.html` es para pymes de 5 a 100 personas, con precios (local gratis; la nube «Próximamente» sin cifra) y preguntas
-honestas (varias personas hoy, permisos que aún no protegen, CFDI, nómina, Excel). `ejemplo.html` arma Ferretería El Clavo
-con cifras fijas (semilla) y fechas relativas a hoy; con una empresa propia no toca nada. «Crear mi empresa» borra el
-ejemplo (`AT.datos.borrarTodo`).
-
 ## Pestañas, bloques de la tienda y perfiles
 
 - **Pestañas** (F3): hasta 12, se recuerdan (`aprende-tecnologia:pestanas`) y solo carga la activa; las que llevan 10
@@ -195,7 +180,7 @@ ejemplo (`AT.datos.borrarTodo`).
   cambios de cada fila; no va en el respaldo).
 - **Historial de las filas**: en la ficha de cada fila (quién, cuándo, valor de antes y «Volver a…») y en «⋯ › Actividad»
   de cada base (filtro por persona y «Recuperar fila»). Sin IndexedDB se usa `localStorage`.
-- Ajustes, perfil, empresa, folios, quién eres y el Cedis van en `localStorage`.
+- Ajustes, perfil, empresa, folios y quién eres van en `localStorage`.
 - «Tus datos» muestra cuánto hay guardado y el espacio, si el navegador protege los datos, y permite descargar e importar
   un respaldo en JSON (importar combina: entra lo que no existe y lo más reciente; nunca borra). «Empezar de cero ›
   Eliminar todos los datos» (con confirmación y la opción de descargar antes un respaldo) borra todo del navegador y abre
@@ -225,13 +210,8 @@ sitio y pide primero a la red. Al agregar o quitar un archivo del sitio, actual�
   galería y calendario; filtro, orden, totales, ficha de cada fila, deshacer, CSV y formato condicional. Importa
   respaldos de Bases unificadas.
 - **Caja chica**: plantilla mensual («Caja chica de noviembre de 2026») con Concepto, Número de movimiento, Fecha,
-  Sucursal (HM Montejo), Proveedor, Ingreso/Egreso (verde o rojo), Monto y Saldo; la franja muestra saldo inicial
+  Sucursal (Sucursal Centro, inventada), Proveedor, Ingreso/Egreso (verde o rojo), Monto y Saldo; la franja muestra saldo inicial
   (editable), ingresos, egresos y saldo final. La caja chica nueva empieza con el saldo final de la anterior.
-- **Pedidos al Cedis** (F8, sin servidor): el Cedis invita a cada sucursal con un enlace que lleva su clave; la sucursal
-  llena su pedido (mínimo, múltiplo, fecha de entrega, notas) y lo manda con un enlace firmado por WhatsApp o correo; el
-  Cedis lo revisa (firma, versión, otra sucursal), ve el consolidado (insumo × sucursal, quién falta, llegó tarde), confirma
-  lo que surte (regresa firmado) e imprime hojas de surtido y lista de compra o descarga el CSV. Ninguna sucursal recibe
-  nada de otra.
 - **Inventario y reportes** (F7): productos con existencias, por surtir, estado, valor y ganancia; la nota de venta
   descuenta; pedido por proveedor; factura XML (CFDI 4.0 y 3.3); reportes con comparación y presupuesto, gráfica y
   «Presentar»; indicadores y próximos vencimientos.
