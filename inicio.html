@@ -14,6 +14,7 @@
 <meta name="theme-color" content="#111716" media="(prefers-color-scheme: dark)">
 <link rel="preload" href="assets/fonts/ibm-plex-sans-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <script src="assets/js/ajustes.js"></script>
+<script src="assets/js/sesion.js"></script>
 <script src="assets/js/perfil.js"></script>
 <link rel="stylesheet" href="assets/css/base.css">
 <link rel="stylesheet" href="assets/css/negocio.css">
@@ -35,11 +36,6 @@
       <h1 id="saludo">Hola</h1>
       <p class="ini-sub" id="iniSub"></p>
 
-      <div class="ini-resp ini-aviso" id="iniQuien" role="region" aria-labelledby="iniQuienT" hidden>
-        <p><b id="iniQuienT">¿Quién eres?</b> <span>Esta computadora no sabe quién la está usando. Elige tu nombre para seguir con tus permisos.</span></p>
-        <div class="ini-resp-b"><button class="btn pri" type="button" id="iniQuienB">Elegir quién soy</button></div>
-      </div>
-
       <!-- En la computadora, el Inicio es sencillo: dos maneras de empezar y tus páginas (inicio.js) -->
       <section class="ini-dos" id="iniDos" aria-labelledby="t-dos">
         <h2 class="vh" id="t-dos">Empezar una página</h2>
@@ -55,10 +51,6 @@
 
       <section class="ini-sec ini-paginas" id="iniPaginas" aria-labelledby="t-docs">
         <div class="ini-sec-h"><h2 id="t-docs" tabindex="-1">Tus páginas</h2></div>
-        <div class="ini-resp" id="iniRespaldo" role="region" aria-label="Recordatorio de respaldo" hidden>
-          <p id="iniRespaldoTxt"></p>
-          <div class="ini-resp-b"><button class="btn pri" type="button" id="iniRespaldoSi">Descargar respaldo</button><button class="btn" type="button" id="iniRespaldoNo">Recordármelo en una semana</button></div>
-        </div>
         <!-- El explorador de tus páginas (explorador.js) -->
         <div class="xp" id="xp"></div>
         <!-- En el celular, tus páginas como una app de archivos (archivos.js) -->

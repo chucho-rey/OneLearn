@@ -67,13 +67,14 @@ var MODS={
         var d=l.filter(function(x){return x.id===cfg.doc})[0];
         if(!d){
           var existe=TODAS.some(function(x){return x.id===cfg.doc}),crear=cfg.crear&&AT.tablero.creadores&&AT.tablero.creadores[cfg.crear];
-          /* Existe pero no la ves: el módulo no se muestra (salvo al editar) */
+          /* Existe pero no la ves (o no te llega del servidor, o ya no existe): el módulo no se muestra (salvo al editar) */
           if(existe){ctx.ocultar(true);vacio(el,'No tienes acceso a esta página.');return}
+          if(!crear){ctx.ocultar(true);vacio(el,'Esa página ya no existe o no tienes acceso.');return}
           if(crear&&!ctx.creando[cfg.doc]){
             ctx.creando[cfg.doc]=true;
             D.documentos.leer(cfg.doc).then(function(ya){return ya||D.documentos.guardar(crear(),{conservarFecha:true})}).catch(function(){});
           }
-          vacio(el,crear?'Preparando…':'Esa página ya no existe.');
+          vacio(el,'Preparando…');
           return;
         }
         ctx.ocultar(false);

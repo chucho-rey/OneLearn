@@ -8,8 +8,8 @@
    Desde «Tu espacio» (entrar.html?editar) se encienden o apagan módulos.
    Se guarda en localStorage (aprende-tecnologia:perfil):
      {perfil:'negocio', modulos:[...], nombre, negocio:{nombre, giro, telefono}, creado:'AAAA-MM-DD'}
-   - Sin perfil, inicio.html manda a entrar.html («Crea tu empresa») antes de pintar, con lo que traiga la dirección;
-     con perfil, entrar.html manda a inicio.html (salvo con ?editar, para cambiar el espacio).
+   - El perfil es de la empresa: llega del servidor con la sincronización (sesion.js decide si se entra o se inicia
+     sesión).
    - En <html> pone las clases con-<módulo> o sin-<módulo> (base.css oculta .m-negocio y .m-rh).
    Se carga en el <head> de todas las páginas, después de ajustes.js. Expone AT.perfil. */
 (function(){
@@ -75,12 +75,4 @@ AT.perfil={
   }
 };
 
-/* Inicio sin perfil: primero «Crea tu empresa» (lo que traiga la dirección sigue en entrar.html) */
-if(!perfil&&/\/inicio\.html$/.test(location.pathname)){
-  location.replace('entrar.html'+location.search+location.hash);
-}
-/* «Crea tu empresa» con un espacio ya creado: al Inicio, salvo para cambiarlo (?editar) */
-else if(perfil&&/\/entrar\.html$/.test(location.pathname)&&!/[?&]editar\b/.test(location.search)){
-  location.replace('inicio.html'+location.hash);
-}
 })();

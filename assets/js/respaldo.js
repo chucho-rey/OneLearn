@@ -1,6 +1,7 @@
 /* OneBook: ventana «Tus datos».
-   Explica dónde se guarda lo que escribes, cuánto espacio ocupa, si el navegador lo protege,
-   y permite descargar un respaldo e importarlo, o eliminar todos los datos para empezar de cero. Se abre desde «Tus datos» en la barra lateral.
+   Explica dónde se guarda lo que escribes (el servidor de la empresa, con una copia aquí), el estado del servidor y de tu
+   sesión, cuánto espacio ocupa la copia y si el navegador la protege; permite descargar un respaldo (quien administra
+   también importarlo) y «Borrar este dispositivo» (cierra la sesión). Se abre desde «Tus datos» en la barra lateral.
    También la ventana «Papelera» (fase F5): las páginas que eliminaste, para recuperarlas o borrarlas para siempre
    (se abre desde «Tus datos», desde «Papelera» al final de tus páginas o con cualquier [data-papelera]).
    «Importar respaldo» también abre un respaldo de Bases unificadas (cada libro, una página con sus bases).
@@ -35,7 +36,7 @@ function crear(){
   dlg.setAttribute('aria-labelledby','tdT');
   dlg.innerHTML='<div class="at-h"><h2 id="tdT">Tus datos</h2>'+
     '<button class="lec-x" type="button" data-td="cerrar" aria-label="Cerrar">'+ico('close')+'</button></div>'+
-    '<p class="td-p">Lo que escribes en OneBook se guarda solo en este navegador, en este dispositivo. No se sube a ningún servidor.</p>'+
+    '<p class="td-p">Lo que escribes en OneBook se guarda en el servidor de tu empresa, con una copia en este dispositivo para que sigas trabajando sin conexión. El servidor hace un respaldo cada día.</p>'+
     '<div class="td-sec td-espacio" id="tdEspacio"></div>'+
     '<div class="td-sec td-sx" id="tdSx" hidden></div>'+
     '<dl class="td-res" id="tdRes"></dl>'+
@@ -44,20 +45,19 @@ function crear(){
     '<div class="td-sec" id="tdProt"></div>'+
     '<div class="td-sec" id="tdPap"></div>'+
     '<div class="td-sec"><h3>Respaldo</h3>'+
-      '<p class="td-p">Descarga una copia de todo en un archivo y guárdala en otro lugar, como tu nube o una memoria USB. Con ella recuperas tus datos en otro navegador o si borras los de este.</p>'+
+      '<p class="td-p">Descarga en un archivo una copia de lo que ves en este dispositivo y guárdala en otro lugar, como tu nube o una memoria USB.</p>'+
       '<p class="td-p td-ult" id="tdUlt"></p>'+
       '<div class="td-bt"><button class="btn pri" type="button" data-td="descargar">Descargar respaldo</button>'+
-      '<button class="btn" type="button" data-td="importar">Importar respaldo</button>'+
+      '<button class="btn" type="button" data-td="importar" id="tdImportar">Importar respaldo</button>'+
       '<input type="file" accept=".json,application/json" id="tdArchivo" hidden></div>'+
       '<p class="td-msg" id="tdMsg" role="status"></p>'+
     '</div>'+
-    '<div class="td-sec td-borrar"><h3>Empezar de cero</h3>'+
-      '<p class="td-p">Borra de este navegador todas tus páginas, bases de datos, plantillas, la papelera, tu empresa y tus ajustes, para probar OneBook como la primera vez. Si este dispositivo está conectado al servidor de la oficina, solo se borra lo de aquí (y queda desconectado).</p>'+
-      '<div class="td-bt"><button class="btn danger" type="button" data-td="borrar">Eliminar todos los datos</button></div>'+
+    '<div class="td-sec td-borrar"><h3>Este dispositivo</h3>'+
+      '<p class="td-p">Borra de este dispositivo la copia de tus datos y cierra tu sesión. En el servidor no se borra nada: la próxima vez que entres, vuelve todo lo que puedes ver.</p>'+
+      '<div class="td-bt"><button class="btn danger" type="button" data-td="borrar">Borrar este dispositivo</button></div>'+
       '<div class="td-conf" id="tdConf" hidden role="group" aria-labelledby="tdConfT">'+
-        '<p class="td-p" id="tdConfT"><b>¿Eliminar todo?</b> No se puede deshacer. Si quieres conservar algo, descarga antes un respaldo.</p>'+
-        '<div class="td-bt"><button class="btn danger" type="button" data-td="borrarSi">Sí, eliminar todo</button>'+
-        '<button class="btn" type="button" data-td="descargar">Descargar respaldo primero</button>'+
+        '<p class="td-p" id="tdConfT"><b>¿Borrar este dispositivo y cerrar sesión?</b> Lo que todavía no se haya subido al servidor se pierde.</p>'+
+        '<div class="td-bt"><button class="btn danger" type="button" data-td="borrarSi">Sí, borrar y cerrar sesión</button>'+
         '<button class="btn" type="button" data-td="borrarNo">Cancelar</button></div></div>'+
     '</div>';
   document.body.appendChild(dlg);
@@ -75,20 +75,16 @@ function crear(){
       },function(){mensaje('No se pudo crear el respaldo. Inténtalo otra vez.',true)});
     }else if(a==='importar')$('#tdArchivo',dlg).click();
     else if(a==='proteger')AT.datos.pedirPersistencia().then(pintar);
-    else if(a==='sxConectar'){cerrar();AT.sincro.conectar()}
     else if(a==='sxAhora'){b.setAttribute('aria-disabled','true');AT.sincro.ahora().then(function(){b.removeAttribute('aria-disabled');pintarSx()})}
-    else if(a==='sxDesconectar'){
-      if(b.getAttribute('data-seguro')!=='1'){b.setAttribute('data-seguro','1');b.textContent='¿Seguro? Toca otra vez para desconectar';return}
-      AT.sincro.desconectar();
-    }
+    else if(a==='sxCuenta'){var sp=$('#sidePersona');cerrar();if(AT.persona)AT.persona.abrir(sp)}
     else if(a==='borrar'){$('#tdConf',dlg).hidden=false;$('[data-td="borrarSi"]',dlg).focus()}
     else if(a==='borrarNo'){$('#tdConf',dlg).hidden=true;$('[data-td="borrar"]',dlg).focus()}
     else if(a==='borrarSi'){
       if(b.getAttribute('aria-disabled')==='true')return;
-      b.setAttribute('aria-disabled','true');b.textContent='Eliminando…';
-      AT.datos.borrarTodo().then(function(){location.href=AT.rutas.raiz+'entrar.html'},function(){
-        b.removeAttribute('aria-disabled');b.textContent='Sí, eliminar todo';
-        mensaje('No se pudieron eliminar los datos. Cierra las otras pestañas de OneBook e inténtalo otra vez.',true);
+      b.setAttribute('aria-disabled','true');b.textContent='Borrando…';
+      AT.sesion.salir().catch(function(){
+        b.removeAttribute('aria-disabled');b.textContent='Sí, borrar y cerrar sesión';
+        mensaje('No se pudo borrar este dispositivo. Cierra las otras pestañas de OneBook e inténtalo otra vez.',true);
       });
     }
     else if(a==='papelera'){cerrar();abrirPapelera()}
@@ -112,7 +108,7 @@ function crear(){
       /* La empresa del respaldo: nueva, juntada con la tuya o de otra empresa (no se junta) */
       var emp=r.empresa==='nueva'?' También llegó la empresa, con sus personas y departamentos.':r.empresa==='combinada'?' Tu empresa recibió los cambios de personas y departamentos.':
         r.empresa==='otra'?' La empresa del respaldo es otra: sus personas y departamentos no se juntaron con los tuyos.':'';
-      if(!n&&!r.empresa)mensaje('No había nada nuevo: todo lo del respaldo ya estaba aquí.',false);
+      if(!n&&(!r.empresa||r.empresa==='otra'))mensaje('No había nada nuevo: todo lo del respaldo ya estaba aquí.'+emp,false);
       else mensaje('Se recuperaron '+plural(r.documentos,'página','páginas')+(r.bases?', '+plural(r.bases,'base de datos','bases de datos'):'')+(r.plantillas?', '+plural(r.plantillas,'plantilla','plantillas'):'')+
         '. Lo que ya tenías y era más reciente se conservó.'+emp,false);
       pintar();
@@ -141,24 +137,20 @@ function pintarEspacio(){
     '<div class="td-bt">'+(e?'<a class="btn" href="'+AT.rutas.raiz+'empresa.html">Tu empresa</a>':'')+
     (!e||E.esAdmin()?'<a class="btn" href="'+AT.rutas.raiz+'entrar.html?editar">Cambiar tu espacio</a>':'')+'</div>';
 }
-/* El servidor de la oficina (sincro.js): a qué está conectado este dispositivo y cómo va */
+/* El servidor (sincro.js): quién inició sesión aquí y cómo va la sincronización */
 function pintarSx(){
   var c=$('#tdSx',dlg),S=AT.sincro;
-  if(!S||!S.hay){c.hidden=true;return}
+  if(!S||!S.hay||!S.conectado()){c.hidden=true;return}
   c.hidden=false;
-  if(!S.conectado()){
-    c.innerHTML='<h3>Servidor de la oficina</h3><p class="td-p">Este OneBook viene del servidor de tu oficina, pero este dispositivo no está conectado: lo que hagas se queda aquí.</p>'+
-      '<div class="td-bt"><button class="btn pri" type="button" data-td="sxConectar">Conectar este dispositivo</button></div>';
-    return;
-  }
-  var e=S.estado(),x=S.texto();
-  c.innerHTML='<h3>Servidor de la oficina</h3><dl><dt>Servidor</dt><dd>'+esc(e.nombre||'—')+'</dd><dt>Este dispositivo</dt><dd>'+esc(e.dispositivo||'—')+'</dd>'+
+  var e=S.estado(),x=S.texto(),ses=AT.sesion&&AT.sesion.actual();
+  c.innerHTML='<h3>Servidor</h3><dl><dt>Sesión</dt><dd>'+esc(ses?(ses.persona.nombre||'Sin nombre')+' ('+ses.usuario+')':'—')+'</dd><dt>Este dispositivo</dt><dd>'+esc(e.dispositivo||'—')+'</dd>'+
     '<dt>Estado</dt><dd>'+esc(x.l)+'</dd><dt>Última sincronización</dt><dd>'+(e.ultima?esc(new Date(e.ultima).toLocaleString('es-MX',{dateStyle:'medium',timeStyle:'short'})):'Todavía no')+'</dd></dl>'+
-    '<p class="td-p">Lo que haces aquí se guarda también en el servidor y llega a los demás dispositivos. «Eliminar todos los datos» solo borra lo de este dispositivo.</p>'+
-    '<div class="td-bt"><button class="btn" type="button" data-td="sxAhora">Sincronizar ahora</button><button class="btn danger" type="button" data-td="sxDesconectar">Desconectar este dispositivo</button></div>';
+    '<div class="td-bt"><button class="btn" type="button" data-td="sxAhora">Sincronizar ahora</button><button class="btn" type="button" data-td="sxCuenta">Tu cuenta</button></div>';
 }
 function pintar(){
   pintarEspacio();pintarSx();
+  /* Importar un respaldo sube lo del archivo a la empresa: solo quien la administra */
+  var imp=$('#tdImportar',dlg);if(imp)imp.hidden=!(AT.empresa&&AT.empresa.esAdmin());
   AT.datos.papelera.todos().then(function(l){
     $('#tdPap',dlg).innerHTML='<h3>Papelera</h3><p class="td-p">'+(l.length?plural(l.length,'página','páginas')+' en la papelera. Se borran solas a los '+AT.datos.papelera.DIAS+' días.':'La papelera está vacía.')+'</p>'+
       (l.length?'<div class="td-bt"><button class="btn" type="button" data-td="papelera">Ver la papelera</button></div>':'');

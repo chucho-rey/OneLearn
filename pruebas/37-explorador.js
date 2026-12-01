@@ -1,11 +1,11 @@
 /* El explorador de tus páginas (Inicio) y los permisos: columnas (nombre, modificado y por quién, tipo, trabajando
    ahora, permisos y tamaño), ordenar, ubicaciones, buscar, teclado, selección y acciones (favorita, papelera con
    «Deshacer»), menú de cada página (clic derecho y «⋯»), duplicar, columnas y tarjetas; quién tiene abierta una
-   página; «Personas y permisos» (tu nombre, invitar, cambiar, quitar); una página de otra persona se abre solo para
-   leer y se pide permiso; el recorrido entre dos personas con respaldos (pedir, aprobar y recibir el permiso);
-   restaurar tu respaldo en otro navegador conserva tus páginas; celular, contraste y desbordes. */
+   página; «Personas y permisos» (tu nombre, dar acceso a alguien de tu empresa, cambiar, quitar); una página de otra
+   persona se abre solo para leer y se pide permiso; el recorrido entre dos personas de la empresa, cada una con su
+   cuenta y a través del servidor (pedir, aprobar y recibir el permiso al momento); celular, contraste y desbordes. */
 'use strict';
-const {prueba,pagina,cerrar,listo,revisar}=require('./lib');
+const {prueba,pagina,cerrar,listo,revisar,subido,cuenta,iniciarSesion}=require('./lib');
 const NEG={perfil:'negocio',modulos:['negocio'],nombre:'Ana',negocio:{nombre:'Abarrotes Ana',giro:'tienda',telefono:''},creado:'2026-01-01'};
 const CAP=process.env.CAPTURAS||'';
 function filas(p){return p.evaluate(function(){return [].map.call(document.querySelectorAll('#xpLista [data-fila]'),function(f){var a=f.querySelector('.xp-a span');return a?a.textContent:''})})}
@@ -127,17 +127,22 @@ prueba('Explorador de páginas y permisos',async function({browser,base,r}){
   r.cumple(/por Ana/.test(await p.textContent('#xpLista [data-fila="'+idInv+'"] .xp-c-mod'))||/por Tú/.test(await p.textContent('#xpLista [data-fila="'+idInv+'"] .xp-c-mod')),'«Modificado» dice quién la editó');
 
   /* ---------- Personas y permisos (eres la propietaria) ---------- */
+  /* La página pasa a Privado (en la sala General toda la empresa edita): solo entra su lista */
+  await p.evaluate(function(id){return AT.datos.acceso.mover(id,'privado')},idInv);
+  /* Luis y María, de la empresa, con su cuenta */
+  const gente=await p.evaluate(function(){return {luis:AT.empresa.agregarPersona({nombre:'Luis Gómez',correo:'luis@ejemplo.com'}).id,maria:AT.empresa.agregarPersona({nombre:'María',correo:'maria@ejemplo.com'}).id}});
+  await subido(p);
+  const ctaLuis=await cuenta(p,gente.luis);
   await p.click('#xpLista [data-fila="'+idInv+'"] [data-k="perm"]');
   await p.waitForSelector('dialog.perm-dlg[open]');
   r.cumple(/Personas y permisos/.test(await p.textContent('dialog.perm-dlg'))&&/Propietario/.test(await p.textContent('.perm-l')),'«Permisos» abre la ventana con quién tiene acceso');
   await p.click('[data-perm="yo"]');await p.fill('#permYoNombre','Ana López');await p.fill('#permYo [name="correo"]','ana@ejemplo.com');await p.click('#permYo [type="submit"]');await p.waitForTimeout(200);
   r.cumple(/Ana López \(tú\)/.test(await p.textContent('.perm-l'))&&/ana@ejemplo\.com/.test(await p.textContent('.perm-l')),'pones tu nombre y correo');
-  await p.fill('#permInvCorreo','no-es-correo');await p.click('#permInv [type="submit"]');await p.waitForTimeout(200);
-  r.cumple(/Escribe un correo válido/.test(await p.textContent('#permMsg')),'un correo mal escrito se avisa');
-  await p.fill('#permInv [name="nombre"]','Luis Gómez');await p.fill('#permInvCorreo','luis@ejemplo.com');await p.selectOption('#permInv [name="rol"]','editor');
-  await p.click('#permInv [type="submit"]');await p.waitForTimeout(400);
-  r.cumple(/Luis Gómez/.test(await p.textContent('.perm-l'))&&/Invitación pendiente/.test(await p.textContent('.perm-l')),'invitar a alguien: queda con su permiso y la invitación pendiente');
-  await p.fill('#permInv [name="nombre"]','María');await p.fill('#permInvCorreo','maria@ejemplo.com');await p.selectOption('#permInv [name="rol"]','lector');await p.click('#permInv [type="submit"]');await p.waitForTimeout(400);
+  r.cumple(!(await p.$('#permInv'))&&/Luis Gómez, María/.test(await p.$$eval('#permEmpP option',function(e){return e.map(function(x){return x.textContent}).join(', ')})),'se comparte con la gente de tu empresa (ya no se invita por correo)');
+  await p.selectOption('#permEmpP',gente.luis);await p.selectOption('#permEmp [name="rol"]','editor');
+  await p.click('#permEmp [type="submit"]');await p.waitForTimeout(400);
+  r.cumple(/Luis Gómez/.test(await p.textContent('.perm-l'))&&!/Invitación pendiente/.test(await p.textContent('.perm-l')),'dar acceso a alguien de tu empresa: queda con su permiso');
+  await p.selectOption('#permEmpP',gente.maria);await p.selectOption('#permEmp [name="rol"]','lector');await p.click('#permEmp [type="submit"]');await p.waitForTimeout(400);
   const luis=await p.evaluate(function(){return [].filter.call(document.querySelectorAll('.perm-p'),function(li){return /Luis/.test(li.textContent)})[0].querySelector('select').id});
   await p.selectOption('#'+luis,'admin');await p.waitForTimeout(400);
   const roles=await p.evaluate(function(id){return AT.datos.documentos.leer(id).then(function(d){return d.acceso.personas.map(function(x){return x.nombre+':'+x.rol}).join(',')})},idInv);
@@ -166,23 +171,17 @@ prueba('Explorador de páginas y permisos',async function({browser,base,r}){
   r.cumple(await p.evaluate(function(){return document.activeElement&&document.activeElement.getAttribute('data-k')==='perm'}),'al cerrar, el foco vuelve a la columna de permisos');
   await revisar(p,r,'Explorador (escritorio)');
   if(CAP)await p.locator('#iniPaginas').screenshot({path:CAP+'/explorador.png'});
-  const respaldoAna=await p.evaluate(function(){return AT.datos.exportar()});
-  await cerrar(p);
+  /* Luis queda con «Solo puede ver» */
+  await p.click('#xpLista [data-fila="'+idInv+'"] [data-k="perm"]');await p.waitForSelector('dialog.perm-dlg[open]');
+  await p.selectOption('#permR-'+gente.luis,'lector');await p.waitForTimeout(300);
+  await p.keyboard.press('Escape');await p.waitForTimeout(200);
+  await subido(p);
 
-  /* ---------- Otra persona: Luis recibe la página (por respaldo), la ve, pide permiso ---------- */
-  const l=await pagina(browser,{ancho:1280,alto:900,reducir:true,perfil:{perfil:'negocio',modulos:['negocio'],nombre:'Luis',negocio:{nombre:'Tienda Luis',giro:'tienda',telefono:''},creado:'2026-01-01'}});
-  await l.goto(base+'inicio.html');await listo(l,500);
-  await l.evaluate(function(){AT.datos.cambiarYo({nombre:'Luis Gómez',correo:'luis@ejemplo.com'})});
-  /* Solo la página de inventario, con María otra vez como lectora y Luis como lector */
-  const soloInv=JSON.parse(JSON.stringify(respaldoAna));
-  soloInv.documentos=soloInv.documentos.filter(function(d){return d.id===idInv});
-  soloInv.documentos[0].acceso.personas.forEach(function(x){if(x.correo==='luis@ejemplo.com')x.rol='lector'});
-  soloInv.documentos[0].acceso.cambio=new Date(Date.now()+1000).toISOString();
-  ['plantillas','bases','filas'].forEach(function(k){soloInv[k]=[]});
-  await l.evaluate(function(d){return AT.datos.importar(d)},soloInv);
-  r.cumple(await l.evaluate(function(){return AT.datos.yo().nombre==='Luis Gómez'}),'importar páginas de otra persona no te cambia quién eres');
-  await l.reload();await listo(l,700);await l.waitForSelector('#xpLista [data-fila]');
-  r.igual(await l.textContent('[data-ubic="contigo"] em'),'1','«Compartidas contigo» aparece');
+  /* ---------- Otra persona: Luis entra con su cuenta, ve la página y pide permiso ---------- */
+  const l=await pagina(browser,{ancho:1280,alto:900,reducir:true,perfil:false,servidor:p});
+  await iniciarSesion(l,base,ctaLuis.usuario,ctaLuis.contrasena);
+  await l.waitForSelector('#xpLista [data-fila]');
+  r.igual(await l.textContent('[data-ubic="contigo"] em'),'1','«Compartidas contigo» aparece (el servidor solo le manda lo que puede ver)');
   const fila='#xpLista [data-fila="'+idInv+'"]';
   r.cumple(/Solo puede ver/.test(await l.textContent(fila+' .xp-rol'))&&/Solo lectura/.test(await l.textContent(fila)),'la página dice tu permiso: solo puede ver');
   await l.click(fila+' [data-k="mas"]');await l.waitForSelector('.xp-menu');
@@ -193,42 +192,33 @@ prueba('Explorador de páginas y permisos',async function({browser,base,r}){
   await l.goto(base+'documento.html?id='+idInv);await listo(l,800);
   r.cumple(!(await l.$('.ProseMirror'))&&/Solo puedes ver esta página/.test(await l.textContent('.doc-permiso'))&&await l.isHidden('#docModo'),'la página se abre solo para leer, con un aviso');
   r.igual(await l.textContent('#docEstado'),'Solo lectura','y lo dice arriba');
-  await l.waitForTimeout(300);
-  r.igual(await l.evaluate(function(id){return AT.datos.documentos.leer(id).then(function(d){return d.acceso.personas.filter(function(x){return x.correo==='luis@ejemplo.com'})[0].estado})},idInv),'activo','al abrirla, Luis acepta su invitación');
   await l.click('#docPedirPermiso');await l.waitForSelector('dialog.perm-dlg[open] #permPedirRol');
   r.igual(await l.inputValue('#permPedirRol'),'editor','«Pedir permiso para editar» propone «Puede editar»');
-  r.cumple(!(await l.$('#permInv'))&&!(await l.$('select[data-rol]')),'sin administrar, no puedes invitar ni cambiar permisos');
+  r.cumple(!(await l.$('#permEmp'))&&!(await l.$('select[data-rol]')),'sin administrar, no puedes dar acceso ni cambiar permisos');
   await l.fill('#permPedir [name="mensaje"]','Necesito actualizar las existencias');await l.click('#permPedir [type="submit"]');await l.waitForTimeout(400);
   r.cumple(/Pediste «Puede editar»/.test(await l.textContent('dialog.perm-dlg')),'la solicitud queda pendiente');
   await revisar(l,r,'Pedir permiso');
   if(CAP)await l.locator('dialog.perm-dlg').screenshot({path:CAP+'/pedir.png'});
   await l.keyboard.press('Escape');await l.waitForTimeout(300);
   r.cumple(/Ya pediste «Puede editar»: está pendiente/.test(await l.textContent('.doc-permiso')),'el aviso de la página lo recuerda');
-  const respaldoLuis=await l.evaluate(function(){return AT.datos.exportar()});
+  await subido(l);
 
-  /* ---------- Ana recibe la solicitud (por respaldo) y la aprueba ---------- */
-  const a=await pagina(browser,{ancho:1280,alto:900,reducir:true,perfil:NEG});
-  await a.goto(base+'inicio.html');await listo(a,400);
-  await a.evaluate(function(d){return AT.datos.importar(d)},respaldoAna);
-  r.cumple(await a.evaluate(function(id){return AT.datos.documentos.leer(id).then(function(d){return AT.datos.acceso.rol(d)})},idInv)==='dueno','al restaurar tu respaldo en otro navegador, tus páginas siguen siendo tuyas');
-  await a.evaluate(function(d){return AT.datos.importar(d)},respaldoLuis);
-  await a.reload();await listo(a,700);await a.waitForSelector('[data-ubic="solicitudes"]');
-  r.igual(await a.textContent('[data-ubic="solicitudes"] em'),'1','las solicitudes llegan a «Solicitudes», para quien administra');
-  r.cumple(/1 solicitud/.test(await a.textContent('#xpLista [data-fila="'+idInv+'"] .xp-sol')),'y la página lo marca');
-  await a.click('#xpLista [data-fila="'+idInv+'"] [data-k="perm"]');await a.waitForSelector('dialog.perm-dlg[open] [data-perm="aprobar"]');
-  r.cumple(/Luis Gómez pide «Puede editar»/.test(await a.textContent('.perm-sol'))&&/Necesito actualizar las existencias/.test(await a.textContent('.perm-sol')),'la ventana muestra quién pide qué y su mensaje');
-  r.cumple(!/Invitación pendiente/.test(await a.textContent('.perm-p:has-text("Luis Gómez")')),'y que Luis ya aceptó la invitación');
-  await a.click('[data-perm="aprobar"]');await a.waitForTimeout(400);
-  const rolLuis=await a.evaluate(function(id){return AT.datos.documentos.leer(id).then(function(d){return d.acceso.personas.filter(function(x){return x.correo==='luis@ejemplo.com'})[0].rol})},idInv);
+  /* ---------- Ana recibe la solicitud (por el servidor) y la aprueba ---------- */
+  await p.waitForSelector('[data-ubic="solicitudes"]',{timeout:15000});
+  r.igual(await p.textContent('[data-ubic="solicitudes"] em'),'1','las solicitudes llegan solas a «Solicitudes», para quien administra');
+  r.cumple(/1 solicitud/.test(await p.textContent('#xpLista [data-fila="'+idInv+'"] .xp-sol')),'y la página lo marca');
+  await p.click('#xpLista [data-fila="'+idInv+'"] [data-k="perm"]');await p.waitForSelector('dialog.perm-dlg[open] [data-perm="aprobar"]');
+  r.cumple(/Luis Gómez pide «Puede editar»/.test(await p.textContent('.perm-sol'))&&/Necesito actualizar las existencias/.test(await p.textContent('.perm-sol')),'la ventana muestra quién pide qué y su mensaje');
+  await p.click('[data-perm="aprobar"]');await p.waitForTimeout(400);
+  const rolLuis=await p.evaluate(function(i){return AT.datos.documentos.leer(i.d).then(function(d){return d.acceso.personas.filter(function(x){return x.id===i.l})[0].rol})},{d:idInv,l:gente.luis});
   r.igual(rolLuis,'editor','«Aprobar» le da el permiso');
-  await a.keyboard.press('Escape');await a.waitForTimeout(300);
-  r.cumple(!(await a.$('[data-ubic="solicitudes"]')),'y ya no hay solicitudes');
-  const respaldoAna2=await a.evaluate(function(){return AT.datos.exportar()});
-  await cerrar(a);
+  await p.keyboard.press('Escape');await p.waitForTimeout(300);
+  r.cumple(!(await p.$('[data-ubic="solicitudes"]')),'y ya no hay solicitudes');
+  await subido(p);
+  await cerrar(p);
 
-  /* ---------- Luis recibe el permiso ---------- */
-  await l.evaluate(function(d){return AT.datos.importar(d)},{app:'OneBook',formato:1,documentos:respaldoAna2.documentos.filter(function(d){return d.id===idInv})});
-  await l.waitForFunction(function(){var b=document.getElementById('docModo');return b&&!b.hidden&&!document.querySelector('.doc-permiso')},null,{timeout:8000});
+  /* ---------- Luis recibe el permiso al momento ---------- */
+  await l.waitForFunction(function(){var b=document.getElementById('docModo');return b&&!b.hidden&&!document.querySelector('.doc-permiso')},null,{timeout:15000});
   r.cumple(/Ya puedes editar esta página/.test(await l.textContent('#avisoApp')),'con el permiso nuevo, la página abierta lo avisa al momento');
   await l.click('#avisoApp button:has-text("Editar")');await l.waitForTimeout(400);
   r.cumple(!!(await l.$('.ProseMirror')),'y «Editar» la abre para editar');

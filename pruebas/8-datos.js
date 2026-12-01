@@ -1,8 +1,8 @@
-/* Hito 2.2: tus datos en IndexedDB y el respaldo: exportas, borras los datos del navegador, importas y recuperas
-   todo. */
+/* Hito 2.2: tus datos en IndexedDB (la copia de este dispositivo) y el respaldo: exportas e importas; «Borrar este
+   dispositivo» cierra la sesión y, al volver a entrar, todo regresa del servidor. */
 'use strict';
 const fs=require('fs'),path=require('path'),os=require('os');
-const {prueba,pagina,cerrar,listo,revisar}=require('./lib');
+const {prueba,pagina,cerrar,listo,revisar,subido,iniciarSesion,DUENO}=require('./lib');
 
 /* Lee directamente de IndexedDB, sin pasar por el código del sitio */
 function leerIDB(p,almacen){
@@ -121,24 +121,21 @@ prueba('Hito 2.2 · Guardado en tu dispositivo',async function({browser,base,r})
   await cerrar(h);
   fs.rmSync(archivo,{force:true});fs.rmSync(malo,{force:true});
 
-  /* Recordatorio de respaldo en Inicio */
+  /* ---------- «Borrar este dispositivo»: se cierra la sesión; en el servidor no se borra nada ---------- */
   const rr=await pagina(browser,{ancho:1280});
   await rr.goto(base+'inicio.html');await listo(rr);
-  r.cumple(await rr.isHidden('#iniRespaldo'),'sin páginas, Inicio no pide respaldo');
-  await rr.evaluate(function(){return AT.datos.documentos.guardar({formato:1,tipo:'notas',id:'d-rec',titulo:'Algo',contenido:{type:'doc',content:[]}})});
-  await rr.reload();await listo(rr);
-  r.cumple(await rr.isVisible('#iniRespaldo')&&/Todavía no has descargado/.test(await rr.textContent('#iniRespaldoTxt')),'con una página y sin respaldo, Inicio lo recuerda');
-  await revisar(rr,r,'Inicio con recordatorio de respaldo');
-  await rr.click('#iniRespaldoNo');
-  r.cumple(await rr.isHidden('#iniRespaldo')&&await rr.evaluate(function(){return document.activeElement.id})==='t-docs','«Recordármelo en una semana» lo esconde y el foco no se pierde');
-  await rr.reload();await listo(rr);
-  r.cumple(await rr.isHidden('#iniRespaldo'),'pospuesto, no vuelve a salir al recargar');
-  await rr.evaluate(function(){localStorage.removeItem('aprende-tecnologia:recordar-respaldo');localStorage.setItem('aprende-tecnologia:ultimo-respaldo',new Date(Date.now()-20*864e5).toISOString())});
-  await rr.reload();await listo(rr);
-  r.cumple(/hace 20 días/.test(await rr.textContent('#iniRespaldoTxt')),'si el último respaldo es de hace 20 días, lo dice');
-  const [bajada]=await Promise.all([rr.waitForEvent('download'),rr.click('#iniRespaldoSi')]);
-  await rr.waitForTimeout(200);
-  r.cumple(/onebook-respaldo/.test(bajada.suggestedFilename())&&await rr.isHidden('#iniRespaldo'),'«Descargar respaldo» lo descarga y el recordatorio desaparece',bajada.suggestedFilename());
-  r.cumple(rr.errores.length===0,'recordatorio sin errores',rr.errores);
+  r.cumple(!(await rr.$('#iniRespaldo')),'el Inicio ya no pide descargar respaldos (el servidor respalda cada día)');
+  await rr.evaluate(function(){return AT.datos.documentos.guardar({formato:1,tipo:'notas',id:'d-rec',titulo:'Algo del servidor',contenido:{type:'doc',content:[]}})});
+  await subido(rr);
+  await rr.click('#sideDatos');await rr.waitForSelector('dialog.tus-datos[open]');
+  r.cumple(/Sesión\s*dueno/.test(await rr.textContent('#tdSx'))||/dueno/.test(await rr.textContent('#tdSx')),'«Tus datos» dice con qué cuenta entraste',await rr.textContent('#tdSx'));
+  await rr.click('[data-td="borrar"]');await rr.waitForSelector('#tdConf:not([hidden])');
+  await revisar(rr,r,'confirmar «Borrar este dispositivo»');
+  await Promise.all([rr.waitForURL(/entrar\.html$/),rr.click('[data-td="borrarSi"]')]);await listo(rr);
+  const quedan=await rr.evaluate(function(){return new Promise(function(ok){var q=indexedDB.open('onelearn');q.onsuccess=function(){var db=q.result;var t=db.transaction('documentos').objectStore('documentos').count();t.onsuccess=function(){db.close();ok(t.result)}}})});
+  r.cumple(quedan===0&&await rr.isVisible('#enLogin'),'borra las páginas de este dispositivo y vuelve a «Iniciar sesión»',quedan);
+  await iniciarSesion(rr,base,DUENO.usuario,DUENO.contrasena);
+  r.igual(await rr.evaluate(function(){return AT.datos.documentos.leer('d-rec').then(function(d){return d&&d.titulo})}),'Algo del servidor','al volver a entrar, todo regresa del servidor');
+  r.cumple(rr.errores.length===0,'sin errores',rr.errores);
   await cerrar(rr);
 });

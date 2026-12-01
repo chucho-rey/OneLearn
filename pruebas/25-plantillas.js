@@ -35,7 +35,7 @@ prueba('Plantillas, favoritas y papelera',async function({browser,base,r}){
       listas:document.querySelectorAll('#iniPlantillas .ini-pl').length,mas:!!document.querySelector('#iniEmpezar [data-crear]')};
   });
   r.cumple(ini.rapidas&&ini.acciones==='Corte de hoy | Nueva venta | Anotar fiado | Anotar un gasto','Inicio de negocio: acciones rápidas',ini);
-  r.cumple(ini.prepara&&ini.pasos===5&&ini.n==='0 de 5','«Prepara tu negocio» con 5 pasos, ninguno hecho',ini);
+  r.cumple(ini.prepara&&ini.pasos===4&&ini.n==='0 de 4','«Prepara tu negocio» con 4 pasos, ninguno hecho',ini);
   r.cumple(ini.listas===9&&ini.mas,'nueve páginas listas para usar y «Ver todas las plantillas»',ini);
   await revisar(p,r,'Inicio de negocio en celular');
 
@@ -147,7 +147,7 @@ prueba('Plantillas, favoritas y papelera',async function({browser,base,r}){
       return !!n&&n.textContent==='1'&&!!f&&!!f.querySelector('.xp-fav');
     }),'en el Inicio, el explorador marca la favorita con su estrella y la cuenta en «Favoritas»');
   /* «Prepara tu negocio» se marca solo */
-  r.cumple(await p.evaluate(function(){return [].map.call(document.querySelectorAll('#iniPrepLista .hecho'),function(li){return li.querySelector('b').textContent}).join()==='Haz tu primer corte de caja,Anota a quién le fías,Haz tu primera nota de venta'&&document.getElementById('iniPrepN').textContent==='3 de 5'}),
+  r.cumple(await p.evaluate(function(){return [].map.call(document.querySelectorAll('#iniPrepLista .hecho'),function(li){return li.querySelector('b').textContent}).join()==='Haz tu primer corte de caja,Anota a quién le fías,Haz tu primera nota de venta'&&document.getElementById('iniPrepN').textContent==='3 de 4'}),
     '«Prepara tu negocio» marca solos el corte, el fiado y la nota de venta');
   await revisar(p,r,'Inicio con favoritas y Prepara tu negocio en celular');
   await p.click('#iniPrepOcultar');await p.waitForTimeout(150);

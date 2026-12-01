@@ -115,11 +115,10 @@ document.body.insertAdjacentHTML('afterbegin',
 '<symbol id="i-reparto" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.5V12l6 6M12 12l-6 6"/></symbol>'+
 '<symbol id="i-historial" viewBox="0 0 24 24"><path d="M3.5 12a8.5 8.5 0 1 0 2.5-6"/><path d="M3.5 3.5V8H8M12 7.5V12l3 2"/></symbol>'+
 '<symbol id="i-ayuda" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6v.6"/><path d="M12 17.2v.1"/></symbol>'+
-/* Empresa: la empresa, sus departamentos, el PIN y cambiar de persona */
+/* Empresa: la empresa, sus departamentos y las cuentas (candado) */
 '<symbol id="i-empresa" viewBox="0 0 24 24"><path d="M3.5 20.5h17M6 20.5V5a1 1 0 0 1 1-1h6.5a1 1 0 0 1 1 1v15.5M14.5 9.5H17a1 1 0 0 1 1 1v10M8.5 7.5h3M8.5 11h3M8.5 14.5h3M10 20.5v-2.5"/></symbol>'+
 '<symbol id="i-deptos" viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="7" height="7" rx="1.2"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.2"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.2"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.2"/></symbol>'+
 '<symbol id="i-candado" viewBox="0 0 24 24"><rect x="5" y="10.5" width="14" height="10" rx="1.5"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3M12 14.5v2.5"/></symbol>'+
-'<symbol id="i-cambiar" viewBox="0 0 24 24"><path d="M4 8.5h14.5M15 5l3.5 3.5L15 12M20 15.5H5.5M9 12l-3.5 3.5L9 19"/></symbol>'+
 '</svg>');
 
 /* ---------- Página actual ---------- */

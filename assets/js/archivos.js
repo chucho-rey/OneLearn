@@ -221,7 +221,7 @@ function pintarEmpresa(){
   var E=AT.empresa,e=E&&E.existe()?E.leer():null,yo=E&&E.activa(),h='';
   h+='<h2 id="celEmpT" tabindex="-1">'+esc(e&&e.nombre||'Tu espacio')+'</h2>';
   if(e){
-    h+='<ul class="ce-l" aria-label="Quién eres">'+filaEmp('data-ce="persona"',yo?AT.avatar(yo):'<i class="av t4" aria-hidden="true">?</i>',yo?yo.nombre||'Sin nombre':'¿Quién eres?',yo?'Cambiar de persona':'Elige quién eres')+'</ul>';
+    h+='<ul class="ce-l" aria-label="Quién eres">'+filaEmp('data-ce="persona"',yo?AT.avatar(yo):'<i class="av t4" aria-hidden="true">?</i>',yo?yo.nombre||'Sin nombre':'Tu cuenta','Tu cuenta: contraseña y cerrar sesión')+'</ul>';
     h+='<h3 class="ce-h">Tu empresa</h3><ul class="ce-l">'+
       filaEmp('href="empresa.html"',ico('empresa'),'Personas y departamentos',plural(E.personas().length,'persona','personas')+' · '+plural(E.departamentos().length,'departamento','departamentos'))+'</ul>';
     h+='<h3 class="ce-h">Salas</h3><ul class="ce-l">'+E.salas().map(function(s){
@@ -230,7 +230,7 @@ function pintarEmpresa(){
   }
   h+='<h3 class="ce-h">Ajustes</h3><ul class="ce-l">'+
     filaEmp('data-ce="lectura"','<span class="ico-txt" aria-hidden="true">Aa</span>','Lectura','Tamaño de letra, tema y contraste')+
-    filaEmp('data-ce="datos"',ico('datos'),'Tus datos','Respaldo, espacio y empezar de cero')+
+    filaEmp('data-ce="datos"',ico('datos'),'Tus datos','Servidor, respaldo y este dispositivo')+
     filaEmp('href="ayuda.html"',ico('ayuda'),'Ayuda','Cada herramienta, paso a paso')+'</ul>';
   emp.innerHTML=h;
 }

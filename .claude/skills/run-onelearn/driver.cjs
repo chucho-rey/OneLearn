@@ -1,8 +1,8 @@
-/* Driver de OneBook para agentes: sirve el repositorio como GitHub Pages (http://127.0.0.1:<puerto>/OneLearn/),
-   abre Chromium sin ventana y ejecuta comandos leídos de stdin, uno por línea:
-     espacio [nombre]         crea un espacio de negocio (con recursos humanos) antes de abrir el Inicio; sin él,
-                              inicio.html manda a «Crea tu espacio» (entrar.html)
-     goto <ruta>              abre una página del sitio (index.html, inicio.html, documento.html?id=…, ayuda.html…)
+/* Driver de OneBook para agentes: arranca el servidor de verdad (servidor/servidor.js, con una carpeta de datos
+   nueva que se borra al terminar), abre Chromium sin ventana y ejecuta comandos leídos de stdin, uno por línea:
+     espacio [nombre]         crea la empresa en el servidor (negocio y recursos humanos; la dueña es Lupita Hernández,
+                              usuario «dueno») y entra con su cuenta; sin él, la app manda a «Crea tu empresa»
+     goto <ruta>              abre una página del sitio (inicio.html, documento.html?id=…, ayuda.html, entrar.html…)
      size <ancho> <alto>      cambia el tamaño de la ventana (390 844 = celular)
      click <selector>         clic
      fill <selector> <texto>  escribe en un campo
@@ -16,33 +16,42 @@
      errors                   imprime los errores de la consola acumulados
    Uso: node driver.cjs [carpeta-de-capturas] < comandos.txt   (con NODE_PATH apuntando a playwright) */
 'use strict';
-const http=require('http'),fs=require('fs'),path=require('path'),readline=require('readline');
+const fs=require('fs'),path=require('path'),os=require('os'),readline=require('readline'),{fork}=require('child_process');
 const {chromium}=require('playwright');
 const RAIZ=path.resolve(__dirname,'../../..'),SAL=path.resolve(process.argv[2]||'/tmp/onebook-capturas');
-const TIPOS={'.html':'text/html; charset=utf-8','.css':'text/css','.js':'text/javascript','.json':'application/json','.webmanifest':'application/manifest+json','.svg':'image/svg+xml','.png':'image/png','.woff2':'font/woff2'};
+const USUARIO='dueno',CONTRASENA='contrasena-del-driver';
 fs.mkdirSync(SAL,{recursive:true});
-const srv=http.createServer(function(q,r){
-  let u=decodeURIComponent(q.url.split('?')[0]);
-  if(!u.startsWith('/OneLearn/')){r.writeHead(404);return r.end()}
-  let f=path.join(RAIZ,u.slice(10)||'index.html');
-  if(f.endsWith(path.sep))f+='index.html';
-  if(!f.startsWith(RAIZ)||!fs.existsSync(f)||fs.statSync(f).isDirectory()){r.writeHead(404);return r.end()}
-  r.writeHead(200,{'Content-Type':TIPOS[path.extname(f)]||'application/octet-stream'});fs.createReadStream(f).pipe(r);
-});
-srv.listen(0,'127.0.0.1',async function(){
-  const base='http://127.0.0.1:'+srv.address().port+'/OneLearn/';
-  console.log('sirviendo '+base);
+const datos=fs.mkdtempSync(path.join(os.tmpdir(),'onebook-driver-'));
+const srv=fork(path.join(RAIZ,'servidor','servidor.js'),['--http','--puerto','0','--datos',datos,'--sin-respaldos'],{silent:true});
+srv.stderr.on('data',function(d){process.stderr.write('[servidor] '+d)});
+srv.stdout.resume();
+function terminar(){try{srv.kill()}catch(e){}try{fs.rmSync(datos,{recursive:true,force:true})}catch(e){}}
+srv.on('message',async function(m){
+  if(!m||!m.listo)return;
+  const base='http://127.0.0.1:'+m.puerto+'/';
+  console.log('servidor en '+base);
   const b=await chromium.launch(),ctx=await b.newContext({viewport:{width:1280,height:900}}),p=await ctx.newPage();
-  const errores=[];p.on('pageerror',e=>errores.push(e.message));p.on('console',m=>{if(m.type()==='error')errores.push(m.text())});
+  const errores=[];p.on('pageerror',e=>errores.push(e.message));p.on('console',m=>{if(m.type()==='error'&&!/Failed to load resource/.test(m.text()))errores.push(m.text())});
   const rl=readline.createInterface({input:process.stdin});
   for await (const linea of rl){
     const l=linea.trim();if(!l||l[0]==='#')continue;
     const [c,...a]=l.split(' '),resto=a.join(' ');
     try{
       if(c==='espacio'){
-        const pf={perfil:'negocio',modulos:['negocio','rh'],nombre:'',negocio:{nombre:resto||'Mi negocio',giro:'tienda',telefono:''},creado:'2026-01-01',migrado:true};
-        await ctx.addInitScript(function(v){try{if(!localStorage.getItem('aprende-tecnologia:perfil'))localStorage.setItem('aprende-tecnologia:perfil',v)}catch(e){}},JSON.stringify(pf));
-        console.log('espacio listo: '+pf.negocio.nombre);
+        const t=new Date().toISOString(),nombre=resto||'Mi negocio';
+        const pf={perfil:'negocio',modulos:['negocio','rh'],nombre:'Lupita Hernández',negocio:{nombre:nombre,giro:'tienda',telefono:''},creado:t.slice(0,10)};
+        const emp={formato:1,id:'e-driver01',nombre:nombre,giro:'tienda',telefono:'',rfc:'',creado:t,cambio:t,
+          personas:[{id:'u-duena01',nombre:'Lupita Hernández',correo:'',rol:'propietario',deptos:{},creado:t,cambio:t}],departamentos:[],
+          salas:[{id:'sa-general',tipo:'general',nombre:'General',color:'gris',acceso:{deptos:{},personas:{}},creado:t,cambio:t}]};
+        const r=await fetch(base+'api/arranque',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({empresa:emp,perfil:pf,usuario:USUARIO,contrasena:CONTRASENA})});
+        if(!r.ok)throw new Error('el servidor no creó la empresa: '+(await r.text()));
+        /* Entra como lo haría una persona: «Iniciar sesión» y la primera carga, que trae todo y recarga */
+        await p.goto(base+'entrar.html');await p.waitForSelector('#enLogin:not([hidden])');
+        await p.fill('#enUsuario',USUARIO);await p.fill('#enContrasena',CONTRASENA);await p.click('#enEntrar');
+        await p.waitForURL(/inicio\.html/);
+        await p.waitForFunction(function(){try{var c=JSON.parse(localStorage.getItem('aprende-tecnologia:servidor'));return c&&!c.inicial&&document.readyState==='complete'&&!document.getElementById('sxCarga')}catch(e){return false}},null,{timeout:15000});
+        await p.waitForTimeout(500);
+        console.log('espacio listo: '+nombre+' (usuario '+USUARIO+')');
       }
       else if(c==='goto'){await p.goto(base+resto);await p.waitForLoadState('load');await p.evaluate(()=>document.fonts.ready);await p.waitForTimeout(300)}
       else if(c==='size')await p.setViewportSize({width:+a[0],height:+a[1]});
@@ -58,5 +67,7 @@ srv.listen(0,'127.0.0.1',async function(){
       else console.log('comando desconocido: '+c);
     }catch(e){console.log('ERROR en «'+l+'»: '+String(e.message).split('\n')[0])}
   }
-  await b.close();srv.close();
+  await b.close();terminar();
 });
+srv.on('exit',function(c){if(c)console.log('el servidor terminó ('+c+')')});
+process.on('SIGINT',function(){terminar();process.exit(1)});

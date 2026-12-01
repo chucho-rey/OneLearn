@@ -109,14 +109,14 @@ prueba('Vista de archivos en el celular',async function({browser,base,r}){
   r.cumple(await vis(p,'#iniTabEmp')&&!(await vis(p,'#celArchivos')),'la sección se recuerda al recargar');
   await p.click('.cn-b[data-seccion="empresa"]');await p.waitForTimeout(300);
   const ce=await p.textContent('#celEmpresa');
-  r.cumple(/Ferretería El Clavo/.test(ce)&&/Cambiar de persona/.test(ce)&&/Personas y departamentos/.test(ce)&&/Ventas/.test(ce)&&/Lectura/.test(ce)&&/Tus datos/.test(ce)&&/Ayuda/.test(ce),
+  r.cumple(/Ferretería El Clavo/.test(ce)&&/Tu cuenta/.test(ce)&&/Personas y departamentos/.test(ce)&&/Ventas/.test(ce)&&/Lectura/.test(ce)&&/Tus datos/.test(ce)&&/Ayuda/.test(ce),
     'Empresa: quién eres, Tu empresa, las salas y los ajustes',ce.slice(0,200));
   r.cumple(await p.evaluate(function(){return document.activeElement.id==='celEmpT'}),'el foco va a su título');
   await revisar(p,r,'archivos: sección Empresa');
   await p.click('#celEmpresa [data-ce="datos"]');await p.waitForSelector('dialog.tus-datos[open]');
   await p.keyboard.press('Escape');await p.waitForTimeout(200);
   await p.click('#celEmpresa [data-ce="persona"]');await p.waitForSelector('dialog.pe-dlg[open]');
-  r.cumple(true,'desde Empresa se abren Tus datos y Cambiar de persona');
+  r.cumple(true,'desde Empresa se abren Tus datos y Tu cuenta');
   await p.keyboard.press('Escape');await p.waitForTimeout(200);
   await p.click('.cn-b[data-seccion="paginas"]');await p.waitForTimeout(250);
   /* El chip «Tus páginas» sube a la raíz */

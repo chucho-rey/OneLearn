@@ -1,13 +1,18 @@
-# OneBook en la red de la oficina (servidor local)
+# El servidor de tu empresa (en la oficina)
 
-Un equipo de la oficina (que siempre está prendido) guarda los datos de todos, y cada computadora o celular de la misma
-red trabaja con ellos. No usa internet ni servicios de terceros: todo se queda en la oficina.
+OneBook siempre funciona con el servidor de su empresa: guarda los datos de todos, revisa quién entra y qué puede ver
+cada quien. Aquí se instala en un equipo de la oficina (que siempre está prendido); cada computadora o celular de la
+misma red trabaja con él. No usa internet ni servicios de terceros: todo se queda en la oficina. (La dirección de
+GitHub Pages, `chucho-rey.github.io/OneLearn/`, ya no corre la app: sin su servidor, OneBook explica que lo necesita.)
 
 - **El servidor** es `servidor/servidor.js` (Node, sin paquetes que instalar). Sirve OneBook y guarda los datos en
   `servidor/datos/` (con un respaldo diario en `servidor/datos/respaldos/`, se quedan los últimos 14).
-- **Cada dispositivo** abre OneBook desde el servidor (`https://IP-del-servidor:8443/`), se conecta una vez con la
-  **clave de la oficina** y desde ahí trabaja como siempre. Cada uno guarda su copia: si se cae el wifi o se apaga el
-  servidor, sigue trabajando y sube sus cambios al volver.
+- **Cuentas:** la primera vez que alguien abre el servidor crea la empresa con **su usuario y su contraseña** (queda
+  como propietario). Después, quien administra la empresa crea la cuenta de cada colaborador en **Tu empresa** (usuario
+  y contraseña) y le da sus departamentos: cada quien entra con la suya y solo recibe lo que puede ver.
+- **Cada dispositivo** abre OneBook desde el servidor (`https://IP-del-servidor:8443/`), inicia sesión y trabaja.
+  Cada uno guarda su copia de lo que puede ver: si se cae el wifi o se apaga el servidor, sigue trabajando y sube sus
+  cambios al volver. «Cerrar sesión» borra esa copia.
 - **Trabajo en equipo:** lo que cambia en un dispositivo llega a los demás en segundos. Si alguien está editando una
   página, en los demás se abre para leer (y se actualiza sola); «Editar aquí» la pasa. En las bases de datos cada
   fila es independiente: dos personas pueden llenar la misma tabla a la vez. «Trabajando ahora» del Inicio muestra quién
@@ -58,24 +63,26 @@ node servidor/servidor.js
 Verás algo así:
 
 ```
-OneBook: servidor de la oficina «OneBook de la oficina»
-  Ábrelo en los dispositivos de la red: https://192.168.1.20:8443/
-  Clave de la oficina: K7QH-2MXP
+OneBook: servidor «OneBook»
+  Ábrelo en los dispositivos: https://192.168.1.20:8443/
+  Todavía no hay empresa: ábrelo y crea la tuya (quien la crea queda como propietario).
 ```
 
 La primera vez, macOS pregunta si `node` puede **aceptar conexiones entrantes**: elige **Permitir**. El servidor sigue
-corriendo mientras la Terminal esté abierta (para detenerlo, `Ctrl + C`). La clave también está en
-`servidor/datos/estado.json`. Opciones: `--puerto 8443`, `--nombre "Taquería La Oficina"`, `--clave ABCD-1234`.
+corriendo mientras la Terminal esté abierta (para detenerlo, `Ctrl + C`). Opciones: `--puerto 8443`,
+`--nombre "Taquería La Oficina"`.
 
-### 1.5 La Mac como primer dispositivo
+### 1.5 La Mac como primer dispositivo: crea tu empresa
 
 1. Abre `https://192.168.1.20:8443/` en Safari o Chrome de la misma Mac.
-2. Aparece **Conectar con la oficina**: escribe la clave y un nombre («Mac de Lupita»).
-3. El servidor está vacío: crea tu empresa como siempre («Crea tu empresa»). Todo lo que hagas se guarda en el servidor.
+2. El servidor está vacío: aparece **Crea tu empresa**. Llena tu empresa, sus departamentos y las páginas para empezar;
+   en el último paso, **Tu cuenta**, elige tu usuario y tu contraseña. Quedas como propietario y ya entras.
+3. En **Tu empresa** (barra lateral) agrega a tu gente: a cada quien su rol, sus departamentos y su **cuenta para
+   entrar** (usuario y contraseña). Dales su usuario y su contraseña en persona.
 
-> Lo que ya tienes en OneBook desde internet (`chucho-rey.github.io`) es otra copia: no aparece aquí. Si quieres pasarlo,
-> descarga un respaldo allá (**Tus datos › Descargar respaldo**) e impórtalo aquí (**Tus datos › Importar respaldo**):
-> se sube al servidor. Para la prueba decidimos **empezar de cero**.
+> Si ya tenías OneBook en otro lado (por ejemplo, desde `chucho-rey.github.io` antes de este cambio), descarga ahí un
+> respaldo (**Tus datos › Descargar respaldo**) y, ya con tu cuenta, impórtalo aquí (**Tus datos › Importar
+> respaldo**, solo quien administra la empresa): se sube al servidor.
 
 ### 1.6 El Nothing Phone 2
 
@@ -85,8 +92,8 @@ corriendo mientras la Terminal esté abierta (para detenerlo, `Ctrl + C`). La cl
    encuentras la ruta, busca «certificado» en Ajustes.) Android avisa que la red «podría estar supervisada»: es normal
    con un certificado propio.
 3. Conecta el celular al **mismo wifi** que la Mac y abre en Chrome `https://192.168.1.20:8443/`.
-4. **Conectar con la oficina** → la clave y un nombre («Nothing de Lupita»). Recibe los datos de la oficina y pregunta
-   **¿Quién eres?**: elige tu nombre (o agrega antes a otra persona en «Tu empresa» desde la Mac).
+4. **Iniciar sesión** con tu usuario y tu contraseña (o con la cuenta de alguien a quien se la creaste en «Tu
+   empresa»). El celular trae lo que esa persona puede ver («Trayendo los datos…»).
 5. Opcional: menú de Chrome › **Instalar app** (o «Agregar a la pantalla principal»).
 
 ### 1.7 Qué probar
@@ -100,9 +107,11 @@ corriendo mientras la Terminal esté abierta (para detenerlo, `Ctrl + C`). La cl
 | Apaga el wifi del celular y cambia algo | La barra dice «Sin conexión · 1»; al prender el wifi se sube solo |
 | Detén el servidor (`Ctrl + C`) y vuelve a arrancarlo | Nada se pierde; los dispositivos vuelven a «Al día» |
 | Inicio › «Trabajando ahora» (en la computadora) | Muestra a la otra persona y si edita o lee |
+| Entra en el celular con la cuenta de alguien de otro departamento | Solo ve la General, su sala y lo que le compartieron |
+| En la Mac, «Tu empresa» › Editar › Desactivar la cuenta | El celular de esa persona vuelve a «Iniciar sesión» |
 
-El estado se ve arriba a la derecha (**Al día**, **Subiendo 2**, **Sin conexión**) y en **Tus datos › Servidor de la
-oficina** (ahí también: «Sincronizar ahora» y «Desconectar este dispositivo»).
+El estado se ve arriba a la derecha (**Al día**, **Subiendo 2**, **Sin conexión**) y en **Tus datos › Servidor** (con
+qué cuenta entraste y «Sincronizar ahora»).
 
 ---
 
@@ -136,7 +145,8 @@ mkcert -cert-file servidor\certificado\onebook.pem -key-file servidor\certificad
 ### 2.3 Pasar los datos de la prueba (opcional)
 
 Copia la carpeta `servidor/datos` de la Mac a `C:\OneBook\servidor\datos` con el servidor detenido en los dos. Se
-conserva todo, también la clave. Si prefieres empezar limpio en la oficina, no copies nada.
+conserva todo: la empresa, las páginas y las cuentas (cada quien entra con la misma contraseña). Si prefieres empezar
+limpio en la oficina, no copies nada.
 
 ### 2.4 Que arranque solo
 
@@ -145,14 +155,14 @@ powershell -ExecutionPolicy Bypass -File servidor\instalar-windows.ps1
 ```
 
 Crea la tarea programada **OneBook servidor** (arranca al prender el PC aunque nadie inicie sesión y se levanta sola si
-se cae), abre el puerto 8443 en el firewall para redes privadas y muestra la clave y la dirección. Si Windows tiene la red
+se cae), abre el puerto 8443 en el firewall para redes privadas y muestra la dirección. Si Windows tiene la red
 de la oficina como **Pública**, cámbiala a **Privada** (Configuración › Red e Internet › propiedades de la red). Para
 quitarlo: `servidor\desinstalar-windows.ps1` (los datos no se tocan).
 
 ### 2.5 Conectar los dispositivos
 
-- **Celulares:** si ya instalaste el certificado de la Mac, solo abre `https://IP-del-PC:8443/`. Los dispositivos que
-  estaban conectados a la Mac: **Tus datos › Desconectar este dispositivo** y conéctalos de nuevo al PC.
+- **Celulares:** si ya instalaste el certificado de la Mac, solo abre `https://IP-del-PC:8443/` e inicia sesión. Es
+  otro servidor (otra dirección): el dispositivo empieza de nuevo y trae lo del PC.
 - **Computadoras con Windows:** copia `rootCA.pem` y cámbiale el nombre a `rootCA.crt`, doble clic › Instalar certificado › Equipo local › «Colocar todos los
   certificados en el siguiente almacén» › **Entidades de certificación raíz de confianza**. Luego abre la dirección en
   Chrome o Edge.
@@ -170,12 +180,17 @@ quitarlo: `servidor\desinstalar-windows.ps1` (los datos no se tocan).
 | El celular no abre la dirección | Mismo wifi (no la red de invitados); la IP correcta; el servidor corriendo; en Windows, el firewall y la red «Privada» |
 | «Tu conexión no es privada» | Falta instalar `rootCA.pem` en ese dispositivo, o el certificado se hizo con otra IP (vuelve a correr `mkcert` con la IP actual) |
 | La barra dice «Sin conexión» | El servidor está apagado o el dispositivo salió del wifi; los cambios esperan y se suben solos |
-| «La clave de la oficina ya no es válida» | Cambió la clave del servidor: **Tus datos › Desconectar este dispositivo** y conéctalo con la nueva |
-| Quiero ver la clave | `servidor/datos/estado.json` («clave») |
-| Recuperar datos | Detén el servidor, copia la carpeta de `servidor/datos/respaldos/AAAA-MM-DD_HHMM/` a `servidor/datos/almacenes/` (y `estado.json` a `servidor/datos/`) y arráncalo |
+| «OneBook necesita su servidor» | Abriste OneBook sin el servidor (por ejemplo, desde GitHub Pages o con el servidor apagado): abre la dirección del servidor |
+| Alguien olvidó su contraseña | Quien administra: **Tu empresa** › Editar a esa persona › escribe una contraseña nueva |
+| El propietario olvidó su contraseña | Detén el servidor y corre `node servidor/servidor.js --propietario`: muestra su usuario y una contraseña temporal; arráncalo, entra y cámbiala en **Tu cuenta** |
+| Tenía un servidor de antes de las cuentas (con «clave de la oficina») | Sus datos siguen, pero nadie tiene cuenta: con el servidor detenido corre `node servidor/servidor.js --propietario` (como arriba); después crea las cuentas de los demás en **Tu empresa** |
+| «Demasiados intentos» | Después de 5 contraseñas equivocadas hay que esperar (30 s, luego más); se reinicia al entrar bien |
+| Recuperar datos | Detén el servidor, copia la carpeta de `servidor/datos/respaldos/AAAA-MM-DD_HHMM/` a `servidor/datos/almacenes/` (y `estado.json` y `cuentas.json` a `servidor/datos/`) y arráncalo |
 
 Notas:
 - Sin certificado (`node servidor/servidor.js --http`) también funciona para probar en el navegador, pero no se instala
   como app ni funciona sin conexión.
-- La clave evita que cualquiera en el wifi lea los datos, pero no es una cuenta por persona: «Cambiar de persona» sigue
-  siendo de confianza, como siempre. Las cuentas llegan con la nube (F9).
+- Las contraseñas se guardan con su huella (scrypt con sal) en `servidor/datos/cuentas.json`, nunca a la vista; las
+  sesiones duran 30 días (cookie HttpOnly). Para la nube, el servidor también corre detrás de un proxy con https
+  (`ONEBOOK_PROXY=1`, `ONEBOOK_HTTP=1`, `PORT` y `ONEBOOK_DATOS`).
+- Los respaldos diarios llevan las cuentas (no las sesiones). Cuida la carpeta `servidor/datos/`: tiene todo.

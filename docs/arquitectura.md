@@ -5,12 +5,14 @@ Cómo está hecho OneBook, área por área. Las reglas indispensables y los coma
 
 ## Lo general
 
-- No hay paso de compilación: el Inicio de la app es `inicio.html` (`index.html` solo lleva ahí); las pruebas entran por
-  `inicio.html`. GitHub Pages publica la rama `main`.
+- No hay paso de compilación: el Inicio de la app es `inicio.html` (`index.html` solo lleva ahí). **OneBook siempre
+  funciona con su servidor** (`servidor/servidor.js`, en la oficina o en la nube): cuentas, permisos y datos. GitHub
+  Pages publica la rama `main`, pero ahí la app solo dice que necesita su servidor (`entrar.html`).
 - **Scripts clásicos con un espacio global `window.AT`**, sin módulos ES ni bundler (para que funcione con `file://`). El
   orden de los scripts importa (ver `docs/estructura.md`); cada página lista los suyos. `ajustes.js` y `perfil.js` van en el
   `<head>` y aplican tema, contraste, tamaño y módulos antes de pintar.
-- Local primero, solo MXN, una empresa por espacio. Local es gratis; la nube será de pago (F9).
+- Solo MXN, una empresa por servidor. Cada dispositivo guarda una copia de lo que su persona puede ver (para trabajar
+  sin conexión); la verdad está en el servidor, que hace cumplir los permisos.
 - Las claves internas conservan el nombre viejo a propósito (prefijo `aprende-tecnologia:`, base `onelearn`, cachés
   `onelearn-`): cambiarlas borraría los datos de quien ya usa la app. Los respaldos se escriben con `app:'OneBook'` y se
   aceptan también los de `app:'OneLearn'`.
@@ -130,37 +132,58 @@ de venta liga conceptos a productos e `inventario.js` sincroniza sus movimientos
 (`AT.bases.precargas`). Para abrir una ventana desde un clic en un bloque usa `setTimeout`. «Mi negocio» =
 `d-minegocio`. Pruebas: 28 a 31.
 
-### Servidor de la oficina y sincronización (`servidor/servidor.js`, `assets/js/sincro.js`)
+### Cuentas, servidor y sincronización (`servidor/servidor.js`, `servidor/permisos.js`, `sesion.js`, `sincro.js`)
 
-- **Servidor** (Node sin paquetes; corre igual en Mac, Windows y Linux): sirve solo el sitio (páginas de la raíz,
-  `assets/`, el manifiesto y `sw.js`; no `servidor/`, `pruebas/` ni `docs/`), le agrega a cada HTML
+- **Servidor** (Node sin paquetes; corre igual en Mac, Windows, Linux o la nube): sirve solo el sitio (páginas de la
+  raíz, `assets/`, el manifiesto y `sw.js`; no `servidor/`, `pruebas/` ni `docs/`), le agrega a cada HTML
   `<meta name="onebook-servidor">` y manda «/» a `inicio.html`. https con el certificado de `servidor/certificado/`
-  (mkcert) o `--http` para probar. Datos en `servidor/datos/` (ignorada por git): `almacenes/<almacén>.json` =
-  `{id: {d, t, seq, por}}` (`d` null = borrado) y `estado.json` `{id, nombre, clave, seq}`; escritura atómica y respaldo
-  diario (14). API: `GET /api/estado`, `POST /api/conectar`, `GET|POST /api/cambios` (gana el `t` más reciente; los
-  rechazados vuelven con lo que hay), `POST /api/presencia`, `GET /api/eventos` (Server-Sent Events: `cambios`,
-  `presencia`). Clave de la oficina en `X-OneBook-Clave` (o `?clave=` en los eventos).
-- **sincro.js** solo actúa con la marca del servidor (en GitHub Pages no hace nada; `AT.sincro.hay` es false). Conecta el
-  dispositivo (clave y nombre; servidor vacío: empezar o «Subir lo de este dispositivo»; con datos: los recibe, con
-  `cfg.inicial` y recarga). Se comparten los almacenes `documentos`, `plantillas`, `papelera`, `bases`, `filas` e
-  `historial` (gancho `AT.datos.sincro.alCambiar` en datos.js, que envuelve los métodos de escritura del motor) y las claves
-  `empresa`, `perfil` y `folios` (se queda el mayor de cada prefijo) de localStorage (se intercepta
-  `Storage.prototype.setItem`). No se comparten `versiones`/`trozos`, quién eres, ajustes ni lo de cada pestaña.
+  (mkcert), `--http` para probar o detrás de un proxy (`ONEBOOK_PROXY=1`, `ONEBOOK_HTTP=1`, `PORT`, `ONEBOOK_DATOS`).
+  Datos en `servidor/datos/` (ignorada por git): `almacenes/<almacén>.json` = `{id: {d, t, seq, por}}` (`d` null =
+  borrado), `estado.json` `{id, nombre, seq}`, `cuentas.json` `{personas: {id: {usuario, sal, hash, activa}}}` (scrypt)
+  y `sesiones.json` (sha256 del token); escritura atómica y respaldo diario (14, con las cuentas). La API está en la
+  cabecera de `servidor.js`. `--propietario` (con el servidor detenido) crea o restablece la cuenta del propietario
+  con una contraseña temporal.
+- **Cuentas y sesión:** `/api/arranque` crea la empresa y la cuenta del propietario (solo si no hay empresa); después
+  quien administra crea las cuentas (`/api/cuentas`, `/api/cuentas/activa`). La sesión es una cookie HttpOnly
+  (`onebook_sesion`, SameSite=Strict, Secure con https, 30 días); cambiar o restablecer una contraseña cierra las demás
+  sesiones de esa persona; quitarla de la empresa borra su cuenta. Después de 5 intentos fallidos (por IP y por usuario)
+  hay que esperar. Los POST de otro origen se rechazan.
+- **Permisos en el servidor** (`permisos.js`, repite las reglas de `empresa.js` y `datos.js`): `contexto()` calcula qué
+  páginas y bases ve y edita cada persona (lista de la página y rol en su sala; las bases del inventario son de toda la
+  empresa; una base se ve si se ve su página o la usa una página o tablero visible; sin página, es de quien
+  administra; filas e historial siguen a su base; cada plantilla es de su autor, que pone el servidor). Lo que no ve le
+  llega como borrado (`d:null`); lo que no puede escribir vuelve en `denegados` con lo que hay. La empresa: quien
+  administra cambia todo (queda un propietario); los demás, sus datos y su tablero; un responsable, su departamento y
+  sus salas. La **marca** (huella de lo que cada quien ve) cambia con sus permisos: entonces `GET /api/cambios` responde
+  `reinicio` y el dispositivo vuelve a recibir todo. Al renombrar un departamento, el servidor cambia las filas que lo
+  usan (columnas con origen `departamentos`).
+- **sesion.js** (en el `<head>` de todas las páginas, antes de `perfil.js`): sin `aprende-tecnologia:sesion` manda a
+  `entrar.html`. `AT.sesion.prepararDispositivo` (al entrar o crear la empresa): si el dispositivo era de otra persona u
+  otro servidor, suelta su presencia y lo borra (conserva los ajustes); anota quién eres (`aprende-tecnologia:yo`) y
+  `aprende-tecnologia:servidor` = `{dispositivo, nombre, servidor, seq, marca, inicial}`. `salir` cierra la sesión y
+  borra el dispositivo; `vencida` (un 401) vuelve a `entrar.html?vencida`.
+- **sincro.js:** con `inicial`, la primera página trae todo («Trayendo los datos…») y recarga. Se comparten los
+  almacenes `documentos`, `plantillas`, `papelera`, `bases`, `filas` e `historial` (gancho `AT.datos.sincro.alCambiar`
+  en datos.js, que envuelve los métodos de escritura del motor) y las claves `empresa`, `perfil` y `folios` (se queda
+  el mayor de cada prefijo) de localStorage (se intercepta `Storage.prototype.setItem`). No se comparten
+  `versiones`/`trozos`, quién eres, la sesión, los ajustes ni lo de cada pestaña.
 - **Cola** por pestaña (`aprende-tecnologia:sincro-cola:<pestaña>` = `{almacén|id: fecha}`); al subir se lee el valor
   actual. Una sola pestaña sincroniza (Web Locks `onebook-sincro`); lo que llega se escribe con `AT.datos.sincro.aplicarRemoto`
-  (métodos originales del motor) y se anuncia como de otra pestaña (`remoto:true`), así bases.js, documento.js, el
-  explorador y la barra se actualizan solos. Lo pendiente de subir no se pisa con lo que baja. Estado en
-  `aprende-tecnologia:sincro-estado` (indicador `.sx-ind` en la barra superior y «Tus datos › Servidor de la oficina»).
+  (métodos originales del motor) y se anuncia como de otra pestaña (`remoto:true`), así bases.js, documento.js (también
+  sus permisos), el explorador y la barra se actualizan solos. Lo pendiente de subir no se pisa con lo que baja. Estado
+  en `aprende-tecnologia:sincro-estado` (indicador `.sx-ind` en la barra superior; en el celular solo si no está al
+  día) y «Tus datos › Servidor».
 - **Presencia entre dispositivos:** sincro.js manda `AT.datos.presencia.locales()` y guarda la de todos en
   `aprende-tecnologia:presencia-remota`; `presencia.todas()` suma las de otros dispositivos (`otroDispositivo`). En
   documento.js, una página que otro dispositivo edita se abre para leer; si dos la editan, gana quien la editaba primero,
   salvo que alguien la tome con «Editar aquí» (`sessionStorage onebook-tomar`, `toma` → `tomo` en el servidor: gana la
   toma más reciente). Abierta para leer, se actualiza sola.
-- `AT.datos.borrarTodo()` pausa la sincronización: en un dispositivo conectado solo borra lo de ese dispositivo (y lo
-  desconecta). Prueba: `47-servidor-local.js` (arranca el servidor real con `fork`, dos dispositivos, sin conexión con
-  `setOffline`, reinicio del servidor).
+- Pruebas: `47-servidor-local.js` (dos dispositivos con su cuenta, sin conexión, reinicio, `--propietario`, intentos) y
+  `51-cuentas.js` (los permisos del servidor contra su API). Todas las pruebas corren contra el servidor real (ver
+  `docs/pruebas.md`).
 - Pendiente: «Tu empresa» se guarda completa (si dos la editan a la vez, gana la última); la conciliación del inventario
-  podría duplicar un movimiento si dos dispositivos abren el inventario con una venta a medio sincronizar.
+  podría duplicar un movimiento si dos dispositivos abren el inventario con una venta a medio sincronizar; una página
+  que no te llega no se puede «pedir» (pide acceso por fuera a quien la administra).
 
 ### Recursos humanos (módulo `rh`)
 
@@ -201,7 +224,8 @@ comparte con el explorador y con la vista del celular (`AT.barraUbicacion` marca
 ### Explorador y permisos (`explorador.js`, `permisos.js`; modelo en `datos.js`)
 
 `AT.datos.yo`, `AT.datos.acceso` sobre `doc.acceso`, `AT.datos.presencia`. Roles dueno, admin, editor, lector (y
-`ninguno`); `acceso.puede(doc, 'ver' | 'editar' | 'compartir')`. **Cambia los permisos siempre con `AT.datos.acceso`**,
+`ninguno`); `acceso.puede(doc, 'ver' | 'editar' | 'compartir')`. Se comparte solo con gente de la empresa (por id: la
+invitación por correo ya no está en la ventana). **Cambia los permisos siempre con `AT.datos.acceso`**,
 nunca escribiendo `doc.acceso` a mano. `AT.explorador.menu(boton, id)` abre el menú de una página desde otro lugar; el menú
 se cierra con un desplazamiento solo si lo que lo abrió se movió. Prueba: `37-explorador.js`.
 
@@ -230,8 +254,10 @@ Prueba: `45-archivos-celular.js`.
 ### Empresa, personas y departamentos (E2: `empresa.js`, `persona.js`, `empresa.html` + `tuempresa.js`)
 
 `aprende-tecnologia:empresa` = `{id, nombre, giro, telefono, rfc, personas, departamentos, salas, tablero}`; cada persona
-`{id u-…, nombre, correo, rol propietario|admin|miembro, deptos (responsable, miembro o consulta por departamento), pin
-(huella), cambio, borrado}`. La persona activa es `AT.datos.yo`; `AT.empresa.entrarComo` cambia de persona y recarga.
+`{id u-…, nombre, correo, rol propietario|admin|miembro, deptos (responsable, miembro o consulta por departamento),
+cambio, borrado}`. La persona activa es `AT.datos.yo`, la de la cuenta con la que se entró (`sesion.js`); su cuenta
+(usuario, activa) vive solo en el servidor: `tuempresa.js` la crea y la cambia con `AT.sesion` (antes sube la empresa
+con `AT.sincro.ahora`). «Tu cuenta» (`persona.js`): cambiar la contraseña y cerrar sesión.
 **Cambia la empresa siempre con `AT.empresa`** (revisa permisos y lanza un Error con el motivo; lo quitado queda
 `borrado`). `AT.empresa.combinar` junta respaldos. Prueba: `39-empresa.js`.
 
@@ -252,9 +278,11 @@ deben estar a la vista).
 ### Perfiles y módulos (`perfil.js`, `entrar.html`/`entrar.js`)
 
 `aprende-tecnologia:perfil` = `{perfil negocio, modulos, nombre, negocio (nombre, giro, telefono), creado}`. `AT.perfil.tiene(modulo)` decide qué se ve; módulos `negocio` y `rh` (el núcleo siempre). Lo de un módulo lleva
-su marca (`modulo` en `crear.js` y en `AT.editorInsertar`, clases `.m-negocio`/`.m-rh`). **Sin perfil, `inicio.html` manda a
-`entrar.html`.** En las pruebas, `pagina()` siembra
-un negocio; `perfil:false` deja el navegador sin espacio. Prueba: `22-entrar.js`.
+su marca (`modulo` en `crear.js` y en `AT.editorInsertar`, clases `.m-negocio`/`.m-rh`). `entrar.js` pregunta al
+servidor (`AT.sesion.estado`): sin servidor, «OneBook necesita su servidor»; sin empresa, «Crea tu empresa» (con el
+paso «Tu cuenta», que llama `/api/arranque`); con empresa, «Iniciar sesión». `?editar` (quien administra) cambia el
+espacio. En las pruebas, `pagina()` siembra un negocio con la sesión de su propietario; `perfil:false` deja un servidor
+sin empresa. Prueba: `22-entrar.js`.
 
 ### Pestañas (F3: `app.html`, `pestanas.js`)
 
@@ -287,5 +315,8 @@ plantilla («Crear …»). Prueba: `35-ayuda.js`.
 - Playwright `click` en un selector que también existe escondido (por ejemplo `[data-orden]` del explorador en el
   celular) elige el primero: acota el selector al contenedor visible.
 - Un bloque que repinta solo si el foco está fuera se queda viejo cuando el foco está dentro: repinta y devuelve el foco.
-- `pagina()` de `lib.js` vuelve a sembrar el espacio en cada carga; para probar «sin espacio» después de borrar, usa
-  `perfil:false` o quita la clave con un `addInitScript`.
+- `pagina()` de `lib.js` siembra la sesión y la empresa solo en la primera carga (`__sembrado`); cada página tiene su
+  propio servidor salvo que pases `servidor: otraPagina`. Para entrar como otra persona usa `entrarComo` o
+  `iniciarSesion` de `lib.js` (no escribas la sesión a mano).
+- Lo que el servidor rechaza vuelve y se deshace en el dispositivo: si una prueba «guarda» algo que no le toca, después
+  ya no estará. Y lo que no le llega a una persona no existe en su dispositivo (no esperes «No tienes acceso»).

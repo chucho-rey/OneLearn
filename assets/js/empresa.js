@@ -1,12 +1,12 @@
 /* OneBook: la empresa (etapa Empresas, E2). Personas, roles y departamentos, guardados en este navegador.
    aprende-tecnologia:empresa = {formato:1, id:'e-…', nombre, giro, telefono, rfc, creado, cambio, auto,
-     personas:[{id:'u-…', nombre, correo, rol, deptos:{'dp-…': rol}, pin, creado, cambio, borrado}],
+     personas:[{id:'u-…', nombre, correo, rol, deptos:{'dp-…': rol}, creado, cambio, borrado}],
      departamentos:[{id:'dp-…', nombre, color, creado, cambio, borrado}]}
    - Roles de la empresa (ROLES): propietario (uno; quien la creó: hace todo), admin (agrega y quita personas y
      departamentos y da permisos) y miembro. En cada departamento (ROLES_DEP): responsable (administra el departamento
      y a su gente, y también su sala), miembro (entra y edita) y consulta (solo ve). Una persona puede
      estar en varios departamentos; la pertenencia vive en la persona (deptos), con su fecha de cambio.
-   - Quien usa OneBook ahora es la persona de AT.datos.yo: entrarComo la cambia (pide su PIN si tiene) y lo demás
+   - Quien usa OneBook es la persona de AT.datos.yo, la de la cuenta con la que se inició sesión (sesion.js); lo demás
      (permisos de las páginas, presencia, «modificado por») ya la usa. Si otra pestaña cambia de persona, esta página
      guarda lo pendiente y se vuelve a cargar.
    - Lo que se quita se queda marcado (borrado) para que un respaldo viejo no lo reviva; combinar() junta el respaldo
@@ -22,8 +22,8 @@
    - Tableros (E4, tablero.js): el de la empresa (empresa.tablero, lo arma quien la administra), el de cada persona
      (persona.tablero) y la portada de cada sala (sala.tablero, quien la administra): {modulos:[{id:'m-…', tipo, tam
      s|m|l, cfg}], cambio}. Viajan con la empresa, la persona o la sala en el respaldo.
-   No es seguridad: sin servidor, quien tiene el navegador tiene los datos; el PIN solo ordena quién entra como quién.
-   Con la nube (F9), las cuentas y los permisos por fila harán cumplir esto mismo.
+   Aquí solo se pinta y se ordena: quien hace cumplir los permisos es el servidor (servidor/permisos.js repite estas
+   mismas reglas, solo manda lo que cada quien puede ver y rechaza lo que no puede escribir).
    Expone AT.empresa. */
 (function(){
 'use strict';
@@ -60,15 +60,6 @@ function norma(s){return String(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').t
 function copia(x){return x==null?null:JSON.parse(JSON.stringify(x))}
 function idPersona(v){return typeof v==='string'&&/^u-[\w-]{4,40}$/.test(v)}
 function idDepto(v){return typeof v==='string'&&/^dp-[\w-]{4,40}$/.test(v)}
-/* Huella del PIN (cyrb53 con el id de la persona). No es cifrado: solo evita guardar el PIN a la vista */
-function huellaPin(pid,pin){
-  var s='onebook-pin:'+pid+':'+pin,h1=0xdeadbeef,h2=0x41c6ce57;
-  for(var i=0,ch;i<s.length;i++){ch=s.charCodeAt(i);h1=Math.imul(h1^ch,2654435761);h2=Math.imul(h2^ch,1597334677)}
-  h1=Math.imul(h1^(h1>>>16),2246822507);h1^=Math.imul(h2^(h2>>>13),3266489909);
-  h2=Math.imul(h2^(h2>>>16),2246822507);h2^=Math.imul(h1^(h1>>>13),3266489909);
-  return ('0000000000000'+(4294967296*(2097151&h2)+(h1>>>0)).toString(16)).slice(-14);
-}
-function pinValido(pin){return /^\d{4,8}$/.test(String(pin||''))}
 
 /* ---------- Forma de los datos (también llegan de respaldos) ---------- */
 /* Un tablero: hasta 40 módulos, cada uno con su configuración (cfg, hasta 20 000 letras) */
@@ -85,12 +76,12 @@ function limpiarTablero(t){
 function limpiarPersona(p){
   if(!esObjeto(p)||!idPersona(p.id))return null;
   var x={id:p.id,nombre:limpio(p.nombre,60),correo:'',rol:ROLES[p.rol]?p.rol:'miembro',deptos:{},
-    pin:typeof p.pin==='string'&&/^[0-9a-f]{14}$/.test(p.pin)?p.pin:'',creado:fecha(p.creado)||ahora(),cambio:fecha(p.cambio)||fecha(p.creado)||ahora()};
+    creado:fecha(p.creado)||ahora(),cambio:fecha(p.cambio)||fecha(p.creado)||ahora()};
   var c=limpio(p.correo,254).toLowerCase();if(c&&correoValido(c))x.correo=c;
   if(x.rol==='propietario'&&fecha(p.desde))x.desde=p.desde;
   var tp=limpiarTablero(p.tablero);if(tp)x.tablero=tp;
   if(esObjeto(p.deptos))Object.keys(p.deptos).forEach(function(d){if(idDepto(d)&&ROLES_DEP[p.deptos[d]])x.deptos[d]=p.deptos[d]});
-  if(p.borrado){x.borrado=true;x.deptos={};x.pin='';if(x.rol==='propietario')x.rol='miembro'}
+  if(p.borrado){x.borrado=true;x.deptos={};if(x.rol==='propietario')x.rol='miembro'}
   return x;
 }
 function limpiarDepto(d){
@@ -241,7 +232,7 @@ function crear(d,op){
   d=d||{};
   var y=AT.datos&&AT.datos.yo?AT.datos.yo():{id:idNuevo('u'),nombre:'',correo:''},t=ahora();
   var e={formato:1,id:idNuevo('e'),nombre:limpio(d.nombre,80),giro:limpio(d.giro,20),telefono:limpio(d.telefono,30),rfc:'',creado:t,cambio:t,
-    personas:[{id:y.id,nombre:limpio(d.tuNombre,60)||y.nombre||'',correo:validarCorreo(d.tuCorreo==null?y.correo:d.tuCorreo),rol:'propietario',deptos:{},pin:'',creado:t,cambio:t}],
+    personas:[{id:y.id,nombre:limpio(d.tuNombre,60)||y.nombre||'',correo:validarCorreo(d.tuCorreo==null?y.correo:d.tuCorreo),rol:'propietario',deptos:{},creado:t,cambio:t}],
     departamentos:[]};
   var vistos={};
   (Array.isArray(d.departamentos)?d.departamentos:[]).forEach(function(n){
@@ -258,14 +249,11 @@ function crear(d,op){
   avisar({tipo:'empresa',creada:true});
   return copia(l);
 }
-/* Un espacio de negocio que ya existía recibe su empresa (una sola vez); una empresa de antes de las salas, sus salas */
+/* Una empresa sin alguna de sus salas (la General o la de un departamento) las recibe. La empresa nunca se crea sola:
+   llega del servidor (o la crea «Crea tu empresa») */
 function asegurar(){
   var ya=leerGuardada();
-  if(ya){var c=copia(ya);if(asegurarSalas(c))escribir(limpiarEmpresa(c));return}
-  var p=AT.perfil&&AT.perfil.actual&&AT.perfil.actual();
-  if(!p||!AT.datos||!AT.datos.yo)return;
-  var n=p.negocio||{};
-  try{crear({nombre:n.nombre||'',giro:n.giro||'',telefono:n.telefono||'',tuNombre:p.nombre||''},{auto:true})}catch(err){}
+  if(ya){var c=copia(ya);if(asegurarSalas(c))escribir(limpiarEmpresa(c))}
 }
 /* Mientras nadie toque la empresa automática (una sola persona, sin departamentos), un respaldo puede reemplazarla */
 function sinTocar(e){return !!e&&e.auto&&e.departamentos.length===0&&e.personas.length===1}
@@ -291,13 +279,11 @@ function agregarPersona(d){
   exigirAdmin();
   d=d||{};
   var nombre=validarNombre(d.nombre),correo=validarCorreo(d.correo),rol=d.rol==='admin'?'admin':'miembro';
-  if(d.pin&&!pinValido(d.pin))throw new Error('El PIN lleva de 4 a 8 números.');
   return cambiar(function(e){
     var activas=e.personas.filter(function(p){return !p.borrado});
     if(activas.length>=MAX_PERSONAS)throw new Error('Una empresa puede tener hasta '+MAX_PERSONAS+' personas.');
     if(correo&&activas.some(function(p){return p.correo===correo}))throw new Error('Ya hay alguien con ese correo en la empresa.');
-    var t=ahora(),p={id:idNuevo('u'),nombre:nombre,correo:correo,rol:rol,deptos:{},pin:'',creado:t,cambio:t};
-    if(d.pin)p.pin=huellaPin(p.id,String(d.pin));
+    var t=ahora(),p={id:idNuevo('u'),nombre:nombre,correo:correo,rol:rol,deptos:{},creado:t,cambio:t};
     if(esObjeto(d.deptos))Object.keys(d.deptos).forEach(function(k){if(buscarDepto(e,k)&&ROLES_DEP[d.deptos[k]])p.deptos[k]=d.deptos[k]});
     e.personas.push(p);
     return p;
@@ -333,7 +319,7 @@ function quitarPersona(pid){
     var p=buscar(e,pid);
     if(!p)throw new Error('Esa persona ya no está en la empresa.');
     if(p.rol==='propietario')throw new Error('Al propietario no se le puede quitar.');
-    p.borrado=true;p.deptos={};p.pin='';p.cambio=ahora();
+    p.borrado=true;p.deptos={};p.cambio=ahora();
     return p;
   },{tipo:'persona',accion:'quitar',id:pid});
 }
@@ -348,38 +334,6 @@ function hacerPropietario(pid){
     yo.rol='admin';yo.cambio=t;delete yo.desde;p.rol='propietario';p.cambio=t;p.desde=t;
     return p;
   },{tipo:'persona',accion:'propietario',id:pid});
-}
-/* Tu PIN lo pones o lo quitas tú; quien administra también puede poner o quitar el de otra persona (no el del propietario) */
-function exigirPin(pid){
-  if(pid===yoId())return;
-  exigirAdmin();
-  if(rolDe(pid)==='propietario')throw new Error('Solo el propietario cambia su PIN.');
-}
-function ponerPin(pid,pin){
-  exigirPin(pid);
-  if(!pinValido(pin))throw new Error('El PIN lleva de 4 a 8 números.');
-  return cambiar(function(e){
-    var p=buscar(e,pid);if(!p)throw new Error('Esa persona ya no está en la empresa.');
-    p.pin=huellaPin(p.id,String(pin));p.cambio=ahora();return p;
-  },{tipo:'persona',accion:'pin',id:pid});
-}
-function quitarPin(pid){
-  exigirPin(pid);
-  return cambiar(function(e){
-    var p=buscar(e,pid);if(!p)throw new Error('Esa persona ya no está en la empresa.');
-    p.pin='';p.cambio=ahora();return p;
-  },{tipo:'persona',accion:'pin',id:pid});
-}
-function tienePin(pid){var p=buscar(leerGuardada(),pid);return !!(p&&p.pin)}
-/* Entrar como otra persona en este navegador. Devuelve false si el PIN no coincide */
-function entrarComo(pid,pin){
-  var e=leerAlmacen(),p=buscar(e,pid);
-  if(!p)throw new Error('Esa persona ya no está en la empresa.');
-  if(p.pin&&huellaPin(p.id,String(pin||''))!==p.pin)return false;
-  if(!AT.datos||!AT.datos.ponerYo)throw new Error('No se pudo cambiar de persona en esta página.');
-  AT.datos.ponerYo({id:p.id,nombre:p.nombre,correo:p.correo});
-  avisar({tipo:'persona',accion:'entrar',id:p.id});
-  return true;
 }
 
 /* ---------- Departamentos ---------- */
@@ -399,7 +353,9 @@ function agregarDepto(d){
     return x;
   },{tipo:'depto',accion:'agregar'});
 }
-/* Renombrar un departamento cambia su nombre en las bases que lo usan (la columna Departamento de Empleados) */
+/* Renombrar un departamento cambia su nombre en las bases que lo usan (la columna Departamento de Empleados). El
+   servidor lo hace para todos al recibir la empresa (quien lo renombra quizá no puede editar esas bases); aquí se
+   adelanta en el dispositivo de quien administra la empresa, que las tiene todas */
 var trabajo=Promise.resolve();
 function renombrarEnBases(antes,nombre){
   if(!AT.datos||!AT.datos.bases||!AT.datos.filas)return Promise.resolve(0);
@@ -433,7 +389,7 @@ function cambiarDepto(did,c){
     return x;
   },{tipo:'depto',accion:'cambiar',id:did});
   if(antes){
-    trabajo=trabajo.then(function(){return renombrarEnBases(antes,r.nombre)}).catch(function(){});
+    if(esAdmin())trabajo=trabajo.then(function(){return renombrarEnBases(antes,r.nombre)}).catch(function(){});
     avisar({tipo:'depto',accion:'renombrar',id:did,antes:antes,nombre:r.nombre});
   }
   return r;
@@ -692,10 +648,6 @@ AT.empresa={
   cambiarPersona:cambiarPersona,
   quitarPersona:quitarPersona,
   hacerPropietario:hacerPropietario,
-  ponerPin:ponerPin,
-  quitarPin:quitarPin,
-  tienePin:tienePin,
-  entrarComo:entrarComo,
   agregarDepto:agregarDepto,
   cambiarDepto:cambiarDepto,
   quitarDepto:quitarDepto,

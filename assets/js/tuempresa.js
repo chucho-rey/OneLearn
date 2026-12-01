@@ -1,8 +1,9 @@
 /* OneBook: la página «Tu empresa» (empresa.html, etapa Empresas, E2). Usa el modelo de empresa.js (AT.empresa).
    - Los datos de la empresa (nombre, giro, teléfono y RFC): los cambia quien la administra.
-   - Personas: su rol en la empresa (propietario, administrador o miembro), sus departamentos y si tienen PIN.
-     Quien administra agrega, cambia y quita; cada quien cambia su nombre, su correo y su PIN (empresa.html#yo abre
-     la tuya). El propietario puede pasar la empresa a otra persona.
+   - Personas: su rol en la empresa (propietario, administrador o miembro), sus departamentos y su cuenta (usuario y
+     contraseña, en el servidor: AT.sesion). Quien administra agrega, cambia y quita personas, les crea la cuenta, les
+     pone una contraseña nueva y desactiva o activa la cuenta; cada quien cambia su nombre y su correo (empresa.html#yo
+     abre los tuyos; tu contraseña se cambia en «Tu cuenta»). El propietario puede pasar la empresa a otra persona.
    - Departamentos: nombre, color y su gente con su rol (responsable, miembro o consulta). Los agrega y los quita
      quien administra la empresa; su responsable cambia el nombre, el color y quién está.
    - Quien no administra ve todo, sin botones para cambiar lo que no le toca.
@@ -19,12 +20,24 @@ function anunciar(t){var m=$('#empMsg');m.textContent='';setTimeout(function(){m
 function opcion(v,t,sel){return '<option value="'+esc(v)+'"'+(v===sel?' selected':'')+'>'+esc(t)+'</option>'}
 
 /* ---------- La página ---------- */
+/* Las cuentas (solo quien administra las ve): {id de la persona: {usuario, activa}} */
+var cuentas=null;
+function cargarCuentas(){
+  if(!E.esAdmin()||!AT.sesion)return;
+  AT.sesion.cuentas().then(function(l){cuentas={};l.forEach(function(c){cuentas[c.persona]=c});pintar()},function(){});
+}
+function chipCuenta(p){
+  if(!cuentas)return '';
+  var c=cuentas[p.id];
+  if(!c)return '<span class="emp-cta emp-cta-sin">Sin cuenta</span>';
+  return '<span class="emp-cta'+(c.activa?'':' emp-cta-off')+'">'+ico('candado')+esc(c.usuario)+(c.activa?'':' · desactivada')+'</span>';
+}
 function pintar(){
   var e=E.leer(),yo=E.activa(),admin=E.esAdmin();
   if(!e){
     $('#empNombre').textContent='Tu empresa';
-    $('#empSub').textContent='Todavía no hay una empresa en este navegador.';
-    $('#empTu').innerHTML='<a class="btn pri" href="'+AT.rutas.raiz+'entrar.html">Crear tu empresa</a>';
+    $('#empSub').textContent='Tu empresa todavía no llega a este dispositivo.';
+    $('#empTu').innerHTML='';
     $$('.emp-sec,.emp-roles').forEach(function(x){x.hidden=true});
     return;
   }
@@ -35,8 +48,7 @@ function pintar(){
   $('#empAgregarD').hidden=!admin;
   $('#empTu').innerHTML=yo?(yo.nombre?'Entras como <b>'+esc(yo.nombre)+'</b> ('+esc(E.ROLES[yo.rol].nombre.toLowerCase())+'). ':
         'Entras como '+esc(E.ROLES[yo.rol].nombre.toLowerCase())+', todavía sin nombre. <button class="emp-link" type="button" data-emp="editar" data-id="'+esc(yo.id)+'">Ponte tu nombre</button> · ')+
-      '<button class="emp-link" type="button" data-emp="persona">Cambiar de persona</button>':
-    'Esta computadora no sabe quién eres. <button class="emp-link" type="button" data-emp="persona">Elige quién eres</button>';
+      '<button class="emp-link" type="button" data-emp="persona">Tu cuenta</button>':'';
 
   var ps=E.personas();
   $('#empPerN').textContent='('+ps.length+')';
@@ -48,7 +60,7 @@ function pintar(){
       '<span class="emp-chips">'+(ds.length?ds.map(function(x){
         return '<span class="emp-chip c-'+esc(x.depto.color)+'">'+esc(x.depto.nombre)+' · '+esc(E.ROLES_DEP[x.rol].nombre.toLowerCase())+'</span>';
       }).join(''):'<span class="emp-sin">Sin departamento</span>')+'</span>'+
-      (p.pin?'<span class="emp-pin">'+ico('candado')+'Con PIN</span>':'')+
+      (admin?chipCuenta(p):'')+
       (puede?'<button class="btn emp-ed" type="button" data-emp="editar" data-id="'+esc(p.id)+'" aria-label="Editar a '+esc(p.nombre||'esta persona')+'">Editar</button>':'')+
     '</li>';
   }).join('');
@@ -130,12 +142,12 @@ function abrirDatos(){
   });
 }
 
-/* Agregar o editar a una persona */
-function abrirPersona(pid){
+/* Agregar o editar a una persona. Quien administra también le crea la cuenta (usuario y contraseña) o le pone una
+   contraseña nueva; la cuenta vive en el servidor, así que antes se sube la empresa con la persona */
+function abrirPersona(pid,aviso){
   var p=pid?E.persona(pid):null,yo=E.activa(),admin=E.esAdmin(),tu=!!(p&&yo&&p.id===yo.id);
   if(pid&&!p){pintar();return}
-  var deps=E.departamentos(),prop=p&&p.rol==='propietario';
-  var pinAqui=!p||tu||(admin&&!prop);
+  var deps=E.departamentos(),prop=p&&p.rol==='propietario',c=p&&cuentas?cuentas[p.id]:null;
   var h='<form class="emp-f" novalidate>'+
     '<div class="emp-2"><label class="campo-l"><span>Nombre</span><input name="nombre" maxlength="60" required autocomplete="off" value="'+esc(p?p.nombre:'')+'"></label>'+
     '<label class="campo-l"><span>Correo <small>(opcional)</small></span><input name="correo" type="email" maxlength="254" autocomplete="off" value="'+esc(p?p.correo:'')+'"></label></div>';
@@ -148,51 +160,81 @@ function abrirPersona(pid){
         opcion('','No está',r)+Object.keys(E.ROLES_DEP).map(function(k){return opcion(k,E.ROLES_DEP[k].nombre,r)}).join('')+'</select></label>';
     }).join('')+'</div></fieldset>';
   }
-  if(pinAqui){
-    var tiene=!!(p&&p.pin);
-    h+='<fieldset class="emp-fs"><legend>PIN para entrar</legend>'+
-      '<p class="emp-txt">'+(tiene?'Tiene PIN. Escribe uno nuevo para cambiarlo.':'Sin PIN, cualquiera en esta computadora puede entrar como '+(tu?'tú':'esta persona')+'.')+' De 4 a 8 números.</p>'+
-      '<div class="emp-2"><label class="campo-l"><span>'+(tiene?'PIN nuevo':'PIN')+' <small>(opcional)</small></span><input name="pin" type="password" inputmode="numeric" autocomplete="new-password" maxlength="8" pattern="[0-9]*"></label>'+
-      '<label class="campo-l"><span>Repítelo</span><input name="pin2" type="password" inputmode="numeric" autocomplete="new-password" maxlength="8" pattern="[0-9]*"></label></div>'+
-      (tiene?'<button class="btn" type="button" data-acc="sinpin">Quitar el PIN</button>':'')+'</fieldset>';
-  }
+  if(admin&&!tu){
+    var tiene=!!c;
+    h+='<fieldset class="emp-fs"><legend>Cuenta para entrar</legend>'+
+      '<p class="emp-txt">'+(tiene?'Entra con su usuario. Para darle una contraseña nueva (por ejemplo, si la olvidó), escríbela aquí: sus sesiones abiertas se cierran.':
+        p?'Todavía no tiene cuenta: sin ella no puede entrar a OneBook.':'Con su usuario y su contraseña entra a OneBook desde cualquier dispositivo. Dale la contraseña en persona.')+'</p>'+
+      '<label class="campo-l"><span>Usuario <small>(letras sin acentos, números, punto o guion)</small></span><input name="usuario" maxlength="40" autocomplete="off" autocapitalize="none" spellcheck="false" value="'+esc(c?c.usuario:'')+'"></label>'+
+      '<div class="emp-2"><label class="campo-l"><span>'+(tiene?'Contraseña nueva <small>(opcional)</small>':'Contraseña <small>(al menos 8 caracteres)</small>')+'</span><input name="contrasena" type="password" autocomplete="new-password" maxlength="200"></label>'+
+      '<label class="campo-l"><span>Repítela</span><input name="contrasena2" type="password" autocomplete="new-password" maxlength="200"></label></div>'+
+      (tiene?'<button class="btn" type="button" data-acc="'+(c.activa?'desactivar':'activar')+'">'+(c.activa?'Desactivar la cuenta':'Activar la cuenta')+'</button>':'')+'</fieldset>';
+  }else if(tu)h+='<p class="emp-txt">Tu contraseña la cambias en «Tu cuenta» (abajo en la barra lateral).</p>';
   h+='<div class="td-bt"><button class="btn pri" type="submit">'+(p?'Guardar':'Agregar')+'</button><button class="btn" type="button" data-cerrar>Cancelar</button></div>';
   if(p&&admin&&!tu&&!prop)h+='<div class="td-bt emp-peligro">'+(E.rol()==='propietario'?'<button class="btn" type="button" data-acc="propietario">Hacerla propietaria</button>':'')+
     '<button class="btn emp-quitar" type="button" data-acc="quitar">Quitar de la empresa</button></div>';
   h+='</form>';
   var d=ventana(p?(tu?'Tus datos':p.nombre||'Persona'):'Agregar persona',h);
   var form=$('form',d);
+  if(aviso)error(aviso);
+  /* El usuario se sugiere con el nombre (María López → maria.lopez) mientras no lo cambies */
+  var fu=form.elements.usuario,tocado=!!(fu&&fu.value);
+  if(fu){
+    fu.addEventListener('input',function(){tocado=true});
+    form.elements.nombre.addEventListener('input',function(){if(!tocado&&!c)fu.value=AT.sesion.sugerirUsuario(form.elements.nombre.value)});
+  }
   form.addEventListener('click',function(ev){
     var b=ev.target.closest('[data-acc]');if(!b)return;
     var a=b.getAttribute('data-acc');
     try{
-      if(a==='sinpin'){E.quitarPin(p.id);listo('Se quitó el PIN.')}
-      else if(a==='quitar'){if(confirmar(b,'Sí, quitar a '+(p.nombre||'esta persona'))){E.quitarPersona(p.id);listo((p.nombre||'La persona')+' ya no está en la empresa.')}}
+      if(a==='quitar'){if(confirmar(b,'Sí, quitar a '+(p.nombre||'esta persona'))){E.quitarPersona(p.id);listo((p.nombre||'La persona')+' ya no está en la empresa.')}}
       else if(a==='propietario'){if(confirmar(b,'Sí, hacerla propietaria (tú quedas como administrador)')){E.hacerPropietario(p.id);listo((p.nombre||'Esa persona')+' es ahora la propietaria de la empresa.')}}
+      else if(a==='desactivar'||a==='activar'){
+        b.setAttribute('aria-disabled','true');
+        AT.sesion.activarCuenta(p.id,a==='activar').then(function(){
+          if(cuentas&&cuentas[p.id])cuentas[p.id].activa=a==='activar';
+          listo(a==='activar'?'La cuenta de '+(p.nombre||'esa persona')+' está activa.':'La cuenta de '+(p.nombre||'esa persona')+' quedó desactivada: ya no puede entrar.');
+        },function(err){b.removeAttribute('aria-disabled');error(err.message)});
+      }
     }catch(err){error(err.message)}
   });
   form.addEventListener('submit',function(ev){
-    ev.preventDefault();var f=form.elements;
-    var pin=f.pin?f.pin.value.trim():'',pin2=f.pin2?f.pin2.value.trim():'';
-    if(pin||pin2){
-      if(!/^\d{4,8}$/.test(pin)){error('El PIN lleva de 4 a 8 números.');f.pin.focus();return}
-      if(pin!==pin2){error('Los dos PIN no son iguales.');f.pin2.focus();return}
+    ev.preventDefault();var f=form.elements,boton=form.querySelector('[type="submit"]');
+    if(boton.getAttribute('aria-disabled')==='true')return;
+    var u=f.usuario?f.usuario.value.trim().toLowerCase():'',c1=f.contrasena?f.contrasena.value:'',c2=f.contrasena2?f.contrasena2.value:'';
+    var conCuenta=!!f.usuario&&(!c?(!p||u||c1):(u!==c.usuario||c1));
+    if(conCuenta){
+      if(!AT.sesion.usuarioValido(u)){error('El usuario lleva de 3 a 40 letras sin acentos, números, punto, guion o guion bajo (por ejemplo, maria.lopez).');f.usuario.focus();return}
+      if((!c||c1)&&c1.length<8){error('La contraseña lleva al menos 8 caracteres.');f.contrasena.focus();return}
+      if(c1!==c2){error('Las dos contraseñas no son iguales.');f.contrasena2.focus();return}
     }
     var deptos={};
     deps.forEach(function(x){var s=f['dep-'+x.id];if(s&&s.value)deptos[x.id]=s.value});
+    var persona;
     try{
-      if(!p){
-        var n=E.agregarPersona({nombre:f.nombre.value,correo:f.correo.value,rol:f.rol?f.rol.value:'miembro',deptos:deptos,pin:pin});
-        listo((n.nombre||'La persona')+' ya está en tu empresa.');
-        return;
+      if(!p)persona=E.agregarPersona({nombre:f.nombre.value,correo:f.correo.value,rol:f.rol?f.rol.value:'miembro',deptos:deptos});
+      else{
+        var cm={nombre:f.nombre.value,correo:f.correo.value};
+        if(f.rol&&f.rol.value!==p.rol)cm.rol=f.rol.value;
+        E.cambiarPersona(p.id,cm);
+        if(admin)deps.forEach(function(x){var nuevo=deptos[x.id]||'';if(nuevo!==(p.deptos[x.id]||''))E.ponerEnDepto(x.id,p.id,nuevo)});
+        persona=E.persona(p.id);
       }
-      var c={nombre:f.nombre.value,correo:f.correo.value};
-      if(f.rol&&f.rol.value!==p.rol)c.rol=f.rol.value;
-      E.cambiarPersona(p.id,c);
-      if(admin)deps.forEach(function(x){var nuevo=deptos[x.id]||'';if(nuevo!==(p.deptos[x.id]||''))E.ponerEnDepto(x.id,p.id,nuevo)});
-      if(pin)E.ponerPin(p.id,pin);
-      listo(tu?'Tus datos se guardaron.':'Cambios guardados.');
-    }catch(err){error(err.message)}
+    }catch(err){error(err.message);return}
+    var hecho=!p?(persona.nombre||'La persona')+' ya está en tu empresa.':tu?'Tus datos se guardaron.':'Cambios guardados.';
+    if(!conCuenta){listo(hecho);return}
+    /* La cuenta: primero la empresa llega al servidor (con la persona), luego se crea o se cambia la cuenta */
+    boton.setAttribute('aria-disabled','true');var mg=$('#empDlgMsg',d);mg.classList.remove('err');mg.textContent='Guardando la cuenta…';
+    AT.sincro.ahora().then(function(){
+      return AT.sesion.guardarCuenta(persona.id,!c||u!==c.usuario?u:null,c1||null);
+    }).then(function(r){
+      if(cuentas)cuentas[persona.id]={persona:persona.id,usuario:r.usuario,activa:r.activa};
+      listo(hecho+(!c?' Ya puede entrar con el usuario «'+r.usuario+'».':c1?' Su contraseña nueva ya sirve.':''));
+    },function(err){
+      boton.removeAttribute('aria-disabled');
+      /* La persona ya quedó guardada: la ventana sigue abierta, ya como edición, con el error */
+      abrirPersona(persona.id,'Se guardó a '+(persona.nombre||'la persona')+', pero no su cuenta: '+(err&&err.message||'no se pudo conectar con el servidor.'));
+    });
   });
 }
 
@@ -255,6 +297,7 @@ raiz.addEventListener('click',function(e){
 /* Otra pestaña cambió la empresa: se vuelve a pintar (sin cerrar una ventana abierta) */
 E.on(function(c,deOtra){if(deOtra)pintar()});
 pintar();
-/* empresa.html#yo abre tus datos (tu nombre y tu PIN) */
+cargarCuentas();
+/* empresa.html#yo abre tus datos (tu nombre y tu correo) */
 if(location.hash==='#yo'&&E.activa()){abridor=$('[data-emp="editar"][data-id="'+E.activa().id+'"]');abrirPersona(E.activa().id)}
 })();

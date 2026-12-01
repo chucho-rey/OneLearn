@@ -10,7 +10,7 @@ después `docs/ESTADO.md`.
 ## Lo propio de Claude Code
 
 - **Contenedor:** Playwright está instalado globalmente: antepón `NODE_PATH=/opt/node-tools/node_modules` a cada `node`
-  (pruebas y el driver). La suite completa tarda unos 8 minutos: córrela en segundo plano, de preferencia en una copia
+  (pruebas y el driver). La suite completa tarda unos 10 minutos: córrela en segundo plano, de preferencia en una copia
   (`git worktree`) para que tus cambios a medias no la afecten.
 - **Skills** (`.claude/skills/`): `run-onelearn` (servir, manejar el sitio y capturas), `retomar`, `cerrar-tarea`,
   `revisar-rama` y `sincronizar-notion`. Las otras IA las leen como Markdown normal.

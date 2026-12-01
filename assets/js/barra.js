@@ -16,12 +16,12 @@ var MENU='menú';
 
 /* ---------- Estructura: barra lateral y barra superior ---------- */
 var EMP=!!(AT.empresa&&AT.empresa.existe());
-/* Quién usa OneBook ahora: su avatar y su nombre; abre «Cambiar de persona» (persona.js) */
+/* Quién inició sesión: su avatar y su nombre; abre «Tu cuenta» (persona.js: contraseña y cerrar sesión) */
 function botonPersona(){
-  var p=AT.empresa.activa(),n=p?p.nombre||'Sin nombre':'¿Quién eres?';
-  return '<button class="nv nv-yo" type="button" id="sidePersona" aria-haspopup="dialog" data-globo="'+esc(p?n+': cambiar de persona':'Elige quién eres')+'">'+
+  var s=AT.sesion&&AT.sesion.actual(),p=AT.empresa.activa()||(s&&{id:s.persona.id,nombre:s.persona.nombre}),n=p?p.nombre||'Sin nombre':'Tu cuenta';
+  return '<button class="nv nv-yo" type="button" id="sidePersona" aria-haspopup="dialog" data-globo="'+esc(n+': tu cuenta')+'">'+
     (p?AT.avatar(p):'<i class="av t4" aria-hidden="true">?</i>')+
-    '<span><b>'+esc(n)+'</b><small>'+(p?'Cambiar de persona':'Elige quién eres')+'</small></span></button>';
+    '<span><b>'+esc(n)+'</b><small>Tu cuenta</small></span></button>';
 }
 (function(){
   var h='<div class="side-in"><div class="ws"><a class="brand" href="'+RAIZ+'inicio.html"><svg class="brand-mk" viewBox="0 0 64 64" aria-hidden="true" focusable="false"><rect width="64" height="64" rx="14"/><path d="M18.5 22.5 27.5 16v32M27.5 16h8a7.5 7.5 0 0 1 0 15h-8M27.5 31h9.5a8.5 8.5 0 0 1 0 17h-9.5"/></svg><span>One<b>Book</b></span></a>'+
@@ -271,7 +271,7 @@ AT.ubicaciones={SISTEMA:SISTEMA,CATS:CATS,UBIC:UBIC,info:infoPagina,de:ubicDe,pa
       return ubicHTML('cat:'+c[0],c[2],c[1],cuenta(xs,function(x){return x.cat===c[0]}));
     }).join('')+'</ul>';
     h+='<ul class="arb-ul arb-pie"><li><button class="nv doc-pap" type="button" data-papelera>'+ico('basura')+'<span>Papelera</span><em>'+enPapelera+'</em></button></li></ul>'+
-      '<p class="side-txt">Todo se guarda en este dispositivo.</p>';
+      '<p class="side-txt">Se guarda en el servidor de tu empresa.</p>';
     if(h===ultimo)return;
     /* Al volver a dibujar, el foco se queda en el mismo elemento */
     var f=document.activeElement,clave=f&&arbol.contains(f)?(f.getAttribute('href')||f.getAttribute('aria-controls')||(f.hasAttribute('data-papelera')?'pap':'')):'';
@@ -341,7 +341,7 @@ AT.ubicaciones={SISTEMA:SISTEMA,CATS:CATS,UBIC:UBIC,info:infoPagina,de:ubicDe,pa
 /* ---------- Pie: Lectura y quién usa OneBook ---------- */
 (function(){
   $('#sideLectura').addEventListener('click',function(){setNav(false);AT.lectura.abrir()});
-  /* Quién usa OneBook: «Cambiar de persona» (persona.js); el botón se vuelve a pintar si cambia tu nombre */
+  /* Tu cuenta (persona.js); el botón se vuelve a pintar si cambia tu nombre */
   function enlazarPersona(b){b.addEventListener('click',function(){setNav(false);if(AT.persona)AT.persona.abrir(b)})}
   if($('#sidePersona')){
     enlazarPersona($('#sidePersona'));
