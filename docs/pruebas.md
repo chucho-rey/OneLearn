@@ -99,4 +99,4 @@ globalmente). Para correr la suite completa sin que tus cambios a medias la afec
 | `lib.js` | Los servidores de cada prueba, navegador, sesiones, auditoría de contraste y utilidades compartidas |
 | `empresa-prueba.js` | La empresa de las pruebas («Ferretería El Clavo», inventada), que arma `empresaDePrueba` |
 
-Al 30 de noviembre de 2026: 37 archivos y 2,209 comprobaciones, todas pasando.
+Al 1 de diciembre de 2026: 38 archivos y 2,261 comprobaciones, todas pasando (contra el servidor real).

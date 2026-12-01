@@ -93,7 +93,7 @@ Formato: `- AAAA-MM-DD · qué pasa, dónde y cómo reproducirlo — visto por <
   que no puede escribir. Fuera: la clave de la oficina, «Conectar con la oficina», «Cambiar de persona», el PIN, la
   invitación por correo, el recordatorio de respaldo y el paso «Descarga un respaldo». Nuevo: `--propietario` (cuenta
   del propietario desde la consola). Las pruebas corren contra el servidor real (cada página con el suyo); prueba nueva
-  `51-cuentas.js`. Suite: SUITE_PENDIENTE. Pendiente: GitHub Pages ya no corre la app (solo explica que necesita su
+  `51-cuentas.js`. Suite: 38 archivos y 2,261 comprobaciones. Pendiente: GitHub Pages ya no corre la app (solo explica que necesita su
   servidor); una página que no te llega no se puede «pedir» desde la app.
 - 2026-11-30 · T-11 · Limpieza (rama `ia/claude/limpieza`) — Claude. Fuera: la empresa de ejemplo (sus datos siguen solo
   para las pruebas en `pruebas/empresa-prueba.js`), la bienvenida (`index.html` solo lleva al Inicio), la migración de
