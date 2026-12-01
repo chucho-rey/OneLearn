@@ -6,19 +6,15 @@
    - «Lo tuyo» es de cada persona (la nota se guarda sola); un miembro no edita el de la empresa; un módulo de una
      página que no puedes ver no se muestra.
    - La portada de una sala la arma quien la administra; vacía, no se muestra a los demás.
-   - El respaldo lleva los tableros. Contraste y desbordes en escritorio, celular, oscuro y alto contraste. */
+   - Los tableros viajan con la empresa (en el servidor y en el respaldo): otro dispositivo los recibe. Contraste y
+     desbordes en escritorio, celular, oscuro y alto contraste. */
 'use strict';
-const {prueba,pagina,cerrar,listo,revisar}=require('./lib');
+const {prueba,pagina,cerrar,listo,revisar,entrarComo}=require('./lib');
 
 const PF={perfil:'negocio',modulos:['negocio'],nombre:'',negocio:{nombre:'Ferretería El Clavo',giro:'tienda',telefono:''},creado:'2026-01-01',migrado:true};
 const EMP='#iniTabEmp',TUYO='#iniTabTuyo';
 function modulos(p,sel){return p.$$eval(sel+' .tab-m',function(e){return e.map(function(x){return x.getAttribute('data-modulo')+':'+(/tam-(\w)/.exec(x.className)||[])[1]}).join(' | ')})}
 function guardados(p,capa,sala){return p.evaluate(function(a){var m=AT.empresa.tablero(a[0],a[1]);return m?m.map(function(x){return x.tipo+':'+x.tam}).join(' | '):null},[capa,sala||''])}
-async function entrarComo(p,pid){
-  await p.click('#sidePersona');await p.waitForSelector('dialog.pe-dlg[open]');
-  await Promise.all([p.waitForNavigation({waitUntil:'load'}),p.click('.pe-p[data-id="'+pid+'"]')]);
-  await listo(p,500);
-}
 
 /* En la computadora, los tableros salen con «Tableros y accesos rápidos» (Inicio sencillo): aquí ya está abierto */
 const TAB={'aprende-tecnologia:inicio-tableros':'si'};
@@ -115,7 +111,7 @@ prueba('Inicio armable y portada de las salas',async function({browser,base,r}){
 
   /* ---------- Carlos (miembro) ---------- */
   await p.goto(base+'inicio.html');await listo(p,600);
-  await entrarComo(p,ids.carlos);
+  await entrarComo(p,base,ids.carlos);
   r.cumple(!(await p.$(EMP+' [data-tab="editar"]'))&&/El lunes 1 no abrimos/.test(await p.textContent(EMP)),'un miembro ve el tablero de la empresa, sin poder editarlo');
   r.cumple(await p.isHidden(EMP+' [data-m="m-metas"]'),'un módulo con una página que no puede ver no se le muestra');
   r.igual(await modulos(p,TUYO),'recientes:m | salas:s','su «Lo tuyo» es el suyo (no la nota ni la gráfica de Lupita)');
@@ -127,14 +123,15 @@ prueba('Inicio armable y portada de las salas',async function({browser,base,r}){
 
   /* ---------- Respaldo ---------- */
   await p.goto(base+'inicio.html');await listo(p,500);
-  await entrarComo(p,ids.lupita);
+  await entrarComo(p,base,ids.lupita);
   const resp=await p.evaluate(function(){return AT.datos.exportar()});
   r.cumple(p.errores.length===0,'sin errores',p.errores);
   await cerrar(p);
-  const q=await pagina(browser,{ancho:390,alto:844,reducir:true,perfil:false});
-  await q.goto(base+'entrar.html');await listo(q);
-  await Promise.all([q.waitForURL(/inicio\.html$/),q.setInputFiles('#enArchivo',{name:'respaldo.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(resp))})]);await listo(q,800);
-  r.cumple(await guardados(q,'empresa')==='avisos:l | pagina:l | pagina:m'&&/nota/.test(await guardados(q,'persona'))&&await guardados(q,'sala',ids.sv)==='avisos:l','el respaldo lleva los tableros: de la empresa, el tuyo y el de la sala');
+  const tabResp=(resp.empresa.tablero&&resp.empresa.tablero.modulos||[]).map(function(m){return m.tipo+':'+m.tam}).join(' | ');
+  r.igual(tabResp,'avisos:l | pagina:l | pagina:m','el respaldo lleva los tableros');
+  const q=await pagina(browser,{ancho:390,alto:844,reducir:true,servidor:p});
+  await q.goto(base+'inicio.html');await listo(q,800);
+  r.cumple(await guardados(q,'empresa')==='avisos:l | pagina:l | pagina:m'&&/nota/.test(await guardados(q,'persona'))&&await guardados(q,'sala',ids.sv)==='avisos:l','otro dispositivo recibe los tableros: de la empresa, el tuyo y el de la sala');
   /* En el celular, los tableros están en la sección Inicio */
   await q.click('.cn-b[data-seccion="inicio"]');await q.waitForTimeout(300);
   await revisar(q,r,'Inicio armado (celular)');
@@ -145,11 +142,8 @@ prueba('Inicio armable y portada de las salas',async function({browser,base,r}){
 
   /* ---------- Variantes ---------- */
   for(const [nombre,aj,ancho] of [['oscuro',{tema:'dark'},1280],['alto contraste',{contraste:'high'},900],['oscuro y alto contraste ×1.5',{tema:'dark',contraste:'high',escala:1.5},390]]){
-    /* (con ajustes guardados, entrar.html ya da el espacio por creado: se restaura antes de fijarlos) */
-    const x=await pagina(browser,{ancho:ancho,alto:900,reducir:true,perfil:false,local:TAB});
-    await x.goto(base+'entrar.html');await listo(x);
-    await Promise.all([x.waitForURL(/inicio\.html$/),x.setInputFiles('#enArchivo',{name:'respaldo.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(resp))})]);await listo(x,300);
-    await x.evaluate(function(a){localStorage.setItem('aprende-tecnologia:ajustes',JSON.stringify(a))},aj);await x.reload();await listo(x,800);
+    const x=await pagina(browser,{ancho:ancho,alto:900,reducir:true,ajustes:aj,local:TAB,servidor:p});
+    await x.goto(base+'inicio.html');await listo(x,800);
     /* En el celular, los tableros están en la sección Inicio */
     if(ancho<900){await x.click('.cn-b[data-seccion="inicio"]');await x.waitForTimeout(300)}
     await revisar(x,r,'Inicio armado, '+nombre);

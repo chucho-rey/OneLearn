@@ -5,7 +5,8 @@
    - Número consecutivo: se pone solo, no se escribe, no se reusa al eliminar; al agregarlo numera lo que hay.
    - Saldo acumulado: el de la fila anterior más el ingreso o menos el egreso, en el orden del número (no de la vista);
      el saldo inicial se cambia en la franja; la caja chica siguiente empieza con el saldo final de la anterior.
-   - Tus datos → «Eliminar todos los datos» con confirmación: borra todo y lleva a «Crea tu empresa».
+   - Tus datos → «Borrar este dispositivo» con confirmación: borra la copia de este dispositivo y cierra la sesión
+     (en el servidor no se borra nada).
    - Contraste y desbordes en escritorio y celular. */
 'use strict';
 const {prueba,pagina,cerrar,listo,revisar}=require('./lib');
@@ -139,23 +140,20 @@ prueba('Caja chica, número consecutivo, saldo acumulado y eliminar todos los da
   await p.evaluate(function(){AT.tusDatos.abrir()});await p.waitForSelector('dialog.tus-datos[open]');
   r.cumple(await p.isHidden('#tdConf'),'la confirmación empieza escondida');
   await p.click('[data-td="borrar"]');
-  r.cumple(await p.isVisible('#tdConf')&&await p.evaluate(function(){return document.activeElement.getAttribute('data-td')==='borrarSi'}),'«Eliminar todos los datos» pide confirmar y lleva el foco a «Sí, eliminar todo»');
-  r.cumple(await p.isVisible('#tdConf [data-td="descargar"]'),'y ofrece descargar un respaldo primero');
-  await revisar(p,r,'Tus datos: confirmar eliminar todo');
+  r.cumple(await p.isVisible('#tdConf')&&await p.evaluate(function(){return document.activeElement.getAttribute('data-td')==='borrarSi'}),'«Borrar este dispositivo» pide confirmar y lleva el foco a «Sí, borrar y cerrar sesión»');
+  r.cumple(/no se haya subido al servidor se pierde/.test(await p.textContent('#tdConf')),'y avisa que se pierde lo que no se haya subido');
+  await revisar(p,r,'Tus datos: confirmar borrar este dispositivo');
   await p.click('[data-td="borrarNo"]');
   r.cumple(await p.isHidden('#tdConf')&&(await p.evaluate(function(){return AT.datos.bases.todos()})).length>=3,'«Cancelar» no borra nada');
   const antes=await p.evaluate(function(){return AT.datos.documentos.todos().then(function(l){return l.map(function(d){return d.id})})});
-  /* La prueba vuelve a sembrar el espacio en cada carga: después de eliminar se quita, como quedaría de verdad */
-  await p.context().addInitScript(function(){try{if(sessionStorage.getItem('prueba-sin-espacio'))localStorage.removeItem('aprende-tecnologia:perfil')}catch(e){}});
-  await p.evaluate(function(){sessionStorage.setItem('prueba-sin-espacio','1')});
   await p.click('[data-td="borrar"]');
   await Promise.all([p.waitForURL(/entrar\.html/,{timeout:8000}),p.click('[data-td="borrarSi"]')]);
   await listo(p,600);
-  r.cumple(/Para qué usarás OneBook/.test(await p.textContent('h1')),'abre el primer paso para crear el espacio, como la primera vez',p.url())
+  r.cumple(await p.isVisible('#enLogin'),'cierra la sesión: vuelve a «Iniciar sesión»',p.url());
   const queda=await p.evaluate(function(ids){return Promise.all([AT.datos.documentos.todos(),AT.datos.bases.todos()]).then(function(x){
-    return {ids:x[0].map(function(d){return d.id}),docs:x[0].length,bases:x[1].length,antes:ids.length}})},antes);
-  r.cumple(/entrar\.html/.test(p.url())&&queda.antes>=3&&queda.docs===0&&queda.bases===0,'se borraron todas las páginas y bases y abre «Crea tu empresa»',queda);
-  r.cumple(p.errores.length===0,'sin errores al eliminar todo',p.errores);
+    return {docs:x[0].length,bases:x[1].length,antes:ids.length}})},antes);
+  r.cumple(queda.antes>=3&&queda.docs===0&&queda.bases===0,'y en este dispositivo ya no quedan páginas ni bases',queda);
+  r.cumple(p.errores.length===0,'sin errores al borrar el dispositivo',p.errores);
   await cerrar(p);
 
   /* ---------- Celular ---------- */
@@ -168,7 +166,7 @@ prueba('Caja chica, número consecutivo, saldo acumulado y eliminar todos los da
   await revisar(c,r,'caja chica (celular, oscuro y alto contraste)');
   await c.evaluate(function(){AT.tusDatos.abrir()});await c.waitForSelector('dialog.tus-datos[open]');
   await c.click('[data-td="borrar"]');
-  await revisar(c,r,'Tus datos: confirmar eliminar todo (celular)');
+  await revisar(c,r,'Tus datos: confirmar borrar este dispositivo (celular)');
   r.cumple(c.errores.length===0,'sin errores en celular',c.errores);
   await cerrar(c);
 });

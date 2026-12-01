@@ -28,6 +28,8 @@ prueba('Recursos humanos: tu equipo',async function({browser,base,r}){
   await e.click('#enSig');await e.waitForTimeout(300);
   const sug=await e.evaluate(function(){return [].map.call(document.querySelectorAll('input[name="plantilla"]:checked'),function(x){return x.value}).slice(0,2).join(',')});
   r.igual(sug,'equipo,nominas','con empleados sugiere «Mi equipo» y la nómina, ya marcadas');
+  await e.click('#enSig');await e.waitForTimeout(200);
+  await e.fill('#enNuevaContrasena','fonda-lupita-1');await e.fill('#enNuevaContrasena2','fonda-lupita-1');
   await Promise.all([e.waitForURL(/inicio\.html/),e.click('#enSig')]);await listo(e,800);
   r.igual(await e.evaluate(function(){return AT.perfil.actual().modulos.join(',')}),'negocio,rh','el espacio queda con el módulo de recursos humanos');
   await e.waitForSelector('[data-m="m-miequipo"] .tab-pag',{timeout:10000});

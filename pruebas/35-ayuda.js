@@ -55,8 +55,8 @@ prueba('Ayuda',async function({browser,base,r}){
   await p.evaluate(function(){AT.ajustes.set('barra','abierta')});
   await cerrar(p);
 
-  /* Celular oscuro, con todos los módulos (sin perfil) */
-  const c=await pagina(browser,{ancho:390,alto:844,reducir:true,perfil:false});
+  /* Celular oscuro, con todos los módulos */
+  const c=await pagina(browser,{ancho:390,alto:844,reducir:true,perfil:{perfil:'negocio',modulos:['negocio','rh'],nombre:'',negocio:{nombre:'',giro:'otro',telefono:''},creado:'2026-01-01'}});
   await c.goto(base+'ayuda.html');await listo(c,500);
   /* El tema se pone después de abrir: un ajuste guardado antes haría que el navegador cuente como de quien ya usaba OneLearn */
   await c.evaluate(function(){AT.ajustes.set('tema','dark')});await c.waitForTimeout(200);

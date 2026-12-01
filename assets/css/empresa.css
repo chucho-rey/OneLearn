@@ -29,7 +29,10 @@ body[data-pagina="empresa"] .page{max-width:var(--app-w)}
 .emp-chips{display:flex;flex-wrap:wrap;gap:0.25rem;flex:1 1 14rem;min-width:0}
 .emp-chip{padding:0.0625rem 0.5rem;border-radius:1rem;font-size:0.8125rem;overflow-wrap:anywhere}
 .emp-sin{font-size:0.8125rem;color:var(--fg-2)}
-.emp-pin{display:inline-flex;align-items:center;gap:0.25rem;flex:none;font-size:0.8125rem;color:var(--fg-2)}
+/* La cuenta de cada persona (solo la ve quien administra) */
+.emp-cta{display:inline-flex;align-items:center;gap:0.25rem;flex:none;font-family:var(--font-mono);font-size:0.8125rem;color:var(--fg-2)}
+.emp-cta-sin{font-family:inherit;color:var(--warn-ink)}
+.emp-cta-off{text-decoration:line-through}
 .emp-ed{flex:none;margin-left:auto}
 
 /* Los colores de los departamentos y las salas (.c-*, .emp-dot) están en base.css */

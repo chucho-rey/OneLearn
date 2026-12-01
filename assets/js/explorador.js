@@ -143,7 +143,7 @@ function pintarLista(){
   if(!lista.length){
     lst.innerHTML='<div class="xp-vacio">'+(!docs.length?'<p>'+esc(vacio)+'</p><button type="button" class="btn pri" data-crear>'+ico('crear')+'Crear una página</button>':
       q?'<p>Nada coincide con «'+esc(q)+'».</p>':est.ubic==='favoritas'?'<p>Todavía no tienes favoritas: márcalas con la estrella de la página o con «Favorita».</p>':
-      est.ubic==='compartidas'?'<p>Todavía no compartes ninguna página. Ábrela con «Permisos» para invitar a alguien.</p>':'<p>No hay páginas aquí.</p>')+'</div>';
+      est.ubic==='compartidas'?'<p>Todavía no compartes ninguna página. Ábrela con «Permisos» para darle acceso a alguien de tu empresa.</p>':'<p>No hay páginas aquí.</p>')+'</div>';
     pintarEstado();return;
   }
   var cols=COLS.filter(function(c){return visible(c.k)});

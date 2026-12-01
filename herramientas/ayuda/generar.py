@@ -34,21 +34,25 @@ c.append({'type':'indice','attrs':{'id':nid()}})
 
 # ---------------- Empezar ----------------
 c+=herramienta('nucleo','espacio','Crea tu empresa y sus módulos',
- 'Al entrar por primera vez creas tu empresa: su nombre, su giro, tu nombre, sus departamentos y si tienes empleados. Eso decide qué herramientas ves.',
+ 'La primera vez que alguien abre OneBook en el servidor de tu empresa, crea la empresa: su nombre, su giro, tu nombre, sus departamentos, si tienes empleados y tu cuenta. Eso decide qué herramientas ves.',
  ['En «Crea tu empresa» escribe el nombre de la empresa, su giro, su teléfono (si quieres) y **tu nombre**: quedas como propietario.',
   'Si tienes empleados, marca **Tengo empleados**: se enciende Recursos humanos.',
   'Revisa los **departamentos** que te sugerimos según el giro: quita los que no quieras y agrega otros.',
-  'Elige las páginas con las que quieres empezar y pulsa «Crear mi empresa».',
+  'Elige las páginas con las que quieres empezar.',
+  'En **Tu cuenta** elige tu usuario (te sugerimos uno con tu nombre) y una contraseña de al menos 8 caracteres, dos veces. Pulsa «Crear mi empresa»: la empresa y tu cuenta quedan en el servidor y ya entras con ellas.',
   'Para cambiarlo después: **Tus datos** (barra lateral) → «Cambiar tu espacio» (solo quien administra la empresa). Ahí enciendes o apagas los módulos: Negocio y dinero y Recursos humanos.'],
  'Apagar un módulo no borra nada: solo deja de mostrar sus herramientas.')
-c+=herramienta('nucleo','empresa','Tu empresa: personas y roles',
- 'En «Tu empresa» (barra lateral) está la gente que usa OneBook en tu empresa, el rol de cada quien y sus departamentos.',
- ['Pulsa **Agregar persona**: su nombre, su correo (si quieres), su rol y sus departamentos. Puedes ponerle un PIN.',
-  'Los roles de la empresa: **Propietario** (hace todo; es quien la creó), **Administrador** (agrega personas y departamentos y les da permisos) y **Miembro** (usa OneBook con los permisos de sus departamentos).',
-  'Con **Editar** cambias su nombre, su rol, sus departamentos o su PIN, o la quitas de la empresa (pide confirmar).',
+c+=herramienta('nucleo','empresa','Tu empresa: personas, roles y cuentas',
+ 'En «Tu empresa» (barra lateral) está la gente que usa OneBook en tu empresa, el rol de cada quien, sus departamentos y su cuenta para entrar.',
+ ['Pulsa **Agregar persona**: su nombre, su correo (si quieres), su rol y sus departamentos.',
+  'En **Cuenta para entrar**, su usuario (se sugiere con su nombre: María López → maria.lopez) y una contraseña de al menos 8 caracteres, dos veces. Al guardar se crea su cuenta en el servidor: dale su usuario y su contraseña en persona.',
+  'Los roles de la empresa: **Propietario** (hace todo; es quien la creó), **Administrador** (agrega personas y departamentos, les crea su cuenta y les da permisos) y **Miembro** (usa OneBook con los permisos de sus departamentos).',
+  'Con **Editar** cambias su nombre, su rol, sus departamentos, su usuario o su contraseña (si la olvidó, escribe una nueva: sus sesiones abiertas se cierran), o la quitas de la empresa (pide confirmar; su cuenta se borra).',
+  '**Desactivar la cuenta** la deja sin entrar (y cierra sus sesiones) sin quitarla de la empresa; «Activar la cuenta» la regresa.',
+  'Junto a cada persona ves su usuario, o «Sin cuenta» si todavía no tiene.',
   'El propietario puede pasarle la empresa a otra persona con «Hacerla propietaria»: él queda como administrador.',
   '«Editar datos» cambia el nombre, el giro, el teléfono y el RFC de la empresa.'],
- 'Si no administras la empresa, ves a todos y cambias solo tus datos: tu nombre, tu correo y tu PIN.')
+ 'Si no administras la empresa, ves a todos (sin sus cuentas) y cambias solo tus datos: tu nombre y tu correo. Tu contraseña la cambias en «Tu cuenta».')
 c+=herramienta('nucleo','departamentos','Departamentos',
  'Los departamentos agrupan a tu gente: Ventas, Almacén, Administración… Una persona puede estar en varios. Cada departamento tiene su sala con sus páginas, donde solo entra su gente (ver «Salas»).',
  ['En «Tu empresa», pulsa **Agregar departamento**: su nombre, su color y quién está.',
@@ -64,15 +68,17 @@ c+=herramienta('nucleo','salas','Salas',
   '«Administrar sala» agrega otros departamentos (que editan o solo ven) y personas sueltas. Una sala entre departamentos también tiene nombre y color, y la crean quien administra la empresa y los responsables (en «Tu empresa» → «Agregar sala»).',
   '**Nueva página aquí** crea la página en esa sala. En «Crear», **¿Dónde?** elige la sala (o Privado); empieza en la sala donde estás.',
   'Para cambiar una página de sala: en la página, «⋯» → **Mover a otra sala** (quien la administra).',
-  'Si abres una página de una sala donde no estás, verás «No tienes acceso» y podrás **pedir acceso** a quien la administra.'],
+  'Las páginas de una sala donde no estás ni siquiera llegan a tu dispositivo: el servidor solo te manda lo que puedes ver.'],
  'Una sala con páginas no se quita: muévelas antes. Si quitas un departamento, su sala se queda con sus páginas y con la misma gente.')
-c+=herramienta('nucleo','persona','Cambiar de persona y tu PIN',
- 'Si varias personas usan OneBook en la misma computadora, cada quien entra como sí misma: así sus páginas, sus permisos y «Modificado por» son suyos.',
- ['Abajo en la barra lateral está tu nombre. Tócalo para abrir **¿Quién usa OneBook?**',
-  'Elige a la persona. Si tiene PIN, escríbelo y pulsa «Entrar». La página se vuelve a abrir como esa persona (antes se guarda lo pendiente).',
-  'Para ponerte un PIN: en «Tu empresa», pulsa «Editar» en tu nombre y escribe un PIN de 4 a 8 números (dos veces).',
-  'Si la computadora no sabe quién eres, el Inicio te pide que elijas tu nombre.'],
- 'El PIN ordena quién entra como quién, pero no es una contraseña: quien tiene el navegador tiene los datos. Con la nube, cada persona entrará con su propia cuenta.')
+c+=herramienta('nucleo','persona','Iniciar sesión y tu cuenta',
+ 'Cada persona entra a OneBook con su usuario y su contraseña, que le da quien administra la empresa. Así sus páginas, sus permisos y «Modificado por» son suyos, y nadie ve lo que no le toca.',
+ ['Abre OneBook desde la dirección del servidor de tu empresa. En **Iniciar sesión** escribe tu usuario y tu contraseña y pulsa «Entrar». La primera vez en un dispositivo, OneBook trae lo que puedes ver («Trayendo los datos…»).',
+  'Si escribes mal la contraseña varias veces seguidas, hay que esperar un poco antes de volver a intentar.',
+  'Abajo en la barra lateral está tu nombre: tócalo para abrir **Tu cuenta**. Ahí ves tu usuario y tu rol.',
+  '**Cambiar mi contraseña**: la actual y la nueva dos veces. Tus sesiones en otros dispositivos se cierran.',
+  '**Cerrar sesión** borra tus datos de este dispositivo (siguen en el servidor): en una computadora compartida, quien entre después no ve lo tuyo. Si hay cambios sin subir (sin conexión), te avisa antes.',
+  'Tu sesión dura 30 días en cada dispositivo. Si termina (o quien administra desactiva tu cuenta), OneBook te pide volver a entrar.'],
+ 'Si olvidas tu contraseña, pide a quien administra la empresa que te ponga una nueva en «Tu empresa».')
 c+=herramienta('nucleo','inicio','El Inicio y sus tableros',
  'Es lo primero que ves al abrir OneBook. En la computadora es sencillo: dos recuadros para empezar y **Tus páginas** (el explorador). Los tableros de módulos (**De tu empresa**, lo que ven todos, y **Lo tuyo**, solo para ti) y «Prepara tu negocio» salen cuando los pides.',
  ['**Crear nuevo** abre una página en blanco (escribe «/» para agregar tablas, listas y más). Si en el explorador estás en una sala o en Privado, la página nace ahí.',
@@ -110,7 +116,7 @@ c+=herramienta('nucleo','leer','Leer, imprimir y compartir',
  'Cada página se puede leer sin distracciones, imprimir o guardar en PDF y descargar.',
  ['**Leer** (arriba a la derecha) muestra la página sin la barra de edición; ahí puedes marcar pagos o abonos.',
   '«⋯» → **Imprimir o exportar**: un **PDF** con números de página (carta o A4, vertical u horizontal, con los bloques como hojas de papel) o un archivo de **Word** para seguir editándolo.',
-  '«⋯» → **Descargar**: en Markdown o como copia de la página para importarla en otro navegador.',
+  '«⋯» → **Descargar**: en Markdown o como copia de la página para guardarla aparte.',
   '«⋯» → **Ancho completo** usa todo el ancho de la pantalla; la estrella la marca como **favorita**.'])
 c+=herramienta('nucleo','papelera','Papelera',
  'Lo que borras va a la papelera y se puede recuperar durante 30 días.',
@@ -127,14 +133,14 @@ c+=herramienta('nucleo','versiones','Historial de versiones',
   'Escribe un nombre y pulsa «Guardar versión» antes de un cambio grande: las versiones con nombre no se borran solas.'],
  'Se guarda una versión cada 5 minutos mientras escribes, antes de borrar mucho, al salir de la página y antes de importar un respaldo. Solo se guardan los bloques que cambian, así que ocupa poco. Después de un día quedan una por día y, después de un mes, una por semana. Las filas de las bases de datos no entran: tienen su propio deshacer.')
 c+=herramienta('nucleo','permisos','Personas y permisos',
- 'Cada página tiene su lista de personas con acceso y lo que cada una puede hacer. Hoy OneBook vive en tu navegador; con las cuentas en la nube, esta lista será la que decida quién entra.',
+ 'Cada página tiene su lista de personas con acceso y lo que cada una puede hacer. El servidor la hace cumplir: a cada quien solo le llegan las páginas que puede ver.',
  ['Ábrela con la columna **Permisos** del explorador, con «⋯» → «Personas y permisos» en la página, o con «Pedir permiso para editar» si solo puedes verla.',
   'Los permisos: **Propietario** (todo), **Administrador** (edita y decide quién más entra), **Puede editar** y **Solo puede ver**.',
   'Una página la ven quienes entran a su **sala** (o, en Privado, solo su propietario). Esta lista agrega a otras personas: por ejemplo, alguien de otro departamento.',
-  'Si administras la página: dale acceso a **alguien de tu empresa** (entra directo, en esta misma computadora) o invita a alguien con su correo; cambia el permiso de cada quien, quítale el acceso y **aprueba o rechaza** las solicitudes.',
-  'Si no la administras: verás tu permiso y podrás **pedir más** (con un mensaje). Las solicitudes llegan a «Solicitudes» en el explorador de quien la administra.',
+  'Si administras la página: dale acceso a **alguien de tu empresa** (le llega en su dispositivo, con su cuenta); cambia el permiso de cada quien, quítale el acceso y **aprueba o rechaza** las solicitudes. Para compartirla con alguien nuevo, agrégalo antes en «Tu empresa».',
+  'Si no la administras: verás tu permiso y podrás **pedir más** (con un mensaje). Las solicitudes llegan solas a «Solicitudes» en el explorador de quien la administra, y su respuesta te llega a ti.',
   '«Pon tu nombre» (o «Cambiar tu nombre») es como te verán los demás.'],
- 'Por ahora, las invitaciones y solicitudes quedan anotadas en la página y viajan con tus respaldos; llegarán solas cuando OneBook tenga cuentas en la nube, y los avisos (notificaciones) después. Una página que solo puedes ver se abre para leer.')
+ 'Una página que solo puedes ver se abre para leer; si te dan permiso de editar mientras la tienes abierta, te avisa al momento.')
 c+=herramienta('nucleo','buscar','Buscar',
  'Encuentra cualquier página, sección o herramienta de la ayuda.',
  ['Pulsa **Ctrl K** (Cmd K en Mac) o «Buscar» en la barra lateral.',
@@ -156,29 +162,29 @@ c+=herramienta('nucleo','lectura','Lectura y accesibilidad',
  'Todo se puede usar solo con teclado y con lector de pantalla.')
 c+=herramienta('nucleo','celular','OneBook en el celular',
  'En el celular, el Inicio funciona como una app de archivos: tus salas son carpetas y adentro están sus páginas.',
- ['Abajo hay tres secciones: **Páginas** (tus carpetas), **Inicio** (los tableros de tu empresa y los tuyos) y **Empresa** (quién eres, Tu empresa, las salas, Lectura, Tus datos y Ayuda).',
+ ['Abajo hay tres secciones: **Páginas** (tus carpetas), **Inicio** (los tableros de tu empresa y los tuyos) y **Empresa** (Tu cuenta, Tu empresa, las salas, Lectura, Tus datos y Ayuda).',
   'En **Páginas**, toca una carpeta para ver sus páginas. Cada sala lleva el color de su departamento; también están Privado, Favoritas y la Papelera.',
   'Arriba ves la ruta (Tus páginas › Ventas). Toca «Tus páginas» o el botón Atrás del celular para subir.',
   'Ordena las páginas por **Más recientes** o **Por nombre**, y toca **⋯** junto a una página para abrirla en otra pestaña, marcarla favorita, compartirla, duplicarla o mandarla a la papelera.',
   'El botón **+** crea una página en la carpeta donde estás.',
   'Busca con la barra de arriba: encuentra páginas de todas tus salas.'],
  'En una computadora (más de 900 px de ancho) se ve el Inicio sencillo: «Crear nuevo», «Usar una plantilla» y el explorador completo, con columnas; los tableros, con «Tableros y accesos rápidos».')
-c+=herramienta('nucleo','oficina','Trabajar en equipo con el servidor de la oficina',
- 'Si tu oficina tiene un equipo siempre prendido con el servidor de OneBook, todos trabajan con los mismos datos desde su computadora o su celular, sin internet: lo que uno cambia les llega a los demás en segundos.',
- ['Abre OneBook desde la dirección del servidor (por ejemplo https://192.168.1.50:8443/). La primera vez aparece **Conectar con la oficina**: escribe la clave de la oficina y un nombre para este dispositivo.',
-  'Si el servidor ya tiene datos, este dispositivo los recibe; después elige **¿Quién eres?** Si está vacío, crea tu empresa: se guarda en el servidor.',
-  'Arriba a la derecha ves el estado: **Al día**, **Subiendo** o **Sin conexión**. Sin conexión puedes seguir trabajando: tus cambios se suben solos al volver.',
+c+=herramienta('nucleo','oficina','El servidor de tu empresa',
+ 'OneBook funciona con el servidor de tu empresa: un equipo siempre prendido (en la oficina o en la nube) donde se guarda todo. Cada quien entra con su cuenta desde su computadora o su celular, y lo que uno cambia les llega a los demás en segundos.',
+ ['Abre OneBook desde la dirección del servidor (por ejemplo https://192.168.1.50:8443/ en la oficina). Si el servidor todavía no tiene empresa, aparece «Crea tu empresa»; si ya la tiene, **Iniciar sesión**.',
+  'Arriba a la derecha ves el estado: **Al día**, **Subiendo** o **Sin conexión** (en el celular solo aparece cuando hay algo que decir). Sin conexión puedes seguir trabajando con lo que ya está en tu dispositivo: tus cambios se suben solos al volver.',
   'Si alguien está editando una página, en tu dispositivo se abre para leer y se actualiza sola. **Editar aquí** te la pasa y la otra persona queda para leer. En las bases de datos pueden llenar la misma tabla a la vez.',
-  'En **Tus datos › Servidor de la oficina** ves a qué servidor estás conectado, puedes **Sincronizar ahora** o **Desconectar este dispositivo**.'],
- 'Cómo instalar el servidor (en una Mac o en un PC con Windows), el certificado para cada celular y qué hacer si algo falla está en la guía docs/servidor-local.md del repositorio. «Eliminar todos los datos» en un dispositivo conectado solo borra lo de ese dispositivo: el servidor no cambia.')
+  'Si cambian tus permisos (por ejemplo, te agregan a otro departamento), tu dispositivo vuelve a recibir todo lo que ahora puedes ver.',
+  'Si algo no se pudo guardar porque no tienes permiso, OneBook te avisa y lo deja como está en el servidor.'],
+ 'Cómo instalar el servidor (en una Mac, en un PC con Windows o en la nube), el certificado para cada celular y qué hacer si algo falla está en la guía docs/servidor-local.md del repositorio. Sin el servidor, OneBook explica que lo necesita.')
 c+=herramienta('nucleo','datos','Tus datos y respaldos',
- 'Todo lo que haces se guarda en este navegador, en este dispositivo. Nada se sube a internet.',
- ['**Tus datos** → «Descargar respaldo» guarda un archivo con todo: páginas, bases de datos, plantillas y ajustes.',
-  'En otro dispositivo o navegador: «Importar respaldo» con ese archivo.',
-  'El Inicio te recuerda descargar un respaldo cada dos semanas.',
-  'Para usar OneBook sin internet, instálalo como app desde el menú del navegador («Instalar» o «Agregar a la pantalla de inicio»).',
-  'Para empezar de cero: **Tus datos** → «Eliminar todos los datos» → «Sí, eliminar todo». Se borran tus páginas, bases, plantillas, la papelera, tu empresa y tus ajustes de este navegador, y vuelves a «Crea tu empresa». No se puede deshacer: descarga antes un respaldo si quieres conservar algo.'],
- 'Si borras los datos del navegador se borra lo que no esté respaldado. Guarda tus respaldos en otro lugar.','')
+ 'Lo que haces se guarda en el servidor de tu empresa, con una copia en tu dispositivo para que sigas trabajando sin conexión. El servidor hace un respaldo cada día.',
+ ['**Tus datos** (barra lateral) dice con qué cuenta entraste, cómo va la sincronización (**Sincronizar ahora**), cuántas páginas y bases tienes y cuánto espacio ocupa la copia.',
+  '«Descargar respaldo» guarda en un archivo lo que ves en este dispositivo: páginas, bases de datos, plantillas y ajustes.',
+  'Quien administra la empresa también puede **Importar respaldo**: lo del archivo se sube a la empresa (gana lo más reciente; nada se duplica).',
+  'Para usar OneBook como app, instálalo desde el menú del navegador («Instalar» o «Agregar a la pantalla de inicio»).',
+  '**Borrar este dispositivo** borra la copia de tus datos de este dispositivo y cierra tu sesión. En el servidor no se borra nada: la próxima vez que entres, vuelve todo lo que puedes ver.'],
+ 'Lo que todavía no se haya subido al servidor (por estar sin conexión) se pierde al borrar el dispositivo: OneBook te avisa antes.','')
 
 # ---------------- Negocio ----------------
 c+=herramienta('negocio','cajachica','Caja chica',
@@ -281,7 +287,7 @@ c+=herramienta('nucleo','historialfilas','Historial de las filas',
   'Para regresar un valor, pulsa **Volver a «…»** junto al cambio. Queda anotado como un cambio más.',
   'Para ver todo lo que cambió en la base: «⋯» de la base → **Actividad**. Puedes ver solo lo de una persona con «Persona».',
   'Si alguien eliminó una fila, en **Actividad** aparece «Eliminó la fila» con **Recuperar fila**: vuelve con todos sus valores.'],
- 'Los cambios seguidos de la misma persona en la misma fila (a menos de 2 minutos) se juntan en uno, y lo que escribes enseguida en una fila nueva cuenta como parte de crearla. Se guarda 90 días y siempre los últimos 50 cambios de cada fila. Vive en este navegador: no va en el respaldo.')
+ 'Los cambios seguidos de la misma persona en la misma fila (a menos de 2 minutos) se juntan en uno, y lo que escribes enseguida en una fila nueva cuenta como parte de crearla. Se guarda 90 días y siempre los últimos 50 cambios de cada fila. Se guarda en el servidor (cada quien ve el de las bases que puede ver); no va en el respaldo.')
 c+=herramienta('nucleo','colores','Color según el valor',
  'Pinta las celdas de una columna según lo que dicen: en rojo lo vencido, en verde lo pagado.',
  ['En el encabezado de la columna, abre su menú y elige «Color según el valor».',
@@ -358,6 +364,7 @@ html='''<!doctype html>
 <meta name="theme-color" content="#111716" media="(prefers-color-scheme: dark)">
 <link rel="preload" href="assets/fonts/ibm-plex-sans-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <script src="assets/js/ajustes.js"></script>
+<script src="assets/js/sesion.js"></script>
 <script src="assets/js/perfil.js"></script>
 <link rel="stylesheet" href="assets/css/base.css">
 <link rel="stylesheet" href="assets/css/ayuda.css">

@@ -1,36 +1,85 @@
-/* OneBook: «Crea tu empresa» (entrar.html), la etapa A de entrar: sin cuenta y sin servidor.
-   Un asistente en una sola página (el paso de elegir perfil se salta mientras haya uno solo):
+/* OneBook: la entrada (entrar.html). OneBook siempre funciona con su servidor (servidor/servidor.js):
+   - Pregunta al servidor (AT.sesion.estado): sin servidor, explica que hace falta; con una sesión abierta, va al Inicio;
+     sin empresa, «Crea tu empresa»; con empresa, «Iniciar sesión» (usuario y contraseña; ?vencida dice que la sesión
+     terminó). Al entrar, sesion.js prepara este dispositivo (si tenía los datos de otra persona, se borran) y el Inicio
+     trae lo que puedes ver.
+   - «Crea tu empresa», un asistente en una sola página (el paso de elegir perfil se salta mientras haya uno solo):
      1. ¿Para qué usarás OneBook? (solo si hay más de un perfil)
      2. Tu empresa: nombre, giro, teléfono, tu nombre (quedas como propietario) y «Tengo empleados».
      3. Departamentos: los sugeridos según el giro (AT.empresa.sugeridos), ya marcados, y los que agregues.
      4. ¿Con qué empiezas? Las páginas sugeridas según el giro (AT.crear.sugeridas), ya marcadas.
-   «Crear mi empresa» guarda el perfil (AT.perfil.guardar) y la empresa (AT.empresa.crear: tú como propietario y
-   responsable de cada departamento), crea las páginas marcadas y abre inicio.html con lo que traiga la dirección
-   (por ejemplo #crear).
-   - ?perfil=negocio elige el perfil y empieza en el paso 2.
+     5. Tu cuenta: usuario y contraseña.
+     «Crear mi empresa» arma el perfil y la empresa aquí (tú como propietario y responsable de cada departamento), los
+     manda al servidor con tu cuenta (/api/arranque), crea las páginas marcadas (se suben solas) y abre el Inicio.
    - ?editar (desde «Tus datos» › «Cambiar tu espacio», solo para quien administra la empresa) abre lo que ya tienes:
-     sin el paso de departamentos (se cambian en «Tu empresa»); en el último paso se encienden o apagan los módulos
-     y las páginas sugeridas vienen sin marcar.
-   - «Restáuralo» importa un respaldo; si trae perfil, va directo al Inicio; si no, sigue con el asistente.
-   perfil.js manda al Inicio a quien ya tiene espacio (salvo con ?editar). */
+     sin los pasos de departamentos y de cuenta; en el último se encienden o apagan los módulos. */
 (function(){
 'use strict';
 var AT=window.AT,$=AT.$,$$=AT.$$,esc=AT.esc,ico=AT.ico,P=AT.perfil,E=AT.empresa;
-var EDITAR=/[?&]editar\b/.test(location.search),actual=P.actual();
+var EDITAR=/[?&]editar\b/.test(location.search),VENCIDA=/[?&]vencida\b/.test(location.search),actual=P.actual();
 var param=(/[?&]perfil=([a-z]+)/.exec(location.search)||[])[1];
 var ICONOS={negocio:'pagos'};
 /* Con un solo perfil no se pregunta: se empieza en «Tu empresa». Al editar no hay paso de departamentos */
 var UNO=Object.keys(P.PERFILES).length===1;
-var PASOS=[1,2,3,4].filter(function(n){return !(n===1&&UNO)&&!(n===3&&EDITAR)});
+var PASOS=[1,2,3,4,5].filter(function(n){return !(n===1&&UNO)&&!((n===3||n===5)&&EDITAR)});
 var paso=PASOS[0],form=$('#enForm');
 
-/* Cambiar el espacio es cosa de quien administra la empresa */
-if(EDITAR&&E&&E.existe()&&!E.esAdmin()){
-  form.hidden=true;
-  form.insertAdjacentHTML('afterend','<div class="en-caja"><h1>Tu espacio</h1><p class="en-txt">Solo quien administra la empresa puede cambiar el espacio y sus herramientas.</p>'+
-    '<p><a class="btn pri" href="inicio.html">Volver al Inicio</a></p></div>');
-  return;
+/* ---------- Qué se muestra: según el servidor ---------- */
+function ver(id){
+  ['enCarga','enSinServidor','enLogin','enForm'].forEach(function(x){$('#'+x).hidden=x!==id});
+  $('#enLado').hidden=id!=='enForm'&&id!=='enLogin';
 }
+function mostrarLogin(texto){
+  ver('enLogin');document.title='Iniciar sesión · OneBook';
+  if(texto)$('#enLoginTxt').textContent=texto;
+  $('#enUsuario').focus();
+}
+function revisar(){
+  ver('enCarga');
+  AT.sesion.estado().then(function(st){
+    if(!st){ver('enSinServidor');$('#enSinT').focus();return}
+    var s=AT.sesion.actual();
+    if(st.sesion&&!EDITAR){
+      /* Ya hay sesión: si este dispositivo ya es de esa persona, al Inicio; si no, se prepara y luego al Inicio */
+      if(s&&s.persona.id===st.sesion.persona.id){location.replace('inicio.html'+location.hash);return}
+      AT.sesion.prepararDispositivo({persona:st.sesion.persona,usuario:st.sesion.usuario,servidor:st.id,seq:0}).then(function(){location.replace('inicio.html'+location.hash)});
+      return;
+    }
+    if(st.sesion&&EDITAR){
+      /* Cambiar el espacio es cosa de quien administra la empresa */
+      if(E&&E.existe()&&!E.esAdmin()){
+        ver('enForm');form.hidden=true;
+        form.insertAdjacentHTML('afterend','<div class="en-caja"><h1>Tu espacio</h1><p class="en-txt">Solo quien administra la empresa puede cambiar el espacio y sus herramientas.</p>'+
+          '<p><a class="btn pri" href="inicio.html">Volver al Inicio</a></p></div>');
+        return;
+      }
+      ver('enForm');mostrar(PASOS[0]===1?1:2,false);return;
+    }
+    if(!st.empresa){document.title='Crea tu empresa · OneBook';ver('enForm');mostrar(PASOS[0]===1&&!perfilElegido()?1:2);return}
+    mostrarLogin(VENCIDA?'Tu sesión terminó. Vuelve a iniciar sesión.':'');
+  });
+}
+$('#enReintentar').addEventListener('click',revisar);
+
+/* ---------- Iniciar sesión ---------- */
+function msgLogin(t,error){var m=$('#enLoginMsg');m.textContent=t;m.classList.toggle('error',!!error)}
+$('#enLogin').addEventListener('submit',function(e){
+  e.preventDefault();
+  var b=$('#enEntrar');if(b.getAttribute('aria-disabled')==='true')return;
+  var u=$('#enUsuario').value.trim(),c=$('#enContrasena').value;
+  if(!u){msgLogin('Escribe tu usuario.',true);$('#enUsuario').focus();return}
+  if(!c){msgLogin('Escribe tu contraseña.',true);$('#enContrasena').focus();return}
+  b.setAttribute('aria-disabled','true');msgLogin('Entrando…');
+  AT.sesion.entrar(u,c).then(function(r){
+    return AT.sesion.prepararDispositivo({persona:r.persona,usuario:r.usuario,servidor:r.servidor,seq:r.seq});
+  }).then(function(){
+    location.replace('inicio.html'+location.hash);
+  },function(err){
+    b.removeAttribute('aria-disabled');
+    msgLogin(err&&err.status?err.message:'No se pudo conectar con el servidor. Revisa tu conexión.',true);
+    var i=$('#enContrasena');i.select();i.focus();
+  });
+});
 
 /* ---------- Paso 1: los perfiles ---------- */
 $('#enPerfiles').insertAdjacentHTML('beforeend',Object.keys(P.PERFILES).map(function(k){
@@ -51,7 +100,6 @@ if(EDITAR&&actual){
   $('#enNombre').value=yo&&yo.nombre||AT.datos.yo().nombre||actual.nombre;
   document.title='Tu espacio · OneBook';
   $('#enT1').textContent='¿Para qué usas OneBook?';
-  $('#enRestaurarP').hidden=true;
 }else if(P.PERFILES[param])elegirPerfil(param);
 if(UNO&&!perfilElegido())elegirPerfil(Object.keys(P.PERFILES)[0]);
 
@@ -118,6 +166,7 @@ function mostrar(n,foco){
   $$('.en-sec',form).forEach(function(s){s.hidden=+s.getAttribute('data-paso')!==n});
   if(n===3)pintarDeptos();
   if(n===4)pintarPaso4();
+  if(n===5&&!$('#enNuevoUsuario').value)$('#enNuevoUsuario').value=AT.sesion.sugerirUsuario($('#enNombre').value);
   var i=PASOS.indexOf(n);
   $('#enPaso').textContent='Paso '+(i+1)+' de '+PASOS.length;
   $('#enAvance').style.width=Math.round((i+1)/PASOS.length*100)+'%';
@@ -138,6 +187,11 @@ form.addEventListener('submit',function(e){
   }else if(paso===2){
     if(!$('#enNegocio').value.trim()){mensaje('Escribe el nombre de tu empresa.',true);$('#enNegocio').focus();return}
     if(!$('#enNombre').value.trim()){mensaje('Escribe tu nombre: así te verá tu equipo.',true);$('#enNombre').focus();return}
+  }else if(paso===5){
+    var u=$('#enNuevoUsuario').value.trim().toLowerCase(),c1=$('#enNuevaContrasena').value,c2=$('#enNuevaContrasena2').value;
+    if(!AT.sesion.usuarioValido(u)){mensaje('El usuario lleva de 3 a 40 letras sin acentos, números, punto, guion o guion bajo (por ejemplo, lupita.hernandez).',true);$('#enNuevoUsuario').focus();return}
+    if(c1.length<8){mensaje('La contraseña lleva al menos 8 caracteres.',true);$('#enNuevaContrasena').focus();return}
+    if(c1!==c2){mensaje('Las dos contraseñas no son iguales.',true);$('#enNuevaContrasena2').focus();return}
   }
   if(siguiente())mostrar(siguiente());
   else terminar();
@@ -165,48 +219,41 @@ function terminar(){
   var modulos=EDITAR?$$('input[name="modulo"]:checked',form).map(function(x){return x.value}):
     P.PERFILES[k].modulos.concat(k==='negocio'&&$('#enRh').checked?['rh']:[]);
   var nombre=$('#enNegocio').value,giro=$('#enGiro').value,tel=$('#enTel').value,tuNombre=$('#enNombre').value;
+  var tipos=$$('input[name="plantilla"]:checked',form).map(function(x){return x.value});
   var p=P.guardar({perfil:k,modulos:modulos,nombre:tuNombre,creado:actual&&actual.creado,
     negocio:k==='negocio'?{nombre:nombre,giro:giro,telefono:tel}:null});
-  if(!p){mensaje('No se pudo guardar tu empresa en este navegador. Revisa que no esté en modo privado o sin espacio.',true);return}
+  if(!p){mensaje('No se pudo guardar en este navegador. Revisa que no esté en modo privado o sin espacio.',true);return}
   try{guardarEmpresa(nombre,giro,tel,tuNombre)}
   catch(err){mensaje(err&&err.message||'No se pudo guardar tu empresa.',true);return}
-  var tipos=$$('input[name="plantilla"]:checked',form).map(function(x){return x.value});
   boton.setAttribute('aria-disabled','true');
-  mensaje(tipos.length?'Creando tus páginas…':'Guardando…');
   /* Se pide aquí, durante el clic: algunos navegadores solo lo permiten así */
   AT.datos.pedirPersistencia();
-  tipos.reduce(function(pr,t){
-    return pr.then(function(){var d=AT.crear.armar(t,{sala:AT.empresa&&AT.empresa.GENERAL});return d?AT.datos.documentos.guardar(d,{conservarFecha:true}):null});
-  },Promise.resolve()).then(function(){
+  var listo=EDITAR?Promise.resolve():crearEnServidor(p);
+  listo.then(function(){
+    mensaje(tipos.length?'Creando tus páginas…':'Guardando…');
+    return tipos.reduce(function(pr,t){
+      return pr.then(function(){var d=AT.crear.armar(t,{sala:AT.empresa&&AT.empresa.GENERAL});return d?AT.datos.documentos.guardar(d,{conservarFecha:true}):null});
+    },Promise.resolve());
+  }).then(function(){
     location.href='inicio.html'+location.hash;
   },function(err){
     boton.removeAttribute('aria-disabled');
-    mensaje('Tu empresa se guardó, pero no se pudieron crear las páginas: '+(err&&err.message||'inténtalo otra vez')+'.',true);
+    if(err&&err.empresaExiste){mostrarLogin('Esta empresa ya existe en el servidor: inicia sesión.');return}
+    mensaje(err&&err.antes?err.message:'Tu empresa se creó, pero no se pudieron crear las páginas: '+(err&&err.message||'inténtalo otra vez')+'.',true);
+  });
+}
+/* La empresa y tu cuenta van al servidor; si no se puede, se deshace lo de aquí */
+function crearEnServidor(perfil){
+  var emp=null;try{emp=JSON.parse(localStorage.getItem('aprende-tecnologia:empresa')||'null')}catch(e){}
+  mensaje('Creando tu empresa…');
+  return AT.sesion.arrancar({empresa:emp,perfil:perfil,usuario:$('#enNuevoUsuario').value.trim().toLowerCase(),contrasena:$('#enNuevaContrasena').value}).then(function(r){
+    return AT.sesion.prepararDispositivo({persona:r.persona,usuario:r.usuario,servidor:r.servidor,seq:r.seq},{nueva:true});
+  },function(err){
+    try{localStorage.removeItem('aprende-tecnologia:empresa');localStorage.removeItem('aprende-tecnologia:perfil')}catch(e){}
+    var e=new Error(err&&err.status?err.message:'No se pudo conectar con el servidor. Revisa tu conexión.');e.antes=true;e.empresaExiste=err&&err.status===409;
+    throw e;
   });
 }
 
-/* ---------- Restaurar un respaldo ---------- */
-$('#enRestaurar').addEventListener('click',function(){$('#enArchivo').click()});
-$('#enArchivo').addEventListener('change',function(){
-  var f=this.files&&this.files[0];this.value='';
-  if(!f)return;
-  if(f.size>50*1024*1024){mensaje('El archivo es demasiado grande para ser un respaldo de OneBook.',true);return}
-  mensaje('Restaurando…');
-  f.text().then(function(t){
-    var datos;
-    try{datos=JSON.parse(t)}catch(e){throw new Error('El archivo no es un respaldo de OneBook.')}
-    return AT.datos.importar(datos);
-  }).then(function(res){
-    var n=res.documentos===1?'1 documento':res.documentos+' documentos';
-    if(res.perfil){mensaje('Listo: se restauraron '+n+' y tu espacio. Abriendo tu Inicio…');location.href='inicio.html'+location.hash;return}
-    mostrar(PASOS[0],false);
-    var e=E&&E.leer();
-    if(e){$('#enNegocio').value=e.nombre;if(e.giro)$('#enGiro').value=e.giro;$('#enTel').value=e.telefono;var y=E.activa();if(y)$('#enNombre').value=y.nombre}
-    mensaje('Listo: se restauraron '+n+'. '+(UNO?'Ahora cuéntanos de tu empresa.':'Ahora elige para qué usarás OneBook.'));
-    var r=UNO?$('#enNegocio'):$('input[name="perfil"]',form);if(r)r.focus();
-  }).catch(function(err){mensaje(err&&err.message||'No se pudo restaurar el respaldo.',true)});
-});
-
-/* Con un solo perfil (o ya elegido al crear) se empieza en «Tu empresa» */
-mostrar(PASOS[0]===1&&(!perfilElegido()||EDITAR)?1:2,false);
+revisar();
 })();

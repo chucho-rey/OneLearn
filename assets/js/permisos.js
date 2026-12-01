@@ -2,12 +2,12 @@
    «⋯»). El modelo está en datos.js (AT.datos.acceso).
    - Quién tiene acceso: el propietario primero, cada persona con su permiso (Administrador, Puede editar o Solo
      puede ver) y si su invitación está pendiente. Tú sales marcado y puedes poner tu nombre y correo.
-   - Si administras la página: cambiar el permiso de cada persona, quitarla, invitar a alguien (nombre, correo y
-     permiso) y responder las solicitudes (aprobar o rechazar).
+   - Si administras la página: cambiar el permiso de cada persona, quitarla, dar acceso a alguien de tu empresa
+     (solo con la gente de la empresa: cada quien entra con su cuenta) y responder las solicitudes (aprobar o rechazar).
    - Si no la administras: tu permiso y «Pedir más permisos» (con un mensaje); la solicitud queda pendiente en la
      página para quienes la administran (en su explorador, «Solicitudes»).
-   Mientras OneBook vive en este navegador, invitaciones y solicitudes quedan anotadas; llegarán a las demás
-   personas con las cuentas en la nube, y los avisos (notificaciones) después. Expone AT.permisos.abrir. */
+   El servidor hace cumplir estos permisos (servidor/permisos.js): a cada quien solo le llegan las páginas que puede
+   ver. Expone AT.permisos.abrir. */
 (function(){
 'use strict';
 var AT=window.AT,$=AT.$,$$=AT.$$,esc=AT.esc,ico=AT.ico,D=AT.datos,A=D&&D.acceso;
@@ -70,9 +70,7 @@ function crear(){
     e.preventDefault();
     var f=e.target;
     if(f.id==='permEmp'){var pe=AT.empresa&&AT.empresa.persona(f.elements.persona.value);hacer(A.dar(docId,pe,f.elements.rol.value),
-      'Listo: '+(pe&&pe.nombre||'esa persona')+' ya tiene acceso.',f.querySelector('[type="submit"]'),'#permEmpP, #permInvCorreo')}
-    else if(f.id==='permInv')hacer(A.invitar(docId,{nombre:f.elements.nombre.value,correo:f.elements.correo.value,rol:f.elements.rol.value}),
-      'Invitación anotada: llegará cuando OneBook tenga cuentas en la nube.',f.querySelector('[type="submit"]'),'#permInvCorreo');
+      'Listo: '+(pe&&pe.nombre||'esa persona')+' ya tiene acceso.',f.querySelector('[type="submit"]'),'#permEmpP')}
     else if(f.id==='permPedir')hacer(A.solicitar(docId,{rol:f.elements.rol.value,mensaje:f.elements.mensaje.value}),
       'Solicitud enviada: quienes administran la página la verán en su explorador.',f.querySelector('[type="submit"]'));
     else if(f.id==='permYo'){
@@ -120,7 +118,7 @@ function pintar(foco){
           '<span class="perm-acc"><button type="button" class="btn pri" data-perm="aprobar" data-id="'+esc(s.id)+'">Aprobar</button>'+
           '<button type="button" class="btn" data-perm="rechazar" data-id="'+esc(s.id)+'">Rechazar</button></span></li>';
       }).join('')+'</ul>';
-      /* Alguien de tu empresa: entra directo (comparte este navegador) */
+      /* Alguien de tu empresa: le llega con su cuenta */
       var E=AT.empresa,deEmpresa=E?E.personas().filter(function(x){return x.id!==y.id&&!gente.some(function(g){return g.id===x.id})}):[];
       if(deEmpresa.length)h+='<form class="perm-f" id="permEmp" novalidate><h3 class="perm-h">Alguien de tu empresa</h3>'+
         '<div class="perm-2"><label class="campo-l"><span>Persona</span><select name="persona" id="permEmpP">'+deEmpresa.map(function(x){
@@ -128,11 +126,7 @@ function pintar(foco){
         }).join('')+'</select></label>'+
         '<label class="campo-l"><span>Permiso</span><select name="rol">'+opciones('editor')+'</select></label></div>'+
         '<div class="td-bt"><button class="btn pri" type="submit">Dar acceso</button></div></form>';
-      h+='<form class="perm-f" id="permInv" novalidate><h3 class="perm-h">'+(deEmpresa.length?'O invitar por correo':'Invitar a alguien')+'</h3>'+
-        '<div class="perm-3"><label class="campo-l"><span>Nombre (opcional)</span><input type="text" name="nombre" maxlength="60" autocomplete="off"></label>'+
-        '<label class="campo-l"><span>Correo</span><input type="email" name="correo" id="permInvCorreo" maxlength="254" required autocomplete="off"></label>'+
-        '<label class="campo-l"><span>Permiso</span><select name="rol">'+opciones('editor')+'</select></label></div>'+
-        '<div class="td-bt"><button class="btn pri" type="submit">Invitar</button></div></form>';
+      else h+='<p class="perm-nota">Para compartirla con alguien más, agrégalo primero en <a href="'+AT.rutas.raiz+'empresa.html">Tu empresa</a>, con su cuenta.</p>';
     }else{
       h+='<form class="perm-f" id="permPedir" novalidate><h3 class="perm-h">Pedir más permisos</h3>'+
         (mia?'<p class="perm-nota perm-ya">Pediste «'+esc(A.nombreRol(mia.rol))+'» '+esc(cuando(mia.fecha))+'. Está pendiente: quienes administran la página la verán en su explorador. Puedes cambiarla.</p>':
@@ -144,8 +138,7 @@ function pintar(foco){
     h+='<p class="bd-msg" id="permMsg" role="alert"></p>'+
       '<details class="perm-roles"><summary>¿Qué puede hacer cada permiso?</summary><dl>'+['dueno','admin','editor','lector'].map(function(r){
         return '<div><dt>'+esc(A.ROLES[r].nombre)+'</dt><dd>'+esc(A.ROLES[r].desc)+'</dd></div>';
-      }).join('')+'</dl></details>'+
-      '<p class="perm-nota perm-pie">Por ahora OneBook guarda todo en este navegador: las invitaciones y las solicitudes quedan anotadas en la página y llegarán a las demás personas cuando OneBook tenga cuentas en la nube. Los avisos llegan después.</p>';
+      }).join('')+'</dl></details>';
     dlg.innerHTML=h;
     var f=foco&&dlg.querySelector(foco);
     if(f)f.focus();
@@ -158,7 +151,7 @@ function abrir(id,desde,op){
   docId=id;abridor=desde||document.activeElement;editandoYo=false;PEDIR=op&&op.pedir||'';
   return pintar().then(function(){
     if(!dlg.open)dlg.showModal();
-    var f=dlg.querySelector(PEDIR?'#permPedirRol':'select[data-rol], #permInvCorreo, #permPedirRol, [data-perm="cerrar"]');
+    var f=dlg.querySelector(PEDIR?'#permPedirRol':'select[data-rol], #permEmpP, #permPedirRol, [data-perm="cerrar"]');
     if(f)f.focus();
   });
 }
