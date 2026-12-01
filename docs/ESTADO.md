@@ -85,7 +85,7 @@ Formato: `- AAAA-MM-DD · qué pasa, dónde y cómo reproducirlo — visto por <
 
 ## Hecho recientemente
 
-- 2026-11-30 · T-12 · Cuentas con usuario y contraseña; OneBook siempre con su servidor (rama `ia/claude/cuentas`) —
+- 2026-12-01 · T-12 · Cuentas con usuario y contraseña; OneBook siempre con su servidor (`a218646`, rama `ia/claude/cuentas`) —
   Claude. «Crea tu empresa» la primera vez (con la cuenta del propietario) y después «Iniciar sesión»; quien administra
   crea las cuentas de su gente en «Tu empresa» (usuario y contraseña, contraseña nueva, desactivar); «Tu cuenta»
   (cambiar contraseña, cerrar sesión). El servidor guarda las contraseñas con scrypt, da sesiones con cookie HttpOnly y
@@ -95,6 +95,8 @@ Formato: `- AAAA-MM-DD · qué pasa, dónde y cómo reproducirlo — visto por <
   del propietario desde la consola). Las pruebas corren contra el servidor real (cada página con el suyo); prueba nueva
   `51-cuentas.js`. Suite: 38 archivos y 2,261 comprobaciones. Pendiente: GitHub Pages ya no corre la app (solo explica que necesita su
   servidor); una página que no te llega no se puede «pedir» desde la app.
+- 2026-12-01 · Notion sincronizado hasta `a218646` (Roadmap: T-12 hecha, la prueba real ahora es con cuentas;
+  «Características de la web» con cuentas y servidor) — Claude.
 - 2026-11-30 · T-11 · Limpieza (rama `ia/claude/limpieza`) — Claude. Fuera: la empresa de ejemplo (sus datos siguen solo
   para las pruebas en `pruebas/empresa-prueba.js`), la bienvenida (`index.html` solo lleva al Inicio), la migración de
   OneLearn (almacenes y claves de las lecciones, claves sueltas de ajustes, perfil automático) y los pedidos al Cedis por
